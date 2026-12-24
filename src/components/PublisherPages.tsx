@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Check, Loader2, Mail, ShieldCheck } from 'lucide-react';
-import type { PageRoute } from '../types/tools';
+import type { StaticPageRoute } from '../types/tools';
 
 interface PublisherPageViewProps {
-  route: Exclude<PageRoute, 'home' | 'blog'>;
-  onNavigate: (route: PageRoute) => void;
+  route: Exclude<StaticPageRoute, 'home' | 'blog' | 'gallery'>;
+  onNavigate: (route: StaticPageRoute) => void;
 }
 
-const TRUST_TABS: { id: Exclude<PageRoute, 'home' | 'blog'>; label: string }[] = [
+const TRUST_TABS: { id: Exclude<StaticPageRoute, 'home' | 'blog' | 'gallery'>; label: string }[] = [
   { id: 'about', label: 'About Us' },
   { id: 'privacy-policy', label: 'Privacy Policy' },
   { id: 'disclaimer', label: 'Disclaimer' },

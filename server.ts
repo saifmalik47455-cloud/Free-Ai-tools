@@ -232,16 +232,54 @@ async function createServer() {
     );
   });
 
-  // Dynamic XML Sitemap listing all core tools and AdSense compliance pages
+  // Dynamic XML Sitemap listing all core pages, 16 dedicated tool pages, and 10 single-image pages
   app.get('/sitemap.xml', (req, res) => {
     const baseUrl = getBaseUrl(req);
     const today = new Date().toISOString().split('T')[0];
+    const toolSlugs = [
+      'ai-photo-enhancer',
+      'image-upscaler-2x',
+      'webp-image-compressor',
+      'social-image-resizer',
+      'image-watermark-studio',
+      'image-format-converter',
+      'color-palette-extractor',
+      'seo-blog-writer',
+      'ai-meta-schema-generator',
+      'google-serp-preview',
+      'robots-sitemap-generator',
+      'backlink-outreach-writer',
+      'backlink-embed-generator',
+      'youtube-seo-optimizer',
+      'social-caption-generator',
+      'keyword-density-analyzer',
+    ];
+    const imageSlugs = [
+      'studio-headphones-watch-product',
+      'creator-natural-window-portrait',
+      'creator-cafe-flatlay-lens',
+      'minimalist-creator-seo-workstation',
+      'concrete-pavilion-geometric-shadows',
+      'nocturnal-rain-tram-station',
+      'historic-railway-concourse-monochrome',
+      'anodized-audio-dial-desk-lamp',
+      'nordic-basalt-sea-cliffs-twilight',
+      'swiss-typographic-monograph-spreads',
+    ];
     const routes = [
       { loc: `${baseUrl}/`, priority: '1.0', changefreq: 'daily' },
-      { loc: `${baseUrl}/blog`, priority: '0.95', changefreq: 'daily' },
-      { loc: `${baseUrl}/?tool=image-enhancer`, priority: '0.95', changefreq: 'weekly' },
-      { loc: `${baseUrl}/?tool=seo-article`, priority: '0.9', changefreq: 'weekly' },
-      { loc: `${baseUrl}/?tool=serp-builder`, priority: '0.85', changefreq: 'weekly' },
+      { loc: `${baseUrl}/gallery`, priority: '0.9', changefreq: 'weekly' },
+      { loc: `${baseUrl}/blog`, priority: '0.9', changefreq: 'daily' },
+      ...toolSlugs.map((slug) => ({
+        loc: `${baseUrl}/tools/${slug}`,
+        priority: '0.9',
+        changefreq: 'weekly',
+      })),
+      ...imageSlugs.map((slug) => ({
+        loc: `${baseUrl}/image/${slug}`,
+        priority: '0.8',
+        changefreq: 'monthly',
+      })),
       { loc: `${baseUrl}/about`, priority: '0.7', changefreq: 'monthly' },
       { loc: `${baseUrl}/privacy-policy`, priority: '0.6', changefreq: 'monthly' },
       { loc: `${baseUrl}/disclaimer`, priority: '0.6', changefreq: 'monthly' },

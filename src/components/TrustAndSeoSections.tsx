@@ -5,10 +5,10 @@ import {
   EDITORIAL_GUIDES,
   FAQ_ITEMS,
 } from '../data/toolsCatalog';
-import type { EditorialGuide, PageRoute } from '../types/tools';
+import type { EditorialGuide, StaticPageRoute } from '../types/tools';
 
 interface TrustAndSeoSectionsProps {
-  onNavigate: (route: PageRoute) => void;
+  onNavigate: (route: StaticPageRoute) => void;
 }
 
 export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {

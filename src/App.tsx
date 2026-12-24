@@ -21,22 +21,27 @@ import {
 } from 'lucide-react';
 import { AiToolWorkspace } from './components/AiToolWorkspace';
 import { CommunityBlogPage, CommunityPreviewBand } from './components/CommunityHub';
+import { ImageGalleryPage, SingleImagePage } from './components/ImageGalleryPages';
 import { ImageStudio } from './components/ImageStudio';
 import { PublisherPageView } from './components/PublisherPages';
 import { SeoUtilityTools } from './components/SeoUtilityTools';
+import { ToolDetailPage } from './components/ToolDetailPage';
 import { TrustAndSeoSections } from './components/TrustAndSeoSections';
-import { TOOL_CATEGORIES, TOOLS_CATALOG } from './data/toolsCatalog';
+import { GALLERY_IMAGES, TOOL_CATEGORIES, TOOLS_CATALOG } from './data/toolsCatalog';
 import type {
+  ActiveRoute,
   CommunityBlogPost,
+  GalleryImageItem,
   ImageStudioMode,
-  PageRoute,
   SeoUtilityMode,
+  StaticPageRoute,
   ToolCategory,
   ToolDefinition,
 } from './types/tools';
 
-const ROUTE_PATHS: Record<PageRoute, string> = {
+const STATIC_ROUTE_PATHS: Record<StaticPageRoute, string> = {
   home: '/',
+  gallery: '/gallery',
   blog: '/blog',
   about: '/about',
   'privacy-policy': '/privacy-policy',
@@ -45,7 +50,17 @@ const ROUTE_PATHS: Record<PageRoute, string> = {
   contact: '/contact',
 };
 
-const ROUTE_SEO: Record<Exclude<PageRoute, 'home'>, { title: string; description: string }> = {
+const STATIC_ROUTE_SEO: Record<StaticPageRoute, { title: string; description: string }> = {
+  home: {
+    title: 'Kinoform Tools — Free AI Image Enhancer, Photo & SEO Suite',
+    description:
+      'Enhance photo clarity, upscale 2× HD, compress WebP, add watermarks, inspect single-image SEO pages, and write Google-ready SEO content in 16 free browser tools.',
+  },
+  gallery: {
+    title: 'Image Showcase Gallery & Sample Photos — Kinoform Tools',
+    description:
+      'Explore high-resolution sample photos with dedicated single-image SEO pages, extracted color palettes, copyable alt tags, and one-click editing in Kinoform Tools.',
+  },
   blog: {
     title: 'Community Blog & Guest Article Publisher — Kinoform Tools',
     description:
@@ -54,7 +69,7 @@ const ROUTE_SEO: Record<Exclude<PageRoute, 'home'>, { title: string; description
   about: {
     title: 'About Us — Kinoform Tools',
     description:
-      'Learn about Kinoform Tools, our local HTML5 Canvas photo enhancement engine, editorial standards, and creator mission.',
+      'Learn about Kinoform Tools, our pixel-level HTML5 Canvas photo enhancement engine, editorial standards, and creator mission.',
   },
   'privacy-policy': {
     title: 'Privacy Policy — Kinoform Tools',
@@ -78,25 +93,70 @@ const ROUTE_SEO: Record<Exclude<PageRoute, 'home'>, { title: string; description
   },
 };
 
-function parseRouteFromLocation(): PageRoute {
-  if (typeof window === 'undefined') return 'home';
+function parseRouteFromLocation(tools: ToolDefinition[], images: GalleryImageItem[]): ActiveRoute {
+  if (typeof window === 'undefined') return { kind: 'static', page: 'home' };
   const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
-  switch (pathname) {
-    case '/blog':
-      return 'blog';
-    case '/about':
-      return 'about';
-    case '/privacy-policy':
-      return 'privacy-policy';
-    case '/disclaimer':
-      return 'disclaimer';
-    case '/terms-and-conditions':
-      return 'terms-and-conditions';
-    case '/contact':
-      return 'contact';
-    default:
-      return 'home';
+
+  // Legacy /?tool=... deep links map directly to dedicated tool pages
+  if (pathname === '/') {
+    const legacyTool = new URLSearchParams(window.location.search).get('tool');
+    if (legacyTool) {
+      const matched = tools.find((t) => t.slug === legacyTool || t.id === legacyTool);
+      if (matched) return { kind: 'tool', slug: matched.slug };
+    }
+    return { kind: 'static', page: 'home' };
   }
+
+  if (pathname.startsWith('/tools/')) {
+    const slug = pathname.slice('/tools/'.length).split('/')[0];
+    if (slug && tools.some((t) => t.slug === slug)) {
+      return { kind: 'tool', slug };
+    }
+    return { kind: 'static', page: 'home' };
+  }
+
+  if (pathname.startsWith('/image/')) {
+    const slug = pathname.slice('/image/'.length).split('/')[0];
+    if (slug && images.some((img) => img.slug === slug)) {
+      return { kind: 'image', slug };
+    }
+    return { kind: 'static', page: 'gallery' };
+  }
+
+  switch (pathname) {
+    case '/gallery':
+      return { kind: 'static', page: 'gallery' };
+    case '/blog':
+      return { kind: 'static', page: 'blog' };
+    case '/about':
+      return { kind: 'static', page: 'about' };
+    case '/privacy-policy':
+      return { kind: 'static', page: 'privacy-policy' };
+    case '/disclaimer':
+      return { kind: 'static', page: 'disclaimer' };
+    case '/terms-and-conditions':
+      return { kind: 'static', page: 'terms-and-conditions' };
+    case '/contact':
+      return { kind: 'static', page: 'contact' };
+    default:
+      return { kind: 'static', page: 'home' };
+  }
+}
+
+function getRoutePath(route: ActiveRoute): string {
+  if (route.kind === 'tool') return `/tools/${route.slug}`;
+  if (route.kind === 'image') return `/image/${route.slug}`;
+  return STATIC_ROUTE_PATHS[route.page];
+}
+
+function setMetaTag(selector: string, attribute: 'name' | 'property', key: string, content: string) {
+  let tag = document.querySelector(selector) as HTMLMetaElement | null;
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attribute, key);
+    document.head.appendChild(tag);
+  }
+  tag.content = content;
 }
 
 interface SubmitCustomToolModalProps {
@@ -156,19 +216,29 @@ function SubmitCustomToolModal({
       return;
     }
 
-    const slug = `${name
+    const slugBase = name
       .trim()
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`;
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    const slug = `${slugBase || 'custom-tool'}-${Date.now().toString(36)}`;
 
     onAddTool({
       id: slug,
+      slug,
       index: nextIndex,
       name: name.trim(),
       category,
       workspace: category === 'Image Studio' ? 'image-studio' : 'ai-writer',
       imageMode: category === 'Image Studio' ? 'enhance' : undefined,
       shortDescription: description.trim(),
+      longDescription: `${description.trim()} Added as a custom creator workflow inside Kinoform Tools with full internal navigation across the suite.`,
+      howToSteps: [
+        'Enter your target topic, image, or source content in the interactive workspace.',
+        'Adjust controls or tone settings to match your publishing channel.',
+        'Copy, export, or jump directly to related tools linked below.',
+      ],
+      relatedSlugs: ['ai-photo-enhancer', 'seo-blog-writer', 'ai-meta-schema-generator', 'google-serp-preview'],
       seoTitle: `${name.trim()} — Kinoform Tools`,
       seoDescription: description.trim(),
       processingLabel: category === 'Image Studio' ? 'Browser Canvas' : 'Custom AI Tool',
@@ -211,7 +281,7 @@ function SubmitCustomToolModal({
               Add Custom Tool or Category
             </h2>
             <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-              Create a reusable AI workflow card with an optional uploaded cover image.
+              Create a dedicated tool page with an optional uploaded cover image.
             </p>
           </div>
           <button
@@ -366,7 +436,7 @@ function SubmitCustomToolModal({
               type="submit"
               className="cursor-pointer rounded-lg bg-zinc-950 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-rose-600 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-rose-500 dark:hover:text-white"
             >
-              Add to Directory
+              Create Tool Page
             </button>
           </div>
         </form>
@@ -376,24 +446,32 @@ function SubmitCustomToolModal({
 }
 
 export default function App() {
-  const [route, setRoute] = useState<PageRoute>(parseRouteFromLocation);
   const [tools, setTools] = useState<ToolDefinition[]>(TOOLS_CATALOG);
-  const [activeToolId, setActiveToolId] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      const param = new URLSearchParams(window.location.search).get('tool');
-      if (param && TOOLS_CATALOG.some((t) => t.id === param)) {
-        return param;
-      }
-    }
-    return 'image-enhancer';
-  });
+  const [route, setRoute] = useState<ActiveRoute>(() =>
+    parseRouteFromLocation(TOOLS_CATALOG, GALLERY_IMAGES)
+  );
 
-  const [imageMode, setImageMode] = useState<ImageStudioMode>('enhance');
-  const [seoMode, setSeoMode] = useState<SeoUtilityMode>('serp-builder');
+  // Home inline hero workspace preview controls
+  const [heroWorkspace, setHeroWorkspace] = useState<'image-studio' | 'ai-writer' | 'seo-utility'>(
+    'image-studio'
+  );
+  const [heroImageMode, setHeroImageMode] = useState<ImageStudioMode>('enhance');
+  const [heroSeoMode, setHeroSeoMode] = useState<SeoUtilityMode>('serp-builder');
+  const [heroAiToolId, setHeroAiToolId] = useState<string>('seo-article');
+
+  // Pending image passed from Single Image page straight into any Image Studio tool page
+  const [pendingImage, setPendingImage] = useState<{ url: string; name: string } | null>(null);
 
   const [activeCategory, setActiveCategory] = useState<ToolCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [savedToolIds, setSavedToolIds] = useState<string[]>([]);
+  const [savedToolIds, setSavedToolIds] = useState<string[]>(() => {
+    try {
+      const stored = window.localStorage.getItem('kinoform_saved_tools');
+      return stored ? (JSON.parse(stored) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
   const [showSavedOnly, setShowSavedOnly] = useState(false);
 
   const [communityBlogs, setCommunityBlogs] = useState<CommunityBlogPost[]>([]);
@@ -408,15 +486,30 @@ export default function App() {
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
   const [newsletterError, setNewsletterError] = useState('');
 
-  const activeTool = useMemo(
-    () => tools.find((t) => t.id === activeToolId) || tools[0],
-    [tools, activeToolId]
+  const aiTools = useMemo(() => tools.filter((t) => t.workspace === 'ai-writer'), [tools]);
+  const heroAiTool = useMemo(
+    () => aiTools.find((t) => t.id === heroAiToolId) || aiTools[0],
+    [aiTools, heroAiToolId]
   );
 
-  const aiTools = useMemo(
-    () => tools.filter((t) => t.workspace === 'ai-writer'),
-    [tools]
-  );
+  const activeToolPage = useMemo(() => {
+    if (route.kind !== 'tool') return null;
+    return tools.find((t) => t.slug === route.slug) || tools[0];
+  }, [route, tools]);
+
+  const activeImagePage = useMemo(() => {
+    if (route.kind !== 'image') return null;
+    return GALLERY_IMAGES.find((img) => img.slug === route.slug) || GALLERY_IMAGES[0];
+  }, [route]);
+
+  // Persist bookmarked tools locally
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('kinoform_saved_tools', JSON.stringify(savedToolIds));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [savedToolIds]);
 
   // Load community blogs from Express backend
   useEffect(() => {
@@ -439,11 +532,11 @@ export default function App() {
   // Listen to browser back/forward buttons
   useEffect(() => {
     const handlePopState = () => {
-      setRoute(parseRouteFromLocation());
+      setRoute(parseRouteFromLocation(tools, GALLERY_IMAGES));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [tools]);
 
   // Sync dark mode class on <html>
   useEffect(() => {
@@ -455,25 +548,117 @@ export default function App() {
     }
   }, [darkMode]);
 
-  // Dynamic SEO Title, Meta Description, OpenGraph URL & Canonical link sync per route/tool
+  // Dynamic SEO Title, Meta Description, OpenGraph, Twitter Card, Canonical & JSON-LD per route
   useEffect(() => {
-    const metaTitle =
-      route === 'home' ? activeTool.seoTitle : ROUTE_SEO[route].title;
-    const metaDesc =
-      route === 'home' ? activeTool.seoDescription : ROUTE_SEO[route].description;
+    const origin = window.location.origin;
+    const currentUrl = origin + window.location.pathname;
+    let metaTitle = STATIC_ROUTE_SEO.home.title;
+    let metaDesc = STATIC_ROUTE_SEO.home.description;
+    let ogImage = `${origin}/src/assets/images/tool_seo_workspace_1796463007247.jpg`;
+    let jsonLd: Record<string, unknown> | null = null;
+
+    if (route.kind === 'tool' && activeToolPage) {
+      metaTitle = activeToolPage.seoTitle;
+      metaDesc = activeToolPage.seoDescription;
+      if (activeToolPage.coverImage) {
+        ogImage = activeToolPage.coverImage.startsWith('http')
+          ? activeToolPage.coverImage
+          : `${origin}${activeToolPage.coverImage}`;
+      }
+      jsonLd = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'SoftwareApplication',
+            name: activeToolPage.name,
+            applicationCategory: activeToolPage.category,
+            operatingSystem: 'All',
+            url: currentUrl,
+            description: activeToolPage.seoDescription,
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'USD',
+            },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+              { '@type': 'ListItem', position: 2, name: 'Tools', item: `${origin}/#tools` },
+              { '@type': 'ListItem', position: 3, name: activeToolPage.name, item: currentUrl },
+            ],
+          },
+        ],
+      };
+    } else if (route.kind === 'image' && activeImagePage) {
+      metaTitle = activeImagePage.seoTitle;
+      metaDesc = activeImagePage.seoDescription;
+      ogImage = activeImagePage.imageUrl.startsWith('http')
+        ? activeImagePage.imageUrl
+        : `${origin}${activeImagePage.imageUrl}`;
+      jsonLd = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'ImageObject',
+            name: activeImagePage.title,
+            description: activeImagePage.seoDescription,
+            contentUrl: ogImage,
+            caption: activeImagePage.caption,
+            alternateName: activeImagePage.altText,
+            representativeOfPage: true,
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+              { '@type': 'ListItem', position: 2, name: 'Gallery', item: `${origin}/gallery` },
+              { '@type': 'ListItem', position: 3, name: activeImagePage.title, item: currentUrl },
+            ],
+          },
+        ],
+      };
+    } else if (route.kind === 'static') {
+      metaTitle = STATIC_ROUTE_SEO[route.page].title;
+      metaDesc = STATIC_ROUTE_SEO[route.page].description;
+      if (route.page === 'gallery' || route.page === 'blog') {
+        jsonLd = {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'CollectionPage',
+              name: metaTitle,
+              description: metaDesc,
+              url: currentUrl,
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: route.page === 'gallery' ? 'Image Gallery' : 'Community Blog',
+                  item: currentUrl,
+                },
+              ],
+            },
+          ],
+        };
+      }
+    }
 
     document.title = metaTitle;
+    setMetaTag('meta[name="description"]', 'name', 'description', metaDesc);
+    setMetaTag('meta[property="og:title"]', 'property', 'og:title', metaTitle);
+    setMetaTag('meta[property="og:description"]', 'property', 'og:description', metaDesc);
+    setMetaTag('meta[property="og:url"]', 'property', 'og:url', currentUrl);
+    setMetaTag('meta[property="og:image"]', 'property', 'og:image', ogImage);
+    setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', metaTitle);
+    setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', metaDesc);
+    setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', ogImage);
 
-    const descMeta = document.querySelector('meta[name="description"]');
-    if (descMeta) descMeta.setAttribute('content', metaDesc);
-
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute('content', metaTitle);
-
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) ogDesc.setAttribute('content', metaDesc);
-
-    const currentUrl = window.location.origin + window.location.pathname;
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonical) {
       canonical = document.createElement('link');
@@ -482,18 +667,23 @@ export default function App() {
     }
     canonical.href = currentUrl;
 
-    let ogUrl = document.querySelector('meta[property="og:url"]') as HTMLMetaElement | null;
-    if (!ogUrl) {
-      ogUrl = document.createElement('meta');
-      ogUrl.setAttribute('property', 'og:url');
-      document.head.appendChild(ogUrl);
+    const existingJsonLd = document.getElementById('dynamic-route-jsonld');
+    if (jsonLd) {
+      const script = existingJsonLd || document.createElement('script');
+      script.id = 'dynamic-route-jsonld';
+      script.setAttribute('type', 'application/ld+json');
+      script.textContent = JSON.stringify(jsonLd);
+      if (!existingJsonLd) {
+        document.head.appendChild(script);
+      }
+    } else if (existingJsonLd) {
+      existingJsonLd.remove();
     }
-    ogUrl.content = currentUrl;
-  }, [route, activeTool]);
+  }, [route, activeToolPage, activeImagePage]);
 
-  const navigateTo = (nextRoute: PageRoute, scrollToSection?: string) => {
-    const targetPath = ROUTE_PATHS[nextRoute];
-    if (window.location.pathname !== targetPath) {
+  const navigateRoute = (nextRoute: ActiveRoute, scrollToSection?: string) => {
+    const targetPath = getRoutePath(nextRoute);
+    if (window.location.pathname !== targetPath || window.location.search) {
       window.history.pushState({}, '', targetPath);
     }
     setRoute(nextRoute);
@@ -511,30 +701,27 @@ export default function App() {
     }
   };
 
-  const handleSelectTool = (tool: ToolDefinition, scrollToWorkspace = true) => {
-    setActiveToolId(tool.id);
-    if (tool.workspace === 'image-studio' && tool.imageMode) {
-      setImageMode(tool.imageMode);
-    }
-    if (tool.workspace === 'seo-utility' && tool.seoMode) {
-      setSeoMode(tool.seoMode);
-    }
-    if (route !== 'home') {
-      navigateTo('home', scrollToWorkspace ? 'workspace' : undefined);
-      return;
-    }
-    if (scrollToWorkspace) {
-      const el = document.getElementById('workspace');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
+  const navigateToStatic = (page: StaticPageRoute, scrollToSection?: string) => {
+    setPendingImage(null);
+    navigateRoute({ kind: 'static', page }, scrollToSection);
+  };
+
+  const navigateToTool = (slug: string, preloadImage?: { url: string; name: string }) => {
+    const matched = tools.find((t) => t.slug === slug || t.id === slug);
+    const targetSlug = matched ? matched.slug : tools[0].slug;
+    setPendingImage(preloadImage ?? null);
+    navigateRoute({ kind: 'tool', slug: targetSlug });
+  };
+
+  const navigateToImage = (slug: string) => {
+    setPendingImage(null);
+    navigateRoute({ kind: 'image', slug });
   };
 
   const handleOpenBlog = (postId?: string, composer = false) => {
     setSelectedBlogId(postId ?? null);
     setOpenBlogComposer(composer);
-    navigateTo('blog');
+    navigateToStatic('blog');
   };
 
   const filteredTools = useMemo(() => {
@@ -553,6 +740,7 @@ export default function App() {
   }, [tools, activeCategory, searchQuery, savedToolIds, showSavedOnly]);
 
   const handleToggleSaveTool = (id: string, e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
     setSavedToolIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -571,12 +759,23 @@ export default function App() {
     setNewsletterEmail('');
   };
 
+  const isHome = route.kind === 'static' && route.page === 'home';
+  const isGallerySection =
+    (route.kind === 'static' && route.page === 'gallery') || route.kind === 'image';
+  const isBlog = route.kind === 'static' && route.page === 'blog';
+  const isToolsSection = route.kind === 'tool';
+  const isPublisherPage =
+    route.kind === 'static' &&
+    route.page !== 'home' &&
+    route.page !== 'gallery' &&
+    route.page !== 'blog';
+
   return (
     <div
       id="top"
       className="flex min-h-screen flex-col bg-[#F8F9FA] text-zinc-950 transition-colors duration-200 dark:bg-[#09090B] dark:text-zinc-100"
     >
-      {/* Responsive 3-Zone Top Navigation Header (100% Tools-Focused) */}
+      {/* Responsive 3-Zone Top Navigation Header */}
       <header className="sticky top-0 z-40 border-b border-zinc-200/90 bg-[#F8F9FA]/95 backdrop-blur-sm transition-colors duration-200 dark:border-zinc-800/90 dark:bg-[#09090B]/95">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
           {/* Zone 1: Single-line Brand Wordmark */}
@@ -584,7 +783,7 @@ export default function App() {
             href="/"
             onClick={(e) => {
               e.preventDefault();
-              navigateTo('home');
+              navigateToStatic('home');
             }}
             className="font-display shrink-0 whitespace-nowrap text-xl font-bold tracking-tight text-zinc-950 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-600 dark:text-zinc-50"
           >
@@ -597,10 +796,10 @@ export default function App() {
               href="/"
               onClick={(e) => {
                 e.preventDefault();
-                navigateTo('home');
+                navigateToStatic('home');
               }}
               className={`shrink-0 whitespace-nowrap py-1 text-sm font-medium underline-offset-8 transition-colors hover:text-zinc-950 hover:underline dark:hover:text-zinc-50 ${
-                route === 'home'
+                isHome
                   ? 'text-zinc-950 underline dark:text-zinc-50'
                   : 'text-zinc-600 dark:text-zinc-400'
               }`}
@@ -611,23 +810,30 @@ export default function App() {
               href="/#tools"
               onClick={(e) => {
                 e.preventDefault();
-                setActiveCategory('Image Studio');
-                navigateTo('home', 'tools');
+                setActiveCategory('All');
+                navigateToStatic('home', 'tools');
               }}
-              className="shrink-0 whitespace-nowrap py-1 text-sm font-medium text-zinc-600 underline-offset-8 transition-colors hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-zinc-50"
+              className={`shrink-0 whitespace-nowrap py-1 text-sm font-medium underline-offset-8 transition-colors hover:text-zinc-950 hover:underline dark:hover:text-zinc-50 ${
+                isToolsSection
+                  ? 'text-zinc-950 underline dark:text-zinc-50'
+                  : 'text-zinc-600 dark:text-zinc-400'
+              }`}
             >
-              Image Tools
+              Tools
             </a>
             <a
-              href="/#tools"
+              href="/gallery"
               onClick={(e) => {
                 e.preventDefault();
-                setActiveCategory('SEO & Growth');
-                navigateTo('home', 'tools');
+                navigateToStatic('gallery');
               }}
-              className="shrink-0 whitespace-nowrap py-1 text-sm font-medium text-zinc-600 underline-offset-8 transition-colors hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-zinc-50"
+              className={`shrink-0 whitespace-nowrap py-1 text-sm font-medium underline-offset-8 transition-colors hover:text-zinc-950 hover:underline dark:hover:text-zinc-50 ${
+                isGallerySection
+                  ? 'text-zinc-950 underline dark:text-zinc-50'
+                  : 'text-zinc-600 dark:text-zinc-400'
+              }`}
             >
-              SEO Tools
+              Gallery
             </a>
             <a
               href="/blog"
@@ -636,21 +842,21 @@ export default function App() {
                 handleOpenBlog(undefined, false);
               }}
               className={`shrink-0 whitespace-nowrap py-1 text-sm font-medium underline-offset-8 transition-colors hover:text-zinc-950 hover:underline dark:hover:text-zinc-50 ${
-                route === 'blog'
+                isBlog
                   ? 'text-zinc-950 underline dark:text-zinc-50'
                   : 'text-zinc-600 dark:text-zinc-400'
               }`}
             >
-              Community Blog
+              Blog
             </a>
             <a
               href="/about"
               onClick={(e) => {
                 e.preventDefault();
-                navigateTo('about');
+                navigateToStatic('about');
               }}
               className={`shrink-0 whitespace-nowrap py-1 text-sm font-medium underline-offset-8 transition-colors hover:text-zinc-950 hover:underline dark:hover:text-zinc-50 ${
-                route !== 'home' && route !== 'blog'
+                isPublisherPage
                   ? 'text-zinc-950 underline dark:text-zinc-50'
                   : 'text-zinc-600 dark:text-zinc-400'
               }`}
@@ -661,13 +867,16 @@ export default function App() {
 
           {/* Zone 3: Single Primary Action + Mobile Menu Trigger */}
           <div className="flex shrink-0 items-center gap-3">
-            <button
-              type="button"
-              onClick={() => handleSelectTool(tools[0], true)}
-              className="hidden shrink-0 cursor-pointer whitespace-nowrap rounded-lg bg-zinc-950 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 sm:inline-flex dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-rose-500 dark:hover:text-white"
+            <a
+              href="/tools/ai-photo-enhancer"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToTool('ai-photo-enhancer');
+              }}
+              className="hidden shrink-0 whitespace-nowrap rounded-lg bg-zinc-950 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 sm:inline-flex dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-rose-500 dark:hover:text-white"
             >
               Enhance Photo
-            </button>
+            </a>
 
             <button
               type="button"
@@ -690,27 +899,24 @@ export default function App() {
           >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
               {[
-                { label: 'Home', action: () => navigateTo('home') },
+                { label: 'Home', action: () => navigateToStatic('home') },
                 {
-                  label: 'Image Tools',
+                  label: 'All 16 Tools',
                   action: () => {
-                    setActiveCategory('Image Studio');
-                    navigateTo('home', 'tools');
+                    setActiveCategory('All');
+                    navigateToStatic('home', 'tools');
                   },
                 },
-                {
-                  label: 'SEO Tools',
-                  action: () => {
-                    setActiveCategory('SEO & Growth');
-                    navigateTo('home', 'tools');
-                  },
-                },
+                { label: 'Image Gallery', action: () => navigateToStatic('gallery') },
                 { label: 'Community Blog', action: () => handleOpenBlog(undefined, false) },
-                { label: 'About Us', action: () => navigateTo('about') },
-                { label: 'Privacy Policy', action: () => navigateTo('privacy-policy') },
-                { label: 'Disclaimer', action: () => navigateTo('disclaimer') },
-                { label: 'Terms & Conditions', action: () => navigateTo('terms-and-conditions') },
-                { label: 'Contact Us', action: () => navigateTo('contact') },
+                { label: 'About Us', action: () => navigateToStatic('about') },
+                { label: 'Privacy Policy', action: () => navigateToStatic('privacy-policy') },
+                { label: 'Disclaimer', action: () => navigateToStatic('disclaimer') },
+                {
+                  label: 'Terms & Conditions',
+                  action: () => navigateToStatic('terms-and-conditions'),
+                },
+                { label: 'Contact Us', action: () => navigateToStatic('contact') },
               ].map((item) => (
                 <button
                   key={item.label}
@@ -724,7 +930,7 @@ export default function App() {
               <div className="mt-3 border-t border-zinc-200 pt-3 sm:hidden dark:border-zinc-800">
                 <button
                   type="button"
-                  onClick={() => handleSelectTool(tools[0], true)}
+                  onClick={() => navigateToTool('ai-photo-enhancer')}
                   className="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-lg bg-zinc-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-600 dark:bg-zinc-100 dark:text-zinc-950"
                 >
                   Enhance Photo
@@ -737,9 +943,9 @@ export default function App() {
 
       {/* Main Routed Content */}
       <main className="flex-1">
-        {route === 'home' && (
+        {isHome && (
           <>
-            {/* Hero & Live Interactive Tools Workspace */}
+            {/* Hero & Live Interactive Photo Enhancer / SEO Suite */}
             <section
               id="workspace"
               aria-labelledby="hero-heading"
@@ -748,33 +954,33 @@ export default function App() {
               <div className="flex flex-col justify-between gap-6 border-b border-zinc-200 pb-8 lg:flex-row lg:items-end dark:border-zinc-800">
                 <div className="max-w-2xl">
                   <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
-                    All-in-One Online Photo &amp; SEO Tools · No Signup
+                    16 Dedicated Creator &amp; SEO Tools · Free &amp; Browser-First
                   </p>
                   <h1
                     id="hero-heading"
                     className="font-display mt-2 text-balance text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl dark:text-zinc-50"
                   >
-                    AI Image Enhancer, WebP Optimizer &amp; SEO Tools
+                    AI Image Enhancer, Photo Studio &amp; Full SEO Suite
                   </h1>
                   <p className="mt-3 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-                    Upload any product photo, portrait, or thumbnail to enhance clarity, upscale 2×
-                    HD, compress for Core Web Vitals, or generate Google-ready SEO articles and
-                    OpenGraph meta tags instantly.
+                    Real pixel-level Before/After photo enhancement with Auto-Levels, HDR clarity,
+                    2× HD upscaling, WebP compression, watermarks, dedicated single-image SEO pages,
+                    and AI writing tools—every tool linked on its own indexable page.
                   </p>
                 </div>
 
-                {/* Workspace Pillar Switcher + Theme Control */}
+                {/* Inline Workspace Pillar Switcher + Theme Toggle */}
                 <div className="flex flex-wrap items-center gap-2.5">
                   <div
                     role="group"
-                    aria-label="Active workspace switcher"
+                    aria-label="Quick workspace switcher"
                     className="flex items-center gap-1 rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-[#121215]"
                   >
                     <button
                       type="button"
-                      onClick={() => handleSelectTool(tools[0], false)}
+                      onClick={() => setHeroWorkspace('image-studio')}
                       className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                        activeTool.workspace === 'image-studio'
+                        heroWorkspace === 'image-studio'
                           ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
                           : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
                       }`}
@@ -784,12 +990,9 @@ export default function App() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        const firstAi = tools.find((t) => t.id === 'seo-article') || aiTools[0];
-                        if (firstAi) handleSelectTool(firstAi, false);
-                      }}
+                      onClick={() => setHeroWorkspace('ai-writer')}
                       className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                        activeTool.workspace === 'ai-writer'
+                        heroWorkspace === 'ai-writer'
                           ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
                           : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
                       }`}
@@ -799,18 +1002,15 @@ export default function App() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        const serp = tools.find((t) => t.id === 'serp-builder');
-                        if (serp) handleSelectTool(serp, false);
-                      }}
+                      onClick={() => setHeroWorkspace('seo-utility')}
                       className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                        activeTool.workspace === 'seo-utility'
+                        heroWorkspace === 'seo-utility'
                           ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
                           : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
                       }`}
                     >
                       <Globe className="h-3.5 w-3.5" />
-                      <span>SERP &amp; Backlinks</span>
+                      <span>SERP &amp; Sitemap</span>
                     </button>
                   </div>
 
@@ -825,27 +1025,35 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Active Workspace Container */}
+              {/* Active Inline Workspace */}
               <div className="mt-8">
-                {activeTool.workspace === 'image-studio' && (
-                  <ImageStudio activeMode={imageMode} onModeChange={setImageMode} />
-                )}
-
-                {activeTool.workspace === 'ai-writer' && (
-                  <AiToolWorkspace
-                    tool={activeTool}
-                    aiTools={aiTools}
-                    onSelectTool={(nextTool) => handleSelectTool(nextTool, false)}
+                {heroWorkspace === 'image-studio' && (
+                  <ImageStudio
+                    activeMode={heroImageMode}
+                    onModeChange={setHeroImageMode}
+                    showModeTabs={true}
                   />
                 )}
 
-                {activeTool.workspace === 'seo-utility' && (
-                  <SeoUtilityTools activeMode={seoMode} onModeChange={setSeoMode} />
+                {heroWorkspace === 'ai-writer' && heroAiTool && (
+                  <AiToolWorkspace
+                    tool={heroAiTool}
+                    aiTools={aiTools}
+                    onSelectTool={(nextTool) => setHeroAiToolId(nextTool.id)}
+                  />
+                )}
+
+                {heroWorkspace === 'seo-utility' && (
+                  <SeoUtilityTools
+                    activeMode={heroSeoMode}
+                    onModeChange={setHeroSeoMode}
+                    showModeTabs={true}
+                  />
                 )}
               </div>
             </section>
 
-            {/* Main Content Grid for All Tool Categories */}
+            {/* Complete 16-Tool Directory (Each Card Opens Its Own Dedicated SEO Page) */}
             <section
               id="tools"
               aria-labelledby="tools-directory-heading"
@@ -855,17 +1063,18 @@ export default function App() {
                 <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
                   <div className="max-w-2xl">
                     <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
-                      Complete Tools Directory
+                      Complete Tools Directory ({tools.length} Dedicated Pages)
                     </p>
                     <h2
                       id="tools-directory-heading"
                       className="font-display mt-1.5 text-balance text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50"
                     >
-                      Browse All Image, AI Writing &amp; SEO Growth Tools
+                      Every Image, AI Writing &amp; Technical SEO Tool on Its Own Page
                     </h2>
                     <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
-                      Click any tool card to launch it instantly in the workspace above, bookmark
-                      your daily utilities, or add a custom workflow.
+                      Click any tool card to open its dedicated URL with tailored SEO schema,
+                      step-by-step instructions, internal cross-links to related tools, and
+                      comments.
                     </p>
                   </div>
 
@@ -922,7 +1131,7 @@ export default function App() {
                         type="search"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search enhancer, SEO, YouTube..."
+                        placeholder="Search enhancer, watermark, SEO..."
                         className="min-h-[42px] w-full rounded-xl border border-zinc-200 bg-white py-2 pr-9 pl-10 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-rose-600 focus:outline-none dark:border-zinc-800 dark:bg-[#121215] dark:text-zinc-100 dark:placeholder:text-zinc-500"
                       />
                       {searchQuery && (
@@ -957,18 +1166,17 @@ export default function App() {
                 {filteredTools.length > 0 ? (
                   <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {filteredTools.map((tool) => {
-                      const isActive = tool.id === activeTool.id;
                       const isSaved = savedToolIds.includes(tool.id);
 
                       return (
-                        <article
+                        <a
                           key={tool.id}
-                          onClick={() => handleSelectTool(tool, true)}
-                          className={`group flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white transition-colors duration-200 dark:bg-[#121215] ${
-                            isActive
-                              ? 'border-rose-600 dark:border-rose-500'
-                              : 'border-zinc-200 hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600'
-                          }`}
+                          href={`/tools/${tool.slug}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigateToTool(tool.slug);
+                          }}
+                          className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-colors duration-200 hover:border-rose-500/70 dark:border-zinc-800 dark:bg-[#121215] dark:hover:border-rose-500/60"
                         >
                           {tool.coverImage && (
                             <div className="relative aspect-[16/9] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
@@ -1024,22 +1232,16 @@ export default function App() {
                             </p>
 
                             <div className="mt-5 flex items-center justify-between border-t border-zinc-100 pt-4 text-xs dark:border-zinc-800/80">
-                              <span
-                                className={`font-medium ${
-                                  isActive
-                                    ? 'text-rose-600 dark:text-rose-400'
-                                    : 'text-zinc-500 dark:text-zinc-400'
-                                }`}
-                              >
-                                {isActive ? 'Active in workspace' : 'Free instant access'}
+                              <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                                /tools/{tool.slug}
                               </span>
-                              <span className="inline-flex items-center gap-1 font-semibold text-zinc-950 dark:text-zinc-100">
-                                <span>Open tool</span>
+                              <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-zinc-950 dark:text-zinc-100">
+                                <span>Open page</span>
                                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                               </span>
                             </div>
                           </div>
-                        </article>
+                        </a>
                       );
                     })}
                   </div>
@@ -1049,8 +1251,8 @@ export default function App() {
                       No matching tools found
                     </p>
                     <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
-                      Clear your search query or switch back to all categories to view the complete
-                      suite.
+                      Clear your search query or switch back to all categories to view all{' '}
+                      {tools.length} tools.
                     </p>
                     <button
                       type="button"
@@ -1068,6 +1270,84 @@ export default function App() {
               </div>
             </section>
 
+            {/* Showcase Image Gallery Band (Links to Individual Single-Image SEO Pages) */}
+            <section
+              id="gallery-preview"
+              aria-labelledby="gallery-preview-heading"
+              className="border-t border-zinc-200 bg-[#F8F9FA] dark:border-zinc-800 dark:bg-[#09090B]"
+            >
+              <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                  <div className="max-w-2xl">
+                    <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
+                      Sample Image Library ({GALLERY_IMAGES.length} Individual Pages)
+                    </p>
+                    <h2
+                      id="gallery-preview-heading"
+                      className="font-display mt-1.5 text-balance text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50"
+                    >
+                      Browse High-Resolution Visuals — Each With Its Own Single-Image Page
+                    </h2>
+                    <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
+                      Open any image to inspect its dedicated SEO metadata, copyable HTML alt
+                      snippet, dominant color palette, and launch it straight into the enhancer,
+                      upscaler, or watermark studio.
+                    </p>
+                  </div>
+
+                  <a
+                    href="/gallery"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateToStatic('gallery');
+                    }}
+                    className="inline-flex min-h-[42px] shrink-0 items-center gap-2 self-start whitespace-nowrap rounded-xl border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-50 sm:self-auto dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                  >
+                    <span>View All {GALLERY_IMAGES.length} Images</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+
+                <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {GALLERY_IMAGES.slice(0, 6).map((img) => (
+                    <a
+                      key={img.slug}
+                      href={`/image/${img.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToImage(img.slug);
+                      }}
+                      className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-colors hover:border-rose-500/70 dark:border-zinc-800 dark:bg-[#121215] dark:hover:border-rose-500/60"
+                    >
+                      <div className="aspect-[16/10] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+                        <img
+                          src={img.imageUrl}
+                          alt={img.altText}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      </div>
+                      <div className="flex flex-1 flex-col p-5">
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                          {img.category} · {img.dimensionsLabel}
+                        </p>
+                        <h3 className="font-display mt-1.5 text-base font-semibold tracking-tight text-zinc-950 transition-colors group-hover:text-rose-600 dark:text-zinc-50 dark:group-hover:text-rose-400">
+                          {img.title}
+                        </h3>
+                        <p className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                          {img.caption}
+                        </p>
+                        <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3 text-xs font-semibold text-zinc-900 dark:border-zinc-800 dark:text-zinc-100">
+                          <span>Open single-image page</span>
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </section>
+
             {/* Community Blog Preview + Live Site Comment Section */}
             <CommunityPreviewBand
               blogs={communityBlogs}
@@ -1075,23 +1355,67 @@ export default function App() {
             />
 
             {/* Editorial SEO Guides, Authoritative References & FAQ */}
-            <TrustAndSeoSections onNavigate={(next) => navigateTo(next)} />
+            <TrustAndSeoSections onNavigate={(next) => navigateToStatic(next)} />
           </>
         )}
 
-        {route === 'blog' && (
+        {/* Dedicated Individual Tool Page (/tools/<slug>) */}
+        {route.kind === 'tool' && activeToolPage && (
+          <ToolDetailPage
+            tool={activeToolPage}
+            allTools={tools}
+            initialImageUrl={pendingImage?.url}
+            initialImageName={pendingImage?.name}
+            onNavigateTool={(slug) => navigateToTool(slug)}
+            onNavigateStatic={(page) => navigateToStatic(page)}
+          />
+        )}
+
+        {/* Full Image Showcase Gallery (/gallery) */}
+        {route.kind === 'static' && route.page === 'gallery' && (
+          <ImageGalleryPage
+            images={GALLERY_IMAGES}
+            onOpenImage={(slug) => navigateToImage(slug)}
+            onNavigateTool={(slug) => navigateToTool(slug)}
+            onNavigateStatic={(page) => navigateToStatic(page)}
+          />
+        )}
+
+        {/* Dedicated Single-Image SEO Page (/image/<slug>) */}
+        {route.kind === 'image' && activeImagePage && (
+          <SingleImagePage
+            image={activeImagePage}
+            allImages={GALLERY_IMAGES}
+            allTools={tools}
+            onOpenImage={(slug) => navigateToImage(slug)}
+            onOpenInTool={(toolSlug, img) =>
+              navigateToTool(toolSlug, { url: img.imageUrl, name: `${img.slug}.jpg` })
+            }
+            onNavigateStatic={(page) => navigateToStatic(page)}
+          />
+        )}
+
+        {/* Community Blog & Guest Publisher Page (/blog) */}
+        {isBlog && (
           <CommunityBlogPage
             blogs={communityBlogs}
             initialSelectedId={selectedBlogId}
             initialComposerOpen={openBlogComposer}
             onBlogCreated={(created) => setCommunityBlogs((prev) => [created, ...prev])}
-            onBackHome={() => navigateTo('home')}
+            onBackHome={() => navigateToStatic('home')}
           />
         )}
 
-        {route !== 'home' && route !== 'blog' && (
-          <PublisherPageView route={route} onNavigate={(next) => navigateTo(next)} />
-        )}
+        {/* AdSense & Publisher Compliance Pages */}
+        {route.kind === 'static' &&
+          route.page !== 'home' &&
+          route.page !== 'gallery' &&
+          route.page !== 'blog' && (
+            <PublisherPageView
+              route={route.page}
+              onNavigate={(next) => navigateToStatic(next)}
+            />
+          )}
       </main>
 
       {/* Comprehensive SEO & AdSense-Compliant Footer */}
@@ -1104,42 +1428,43 @@ export default function App() {
                 href="/"
                 onClick={(e) => {
                   e.preventDefault();
-                  navigateTo('home');
+                  navigateToStatic('home');
                 }}
                 className="font-display text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50"
               >
                 Kinoform Tools
               </a>
               <p className="mt-3 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-                Fast, browser-first AI image enhancement, WebP compression, technical SEO metadata,
-                and community guest publishing built for creators and webmasters.
+                16 internally linked photo enhancement, WebP compression, watermark, and technical
+                SEO tools—plus dedicated single-image pages and a community guest blog.
               </p>
             </div>
 
-            {/* Core Tools Links */}
+            {/* Popular Dedicated Tool Pages */}
             <div className="lg:col-span-2">
               <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
-                Core Tools
+                Image &amp; SEO Tools
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm">
                 {[
-                  { id: 'image-enhancer', label: 'AI Photo Enhancer' },
-                  { id: 'image-upscaler', label: '2x HD Upscaler' },
-                  { id: 'image-compressor', label: 'WebP Compressor' },
-                  { id: 'seo-article', label: 'SEO Blog Writer' },
-                  { id: 'serp-builder', label: 'SERP & Meta Builder' },
+                  { slug: 'ai-photo-enhancer', label: 'AI Photo Enhancer' },
+                  { slug: 'image-upscaler-2x', label: '2x HD Upscaler' },
+                  { slug: 'webp-image-compressor', label: 'WebP Compressor' },
+                  { slug: 'image-watermark-studio', label: 'Watermark Studio' },
+                  { slug: 'seo-blog-writer', label: 'SEO Blog Writer' },
+                  { slug: 'robots-sitemap-generator', label: 'Robots & Sitemap' },
                 ].map((item) => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const found = tools.find((t) => t.id === item.id);
-                        if (found) handleSelectTool(found, true);
+                  <li key={item.slug}>
+                    <a
+                      href={`/tools/${item.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToTool(item.slug);
                       }}
-                      className="cursor-pointer text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
+                      className="text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
                     >
                       {item.label}
-                    </button>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -1154,6 +1479,7 @@ export default function App() {
                 {(
                   [
                     { id: 'home', label: 'Home' },
+                    { id: 'gallery', label: 'Image Gallery' },
                     { id: 'blog', label: 'Community Blog' },
                     { id: 'about', label: 'About Us' },
                     { id: 'privacy-policy', label: 'Privacy Policy' },
@@ -1164,13 +1490,13 @@ export default function App() {
                 ).map((item) => (
                   <li key={item.id}>
                     <a
-                      href={ROUTE_PATHS[item.id]}
+                      href={STATIC_ROUTE_PATHS[item.id]}
                       onClick={(e) => {
                         e.preventDefault();
                         if (item.id === 'blog') {
                           handleOpenBlog(undefined, false);
                         } else {
-                          navigateTo(item.id);
+                          navigateToStatic(item.id);
                         }
                       }}
                       className="text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
@@ -1257,7 +1583,7 @@ export default function App() {
                 href="/privacy-policy"
                 onClick={(e) => {
                   e.preventDefault();
-                  navigateTo('privacy-policy');
+                  navigateToStatic('privacy-policy');
                 }}
                 className="transition-colors hover:text-zinc-950 dark:hover:text-zinc-100"
               >
@@ -1267,7 +1593,7 @@ export default function App() {
                 href="/disclaimer"
                 onClick={(e) => {
                   e.preventDefault();
-                  navigateTo('disclaimer');
+                  navigateToStatic('disclaimer');
                 }}
                 className="transition-colors hover:text-zinc-950 dark:hover:text-zinc-100"
               >
@@ -1295,7 +1621,7 @@ export default function App() {
         nextIndex={String(tools.length + 1).padStart(2, '0')}
         onAddTool={(newTool) => {
           setTools((prev) => [newTool, ...prev]);
-          handleSelectTool(newTool, true);
+          navigateToTool(newTool.slug);
         }}
       />
     </div>
