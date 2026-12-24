@@ -1,0 +1,6 @@
+{
+  "name": "Kinoform",
+  "description": "Free AI Image Enhancer, Photo Optimizer, and SEO Creator Tools Suite with instant browser processing and search-ready workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
