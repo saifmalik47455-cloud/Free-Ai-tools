@@ -6,6 +6,7 @@ import {
   FAQ_ITEMS,
 } from '../data/toolsCatalog';
 import type { EditorialGuide, StaticPageRoute } from '../types/tools';
+import { SmartImage } from './SmartImage';
 
 interface TrustAndSeoSectionsProps {
   onNavigate: (route: StaticPageRoute) => void;
@@ -62,10 +63,12 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
                     className="block aspect-[16/9] w-full cursor-pointer overflow-hidden bg-[#DCE7EC] text-left dark:bg-[#122933]"
                     aria-label={`Read guide: ${guide.title}`}
                   >
-                    <img
+                    <SmartImage
                       src={guide.coverImage}
                       alt={guide.coverAlt || guide.title}
-                      loading="lazy"
+                      width={800}
+                      height={450}
+                      sizes="(max-width: 1024px) 100vw, 33vw"
                       className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                     />
                   </button>
@@ -265,9 +268,13 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
             <div className="p-6 sm:p-8">
               {selectedGuide.coverImage && (
                 <div className="mb-6 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#DCE7EC] dark:border-[#18353F] dark:bg-[#122933]">
-                  <img
+                  <SmartImage
                     src={selectedGuide.coverImage}
                     alt={selectedGuide.coverAlt || selectedGuide.title}
+                    width={1120}
+                    height={630}
+                    sizes="(max-width: 768px) 100vw, 768px"
+                    priority
                     className="h-full w-full object-cover"
                   />
                 </div>

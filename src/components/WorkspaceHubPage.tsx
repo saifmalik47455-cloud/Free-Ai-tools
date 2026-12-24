@@ -14,6 +14,7 @@ import {
   StickyNote,
   Trash2,
 } from 'lucide-react';
+import { SmartImage } from './SmartImage';
 import {
   createUserNote,
   deleteUserNote,
@@ -386,10 +387,13 @@ export function WorkspaceHubPage({
       {!user ? (
         <div className="mt-8 overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white text-center dark:border-[#18353F] dark:bg-[#0C1C23]">
           <div className="aspect-[21/7] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
-            <img
-              src="/src/assets/images/tools_seo_publishing_1798129337843.jpg"
+            <SmartImage
+              src="/src/assets/images/tools_seo_publishing_1798129337843.webp"
               alt="Modern desktop workstation for connected Google Workspace scheduling and notes"
-              loading="lazy"
+              width={1120}
+              height={373}
+              sizes="(max-width: 1024px) 100vw, 896px"
+              priority
               className="h-full w-full object-cover"
             />
           </div>

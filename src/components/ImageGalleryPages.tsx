@@ -18,6 +18,7 @@ import type {
 } from '../types/tools';
 import { extractDominantPalette } from '../utils/imageProcessor';
 import { CommentSection } from './CommunityHub';
+import { SmartImage } from './SmartImage';
 
 interface ImageGalleryPageProps {
   images: GalleryImageItem[];
@@ -124,7 +125,7 @@ export function ImageGalleryPage({
 
       {/* Responsive Image Grid */}
       <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredImages.map((img) => (
+        {filteredImages.map((img, idx) => (
           <article
             key={img.id}
             className="group flex flex-col overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white transition-colors hover:border-[#8EA8B5] dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#2A6F72]"
@@ -138,10 +139,13 @@ export function ImageGalleryPage({
               className="block overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]"
             >
               <div className="aspect-[4/3] w-full overflow-hidden">
-                <img
+                <SmartImage
                   src={img.imageUrl}
                   alt={img.altText}
-                  loading="lazy"
+                  width={800}
+                  height={600}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  priority={idx < 3}
                   className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
                 />
               </div>
@@ -323,9 +327,13 @@ export function SingleImagePage({
         {/* Left: High-Res Image Plate + Prev/Next Navigation */}
         <div className="space-y-4 lg:col-span-7">
           <figure className="overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#0B1F29] dark:border-[#18353F]">
-            <img
+            <SmartImage
               src={image.imageUrl}
               alt={image.altText}
+              width={1200}
+              height={800}
+              sizes="(max-width: 1024px) 100vw, 58vw"
+              priority
               className="max-h-[620px] w-full object-contain"
             />
             <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-[#18353F] px-4 py-3 text-xs text-[#B5CCD6]">
@@ -540,10 +548,12 @@ export function SingleImagePage({
               className="group overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white transition-colors hover:border-[#8EA8B5] dark:border-[#18353F] dark:bg-[#0C1C23]"
             >
               <div className="aspect-[4/3] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
-                <img
+                <SmartImage
                   src={rel.imageUrl}
                   alt={rel.altText}
-                  loading="lazy"
+                  width={800}
+                  height={600}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                 />
               </div>

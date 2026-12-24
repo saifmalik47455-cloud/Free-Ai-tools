@@ -11,6 +11,7 @@ import { TranslatorTool } from './TranslatorTool';
 import { WatermarkStudio } from './WatermarkStudio';
 import { WebPageImageConverter } from './WebPageImageConverter';
 import { WebsiteAuditTool } from './WebsiteAuditTool';
+import { SmartImage } from './SmartImage';
 
 interface ToolDetailPageProps {
   tool: ToolDefinition;
@@ -23,15 +24,15 @@ interface ToolDetailPageProps {
 
 const STEP_IMAGES = [
   {
-    src: '/src/assets/images/tools_computer_workspace_1798129338100.jpg',
+    src: '/src/assets/images/tools_computer_workspace_1798129338100.webp',
     alt: 'Computer workspace displaying image enhancement controls and setup',
   },
   {
-    src: '/src/assets/images/tools_step_editing_1798129408442.jpg',
+    src: '/src/assets/images/tools_step_editing_1798129408442.webp',
     alt: 'Creator fine-tuning visual clarity and settings on a desktop monitor',
   },
   {
-    src: '/src/assets/images/tools_seo_publishing_1798129337843.jpg',
+    src: '/src/assets/images/tools_seo_publishing_1798129337843.webp',
     alt: 'Modern desktop screen showing finished editorial layout ready to publish',
   },
 ];
@@ -105,10 +106,13 @@ export function ToolDetailPage({
         {tool.coverImage && (
           <div className="lg:col-span-5">
             <div className="aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#DCE7EC] dark:border-[#18353F] dark:bg-[#122933]">
-              <img
+              <SmartImage
                 src={tool.coverImage}
                 alt={tool.coverAlt || tool.name}
-                loading="eager"
+                width={800}
+                height={450}
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                priority
                 className="h-full w-full object-cover"
               />
             </div>
@@ -182,10 +186,12 @@ export function ToolDetailPage({
                 className="flex flex-col overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white dark:border-[#18353F] dark:bg-[#0C1C23]"
               >
                 <div className="aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
-                  <img
+                  <SmartImage
                     src={stepVisual.src}
                     alt={stepVisual.alt}
-                    loading="lazy"
+                    width={800}
+                    height={500}
+                    sizes="(max-width: 768px) 100vw, 33vw"
                     className="h-full w-full object-cover"
                   />
                 </div>

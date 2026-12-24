@@ -19,6 +19,7 @@ import type {
   StockVideoItem,
   StockVideoMotion,
 } from '../types/tools';
+import { SmartImage } from './SmartImage';
 
 interface StockMediaPageProps {
   photos: GalleryImageItem[];
@@ -464,16 +465,19 @@ export function StockMediaPage({
       {/* TAB 1: Stock Photos */}
       {activeTab === 'photos' && (
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredPhotos.map((photo) => (
+          {filteredPhotos.map((photo, idx) => (
             <article
               key={photo.id}
               className="studio-card group flex flex-col overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2DD4BF]/70 dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#0D9488]/60"
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
-                <img
+                <SmartImage
                   src={photo.imageUrl}
                   alt={photo.altText}
-                  loading="lazy"
+                  width={800}
+                  height={500}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  priority={idx < 3}
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
                 <button
@@ -544,7 +548,7 @@ export function StockMediaPage({
       {activeTab === 'videos' && (
         <div className="mt-8 space-y-8">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredVideos.map((video) => {
+            {filteredVideos.map((video, idx) => {
               const isPlaying = playingVideoId === video.id;
               const isExporting = exportingVideoId === video.id;
 
@@ -554,9 +558,13 @@ export function StockMediaPage({
                   className="studio-card flex flex-col overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white dark:border-[#18353F] dark:bg-[#0C1C23]"
                 >
                   <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#061015]">
-                    <img
+                    <SmartImage
                       src={video.posterUrl}
                       alt={video.altText}
+                      width={800}
+                      height={450}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      priority={idx < 3}
                       className={`h-full w-full object-cover transition-transform duration-[6000ms] ease-in-out ${getMotionClass(
                         video.motion,
                         isPlaying
@@ -751,9 +759,13 @@ export function StockMediaPage({
               </button>
             </div>
             <div className="flex max-h-[65vh] items-center justify-center bg-[#061015]">
-              <img
+              <SmartImage
                 src={previewPhoto.imageUrl}
                 alt={previewPhoto.altText}
+                width={1200}
+                height={800}
+                sizes="(max-width: 896px) 100vw, 896px"
+                priority
                 className="max-h-[65vh] w-full object-contain"
               />
             </div>

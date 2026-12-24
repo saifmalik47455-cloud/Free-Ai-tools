@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import type { CommunityBlogPost, CommunityComment } from '../types/tools';
+import { SmartImage } from './SmartImage';
 
 function formatShortDate(iso: string): string {
   const date = new Date(iso);
@@ -358,11 +359,13 @@ export function CommunityPreviewBand({
             >
               {post.coverImage && (
                 <div className="aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
-                  <img
+                  <SmartImage
                     src={post.coverImage}
                     alt={post.coverAlt || post.title}
+                    width={800}
+                    height={500}
+                    sizes="(max-width: 768px) 100vw, 33vw"
                     referrerPolicy="no-referrer"
-                    loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
                   />
                 </div>
@@ -485,17 +488,43 @@ export function CommunityBlogPage({
       setFormError('Please select a valid PNG, JPG, or WebP cover image.');
       return;
     }
-    if (file.size > 2.5 * 1024 * 1024) {
-      setFormError('Please upload a cover image smaller than 2.5 MB.');
+    if (file.size > 8 * 1024 * 1024) {
+      setFormError('Please upload a cover image smaller than 8 MB.');
       return;
     }
     setFormError('');
     setCoverFileName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setCoverImage(reader.result);
-      }
+      if (typeof reader.result !== 'string') return;
+      const sourceDataUrl = reader.result;
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxWidth = 1120;
+          const scale = img.naturalWidth > maxWidth ? maxWidth / img.naturalWidth : 1;
+          const targetW = Math.max(1, Math.round(img.naturalWidth * scale));
+          const targetH = Math.max(1, Math.round(img.naturalHeight * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            setCoverImage(sourceDataUrl);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+          const webpUrl = canvas.toDataURL('image/webp', 0.8);
+          const finalUrl = webpUrl.startsWith('data:image/webp')
+            ? webpUrl
+            : canvas.toDataURL('image/jpeg', 0.82);
+          setCoverImage(finalUrl);
+        } catch {
+          setCoverImage(sourceDataUrl);
+        }
+      };
+      img.onerror = () => setCoverImage(sourceDataUrl);
+      img.src = sourceDataUrl;
     };
     reader.readAsDataURL(file);
   };
@@ -668,9 +697,13 @@ export function CommunityBlogPage({
 
           {selectedPost.coverImage && (
             <div className="mt-8 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#DCE7EC] dark:border-[#18353F] dark:bg-[#122933]">
-              <img
+              <SmartImage
                 src={selectedPost.coverImage}
                 alt={selectedPost.coverAlt || selectedPost.title}
+                width={1120}
+                height={630}
+                sizes="(max-width: 896px) 100vw, 896px"
+                priority
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover"
               />
@@ -974,7 +1007,7 @@ export function CommunityBlogPage({
       {/* Published Blog Posts Grid */}
       {filteredBlogs.length > 0 ? (
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredBlogs.map((post) => (
+          {filteredBlogs.map((post, idx) => (
             <article
               key={post.id}
               onClick={() => setSelectedPostId(post.id)}
@@ -982,11 +1015,14 @@ export function CommunityBlogPage({
             >
               {post.coverImage && (
                 <div className="aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
-                  <img
+                  <SmartImage
                     src={post.coverImage}
                     alt={post.coverAlt || post.title}
+                    width={800}
+                    height={500}
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    priority={idx < 3}
                     referrerPolicy="no-referrer"
-                    loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
                   />
                 </div>

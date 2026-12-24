@@ -21,6 +21,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { SmartImage } from './SmartImage';
 import {
   createUserMapPin,
   deleteUserMapPin,
@@ -584,10 +585,12 @@ export function GoogleMapsPage({
 
               <div className="overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white dark:border-[#18353F] dark:bg-[#0C1C23]">
                 <div className="aspect-[16/9] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
-                  <img
-                    src="/src/assets/images/tool_seo_workspace_1798129506288.jpg"
+                  <SmartImage
+                    src="/src/assets/images/tool_seo_workspace_1798129506288.webp"
                     alt="Creator computer desk used for local SEO geotagging and location planning"
-                    loading="lazy"
+                    width={800}
+                    height={450}
+                    sizes="(max-width: 1024px) 100vw, 360px"
                     className="h-full w-full object-cover"
                   />
                 </div>

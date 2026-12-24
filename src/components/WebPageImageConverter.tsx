@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Code2, Copy, Download, Image as ImageIcon, Loader2, Sparkles, Upload } from 'lucide-react';
 import { SAMPLE_PHOTOS } from '../data/toolsCatalog';
 import { loadAppSettings, type AppSettings } from '../lib/settings';
+import { SmartImage } from './SmartImage';
 
 type FrameStyle = 'plain' | 'web-card' | 'browser';
 type TargetFormat = 'image/webp' | 'image/jpeg' | 'image/png';
@@ -655,7 +656,14 @@ export function WebPageImageConverter() {
                 }}
                 className="overflow-hidden rounded-lg border border-[#C8D6DE] hover:border-[#0F766E] cursor-pointer dark:border-[#18353F]"
               >
-                <img src={p.url} alt={p.label} className="h-12 w-full object-cover" />
+                <SmartImage
+                  src={p.url}
+                  alt={p.label}
+                  width={160}
+                  height={96}
+                  sizes="120px"
+                  className="h-12 w-full object-cover"
+                />
               </button>
             ))}
           </div>

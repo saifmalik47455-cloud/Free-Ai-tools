@@ -99,7 +99,7 @@ Using a simple three-step workflow made an immediate difference:
 3. Export as WebP at 82% quality with descriptive kebab-case filenames and factual alt text.
 
 Within two weeks of re-indexing, mobile LCP dropped to 1.4 seconds and organic impressions in Google Images increased steadily. You can run this exact pipeline inside Kinoform Tools without installing desktop software.`,
-    coverImage: '/src/assets/images/blog_cwv_speed_1798130631353.jpg',
+    coverImage: '/src/assets/images/blog_cwv_speed_1798130631353.webp',
     coverAlt: 'Laptop displaying a fast WebP image gallery webpage with a 98 page speed score indicator',
     publishedAt: '2026-11-18',
     readTime: '3 min read',
@@ -119,7 +119,7 @@ Before submitting your domain to Google AdSense, Adsterra, or Monetag, verify th
 - Pair every interactive tool with human-readable tutorials, realistic benchmarks, and an FAQ section backed by valid Schema.org JSON-LD.
 - Ensure robots.txt and sitemap.xml are reachable and every route sets a distinct title tag and meta description.
 - Encourage genuine community engagement through moderated comments and guest tutorials with proper rel="ugc" attribution links.`,
-    coverImage: '/src/assets/images/blog_adsense_layout_1798130634627.jpg',
+    coverImage: '/src/assets/images/blog_adsense_layout_1798130634627.webp',
     coverAlt: 'Ultrawide monitor showing an AdSense-ready digital publisher magazine webpage layout',
     publishedAt: '2026-11-24',
     readTime: '4 min read',
@@ -135,7 +135,7 @@ Before submitting your domain to Google AdSense, Adsterra, or Monetag, verify th
     content: `Heavy automatic filters often crush skin texture and push saturation too far. For creator portraits and LinkedIn or YouTube avatars, subtle calibration consistently outperforms aggressive presets.
 
 Start by nudging exposure slightly upward (+4 to +8) to brighten midtones, add gentle local contrast (+12 to +16) for depth, and keep warmth near +4 to avoid orange casts. Finally, drag the Before/After comparison slider back and forth to verify eyes and hair stay crisp without halos.`,
-    coverImage: '/src/assets/images/blog_backlink_seo_1798130634046.jpg',
+    coverImage: '/src/assets/images/blog_backlink_seo_1798130634046.webp',
     coverAlt: 'Two laptops and a tablet displaying interconnected webpage article layouts for photography and SEO blogs',
     publishedAt: '2026-12-01',
     readTime: '3 min read',
@@ -237,6 +237,24 @@ async function createServer() {
     res.setHeader('Permissions-Policy', 'geolocation=(self), microphone=(), camera=()');
     next();
   });
+
+  // Long-lived immutable caching for optimized WebP assets (before Vite middleware)
+  const localAssetsDir = path.resolve(__dirname, 'src/assets/images');
+  app.use(
+    '/src/assets/images',
+    express.static(localAssetsDir, {
+      maxAge: '365d',
+      immutable: true,
+      etag: true,
+      lastModified: true,
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('.webp')) {
+          res.setHeader('Content-Type', 'image/webp');
+        }
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      },
+    })
+  );
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
@@ -374,11 +392,18 @@ ${routes
       return;
     }
 
+    const DEFAULT_BLOG_COVERS = [
+      '/src/assets/images/guide_webp_speed_1798133202671.webp',
+      '/src/assets/images/guide_publisher_arch_1798133204085.webp',
+      '/src/assets/images/guide_link_authority_1798133202343.webp',
+    ];
+    const autoCover =
+      DEFAULT_BLOG_COVERS[communityStore.blogs.length % DEFAULT_BLOG_COVERS.length];
     const safeCover =
       typeof coverImage === 'string' &&
       (coverImage.startsWith('data:image/') || coverImage.startsWith('/src/assets/'))
         ? coverImage.slice(0, 3_500_000)
-        : undefined;
+        : autoCover;
 
     const cleanContent = content.trim();
     const words = cleanContent.split(/\s+/).length;
@@ -1400,7 +1425,17 @@ ${routes
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
+    app.use(
+      express.static(distDir, {
+        maxAge: '365d',
+        immutable: true,
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
       const indexFile = path.join(distDir, 'index.html');
       if (fs.existsSync(indexFile)) {

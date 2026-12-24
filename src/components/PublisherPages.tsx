@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Check, Loader2, Mail, ShieldCheck } from 'lucide-react';
 import type { StaticPageRoute } from '../types/tools';
+import { SmartImage } from './SmartImage';
 
 interface PublisherPageViewProps {
   route: Exclude<StaticPageRoute, 'home' | 'blog' | 'gallery' | 'stock' | 'maps' | 'workspace'>;
@@ -112,10 +113,13 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
             </div>
 
             <div className="aspect-[21/9] w-full overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#DCE7EC] dark:border-[#18353F] dark:bg-[#122933]">
-              <img
-                src="/src/assets/images/tools_computer_workspace_1798129338100.jpg"
+              <SmartImage
+                src="/src/assets/images/tools_computer_workspace_1798129338100.webp"
                 alt="Minimalist computer editing studio where Kinoform Tools utilities are designed"
-                loading="lazy"
+                width={1120}
+                height={480}
+                sizes="(max-width: 1024px) 100vw, 896px"
+                priority
                 className="h-full w-full object-cover"
               />
             </div>
@@ -484,10 +488,13 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
             </div>
 
             <div className="aspect-[21/8] w-full overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#DCE7EC] dark:border-[#18353F] dark:bg-[#122933]">
-              <img
-                src="/src/assets/images/tools_seo_publishing_1798129337843.jpg"
+              <SmartImage
+                src="/src/assets/images/tools_seo_publishing_1798129337843.webp"
                 alt="Desktop studio setup representing Kinoform editorial support and partnerships"
-                loading="lazy"
+                width={1120}
+                height={426}
+                sizes="(max-width: 1024px) 100vw, 896px"
+                priority
                 className="h-full w-full object-cover"
               />
             </div>

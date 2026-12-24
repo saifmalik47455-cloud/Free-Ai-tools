@@ -33,6 +33,7 @@ import { PublisherPageView } from './components/PublisherPages';
 import { SeoUtilityTools } from './components/SeoUtilityTools';
 import { SettingsModal } from './components/SettingsModal';
 import { SiteHeader } from './components/SiteHeader';
+import { SmartImage } from './components/SmartImage';
 import { StockMediaPage } from './components/StockMediaPage';
 import { TechnicalSeoSuite } from './components/TechnicalSeoSuite';
 import { ToolDetailPage } from './components/ToolDetailPage';
@@ -41,7 +42,7 @@ import { TrustAndSeoSections } from './components/TrustAndSeoSections';
 import { WebPageImageConverter } from './components/WebPageImageConverter';
 import { WebsiteAuditTool } from './components/WebsiteAuditTool';
 import { WorkspaceHubPage } from './components/WorkspaceHubPage';
-import heroGulfStudioImg from './assets/images/hero_gulf_studio_1798132993186.jpg';
+const HERO_STUDIO_IMG = '/src/assets/images/hero_gulf_studio_1798132993186.webp';
 import {
   GALLERY_IMAGES,
   STOCK_VIDEOS,
@@ -700,7 +701,7 @@ export default function App() {
     const currentUrl = origin + window.location.pathname;
     let metaTitle = STATIC_ROUTE_SEO.home.title;
     let metaDesc = STATIC_ROUTE_SEO.home.description;
-    let ogImage = `${origin}/src/assets/images/tool_seo_workspace_1798129506288.jpg`;
+    let ogImage = `${origin}/src/assets/images/tool_seo_workspace_1798129506288.webp`;
     let jsonLd: Record<string, unknown> | null = null;
 
     if (route.kind === 'tool' && activeToolPage) {
@@ -1055,12 +1056,13 @@ export default function App() {
                   {/* Right: Fresh Bespoke HD Architectural Studio Hero Image */}
                   <div className="relative lg:col-span-6">
                     <div className="relative overflow-hidden rounded-2xl border border-white/60 bg-[#0B1F29] shadow-2xl shadow-[#0B1F29]/20 dark:border-[#1E414E] dark:shadow-black/60">
-                      <img
-                        src={heroGulfStudioImg}
+                      <SmartImage
+                        src={HERO_STUDIO_IMG}
                         alt="Luxury modern creative studio overlooking Riyadh skyline at golden blue hour with calibrated photo enhancement monitor"
-                        width={1600}
-                        height={900}
-                        fetchPriority="high"
+                        width={1280}
+                        height={714}
+                        sizes="(max-width: 1024px) 100vw, 50vw"
+                        priority
                         className="aspect-[16/10] w-full object-cover"
                       />
                       <div
@@ -1377,11 +1379,13 @@ export default function App() {
                         >
                           {tool.coverImage && (
                             <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
-                              <img
+                              <SmartImage
                                 src={tool.coverImage}
                                 alt={tool.coverAlt || tool.name}
+                                width={800}
+                                height={450}
+                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                                 referrerPolicy="no-referrer"
-                                loading="lazy"
                                 className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
                               />
                             </div>
@@ -1517,10 +1521,12 @@ export default function App() {
                       className="studio-card group flex flex-col overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2DD4BF]/70 dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#0D9488]/50"
                     >
                       <div className="aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
-                        <img
+                        <SmartImage
                           src={img.imageUrl}
                           alt={img.altText}
-                          loading="lazy"
+                          width={800}
+                          height={500}
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                       </div>
