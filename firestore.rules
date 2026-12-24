@@ -1,0 +1,135 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Blueprint: SavedTool
+    function isValidSavedTool(data, userId, toolSlug) {
+      return data.keys().hasAll(['userId', 'toolSlug', 'toolName', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'toolSlug', 'toolName', 'createdAt']) &&
+        data.userId is string && data.userId == request.auth.uid && data.userId == userId &&
+        data.toolSlug is string && data.toolSlug == toolSlug && data.toolSlug.size() >= 2 && data.toolSlug.size() <= 80 && data.toolSlug.matches('^[a-z0-9\\-]+$') &&
+        data.toolName is string && data.toolName.size() >= 2 && data.toolName.size() <= 120 &&
+        data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: UserNote
+    function isValidUserNote(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'body', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'title', 'body', 'createdAt', 'updatedAt']) &&
+        data.userId is string && data.userId == request.auth.uid && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.body is string && data.body.size() <= 5000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: MapPin
+    function isValidMapPin(data, userId) {
+      return data.keys().hasAll(['userId', 'label', 'lat', 'lng', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'label', 'placeId', 'lat', 'lng', 'createdAt', 'updatedAt']) &&
+        data.userId is string && data.userId == request.auth.uid && data.userId == userId &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 140 &&
+        (!('placeId' in data) || (data.placeId is string && data.placeId.size() <= 200)) &&
+        data.lat is number && data.lat >= -90 && data.lat <= 90 &&
+        data.lng is number && data.lng >= -180 && data.lng <= 180 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Health-check read for startup connection validation
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // User-scoped Saved Tools (Cross-Device Bookmarks)
+    match /users/{userId}/savedTools/{toolSlug} {
+      allow get: if isValidId(userId) && isValidId(toolSlug) && isOwner(userId);
+      allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isValidId(toolSlug) &&
+        isOwner(userId) &&
+        isValidSavedTool(incoming(), userId, toolSlug) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(userId) && isValidId(toolSlug) && isOwner(userId);
+    }
+
+    // User-scoped Private Notes
+    match /users/{userId}/notes/{noteId} {
+      allow get: if isValidId(userId) && isValidId(noteId) && isOwner(userId);
+      allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isValidId(noteId) &&
+        isOwner(userId) &&
+        isValidUserNote(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidId(noteId) &&
+        isOwner(userId) &&
+        isValidUserNote(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'updatedAt']);
+      allow delete: if isVerified() && isValidId(userId) && isValidId(noteId) && isOwner(userId);
+    }
+
+    // User-scoped Saved Map Pins
+    match /users/{userId}/mapPins/{pinId} {
+      allow get: if isValidId(userId) && isValidId(pinId) && isOwner(userId);
+      allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isValidId(pinId) &&
+        isOwner(userId) &&
+        isValidMapPin(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidId(pinId) &&
+        isOwner(userId) &&
+        isValidMapPin(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['label', 'updatedAt']);
+      allow delete: if isVerified() && isValidId(userId) && isValidId(pinId) && isOwner(userId);
+    }
+  }
+}

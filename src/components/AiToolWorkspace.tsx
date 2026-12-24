@@ -114,7 +114,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
   return (
     <div className="space-y-6">
       {/* Tool Switcher Strip */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-zinc-200 pb-4 dark:border-zinc-800">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#C8D6DE] pb-4 dark:border-[#18353F]">
         {aiTools.map((item) => {
           const active = item.id === tool.id;
           return (
@@ -124,8 +124,8 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
               onClick={() => onSelectTool(item)}
               className={`min-h-[38px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 active
-                  ? 'border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                  : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50'
+                  ? 'border-[#0B1F29] bg-[#0B1F29] text-white dark:border-[#DCE6EC] dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                  : 'border-[#C8D6DE] bg-white text-[#284C5E] hover:border-[#B0C4CF] hover:text-[#0B1F29] dark:border-[#18353F] dark:bg-[#122933] dark:text-[#B5CCD6] dark:hover:text-[#ECFDF5]'
               }`}
             >
               {item.name}
@@ -139,14 +139,14 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
         {/* Form Column */}
         <form
           onSubmit={handleGenerate}
-          className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 lg:col-span-5 dark:border-zinc-800 dark:bg-[#121215]"
+          className="flex flex-col justify-between rounded-2xl border border-[#C8D6DE] bg-white p-5 sm:p-6 lg:col-span-5 dark:border-[#18353F] dark:bg-[#0C1C23]"
         >
           <div className="space-y-4">
             <div>
-              <h3 className="font-display text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+              <h3 className="font-display text-lg font-bold tracking-tight text-[#0B1F29] dark:text-white">
                 {tool.name}
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+              <p className="mt-1 text-xs leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                 {tool.outputHint || tool.shortDescription}
               </p>
             </div>
@@ -155,7 +155,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="ai-prompt-input"
-                  className="text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                  className="text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]"
                 >
                   Topic, Keywords, or Brief
                 </label>
@@ -163,7 +163,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
                   <button
                     type="button"
                     onClick={() => setPrompt(tool.samplePrompt || '')}
-                    className="cursor-pointer text-xs font-medium text-rose-600 hover:underline dark:text-rose-400"
+                    className="cursor-pointer text-xs font-medium text-[#0F766E] hover:underline dark:text-[#2DD4BF]"
                   >
                     Load Example
                   </button>
@@ -177,7 +177,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
                 placeholder={
                   tool.inputPlaceholder || 'Describe what you want to generate...'
                 }
-                className="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white p-3.5 text-sm leading-relaxed text-zinc-950 placeholder:text-zinc-400 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                className="mt-1.5 w-full rounded-xl border border-[#B0C4CF] bg-white p-3.5 text-sm leading-relaxed text-[#0B1F29] placeholder:text-[#84A5B4] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5] dark:placeholder:text-[#5A7A8A]"
               />
             </div>
 
@@ -185,7 +185,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
               <div>
                 <label
                   htmlFor="ai-language"
-                  className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                  className="block text-xs font-medium text-[#284C5E] dark:text-[#B5CCD6]"
                 >
                   Language
                 </label>
@@ -193,7 +193,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
                   id="ai-language"
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-2 text-xs font-medium text-zinc-900 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1 w-full rounded-lg border border-[#B0C4CF] bg-white px-2.5 py-2 text-xs font-medium text-[#0E2836] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
                 >
                   {LANGUAGES.map((lang) => (
                     <option key={lang} value={lang}>
@@ -206,7 +206,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
               <div>
                 <label
                   htmlFor="ai-tone"
-                  className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                  className="block text-xs font-medium text-[#284C5E] dark:text-[#B5CCD6]"
                 >
                   Tone
                 </label>
@@ -214,7 +214,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
                   id="ai-tone"
                   value={tone}
                   onChange={(e) => setTone(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-2 text-xs font-medium text-zinc-900 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1 w-full rounded-lg border border-[#B0C4CF] bg-white px-2.5 py-2 text-xs font-medium text-[#0E2836] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
                 >
                   {TONES.map((t) => (
                     <option key={t} value={t}>
@@ -227,7 +227,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
               <div>
                 <label
                   htmlFor="ai-length"
-                  className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                  className="block text-xs font-medium text-[#284C5E] dark:text-[#B5CCD6]"
                 >
                   Depth
                 </label>
@@ -235,7 +235,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
                   id="ai-length"
                   value={length}
                   onChange={(e) => setLength(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-2 text-xs font-medium text-zinc-900 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1 w-full rounded-lg border border-[#B0C4CF] bg-white px-2.5 py-2 text-xs font-medium text-[#0E2836] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
                 >
                   {LENGTHS.map((l) => (
                     <option key={l} value={l}>
@@ -249,7 +249,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
             {error && (
               <p
                 role="alert"
-                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300"
+                className="rounded-lg border border-[#99DFD7] bg-[#E6F7F5] px-3 py-2 text-xs font-medium text-[#115E59] dark:border-[#155E58]/60 dark:bg-[#0B2D2B]/30 dark:text-[#5EEAD4]"
               >
                 {error}
               </p>
@@ -260,7 +260,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
             <button
               type="submit"
               disabled={isLoading}
-              className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isLoading ? (
                 <>
@@ -282,7 +282,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
                 setError('');
               }}
               aria-label="Clear prompt and output"
-              className="inline-flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-zinc-300 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+              className="inline-flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#B0C4CF] text-[#426273] transition-colors hover:bg-[#DCE7EC] hover:text-[#0B1F29] dark:border-[#244B58] dark:text-[#84A5B4] dark:hover:bg-[#15303B] dark:hover:text-[#ECFDF5]"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
@@ -290,10 +290,10 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
         </form>
 
         {/* Result Pane */}
-        <div className="flex flex-col rounded-2xl border border-zinc-200 bg-white lg:col-span-7 dark:border-zinc-800 dark:bg-[#121215]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-5 py-3.5 dark:border-zinc-800">
-            <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-              <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+        <div className="flex flex-col rounded-2xl border border-[#C8D6DE] bg-white lg:col-span-7 dark:border-[#18353F] dark:bg-[#0C1C23]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C8D6DE] px-5 py-3.5 dark:border-[#18353F]">
+            <div className="flex items-center gap-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
+              <span className="font-semibold text-[#0E2836] dark:text-[#ECFDF5]">
                 Generated Draft
               </span>
               {output && (
@@ -311,7 +311,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
                 type="button"
                 onClick={handleCopy}
                 disabled={!output}
-                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-200 px-3 py-1 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#C8D6DE] px-3 py-1 text-xs font-medium text-[#284C5E] transition-colors hover:bg-[#DCE7EC] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#244B58] dark:text-[#B5CCD6] dark:hover:bg-[#15303B]"
               >
                 {copied ? (
                   <>
@@ -329,7 +329,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
                 type="button"
                 onClick={handleDownloadMarkdown}
                 disabled={!output}
-                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-200 px-3 py-1 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#C8D6DE] px-3 py-1 text-xs font-medium text-[#284C5E] transition-colors hover:bg-[#DCE7EC] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#244B58] dark:text-[#B5CCD6] dark:hover:bg-[#15303B]"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Export .md</span>
@@ -340,25 +340,25 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
           <div className="min-h-[340px] flex-1 p-5 sm:p-6">
             {isLoading ? (
               <div className="space-y-3" aria-label="Generating content">
-                <div className="h-4 w-2/3 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-                <div className="h-4 w-full animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-                <div className="h-4 w-5/6 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-                <div className="h-4 w-3/4 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-                <div className="h-4 w-full animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
+                <div className="h-4 w-2/3 animate-pulse rounded bg-[#D1DEE5] dark:bg-[#15303B]" />
+                <div className="h-4 w-full animate-pulse rounded bg-[#D1DEE5] dark:bg-[#15303B]" />
+                <div className="h-4 w-5/6 animate-pulse rounded bg-[#D1DEE5] dark:bg-[#15303B]" />
+                <div className="h-4 w-3/4 animate-pulse rounded bg-[#D1DEE5] dark:bg-[#15303B]" />
+                <div className="h-4 w-full animate-pulse rounded bg-[#D1DEE5] dark:bg-[#15303B]" />
               </div>
             ) : output ? (
               <div
                 dir={language === 'Urdu' || language === 'Arabic' ? 'rtl' : 'ltr'}
-                className="whitespace-pre-wrap text-sm leading-7 text-zinc-800 dark:text-zinc-200"
+                className="whitespace-pre-wrap text-sm leading-7 text-[#193A4A] dark:text-[#D4E6EB]"
               >
                 {output}
               </div>
             ) : (
               <div className="flex h-full min-h-[280px] flex-col items-center justify-center text-center">
-                <p className="font-display text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                <p className="font-display text-base font-semibold text-[#0E2836] dark:text-[#ECFDF5]">
                   Ready to draft structured output
                 </p>
-                <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[#5A7A8A] dark:text-[#84A5B4]">
                   Enter your topic on the left or click &ldquo;Generate Now&rdquo; with the loaded
                   example to preview search-ready output.
                 </p>
@@ -367,9 +367,9 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
           </div>
 
           {history.length > 0 && (
-            <div className="border-t border-zinc-200 px-5 py-3 dark:border-zinc-800">
+            <div className="border-t border-[#C8D6DE] px-5 py-3 dark:border-[#18353F]">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-medium text-zinc-500 dark:text-zinc-400">
+                <span className="font-medium text-[#5A7A8A] dark:text-[#84A5B4]">
                   Recent drafts:
                 </span>
                 {history.map((item) => (
@@ -377,7 +377,7 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
                     key={item.id}
                     type="button"
                     onClick={() => setOutput(item.output)}
-                    className="max-w-[200px] cursor-pointer truncate rounded-md border border-zinc-200 px-2.5 py-1 text-zinc-700 transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:text-zinc-300"
+                    className="max-w-[200px] cursor-pointer truncate rounded-md border border-[#C8D6DE] px-2.5 py-1 text-[#284C5E] transition-colors hover:border-[#8EA8B5] dark:border-[#18353F] dark:text-[#B5CCD6]"
                   >
                     {item.timestamp} · {item.toolName}
                   </button>

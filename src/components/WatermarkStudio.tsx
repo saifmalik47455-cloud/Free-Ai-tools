@@ -112,8 +112,8 @@ export function WatermarkStudio({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* Live Preview */}
       <div className="space-y-4 lg:col-span-7">
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 dark:border-zinc-800">
-          <div className="aspect-[4/3] w-full overflow-hidden bg-zinc-950">
+        <div className="overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#0B1F29] dark:border-[#18353F]">
+          <div className="aspect-[4/3] w-full overflow-hidden bg-[#0B1F29]">
             {outputUrl ? (
               <img
                 src={outputUrl}
@@ -121,12 +121,12 @@ export function WatermarkStudio({
                 className="h-full w-full object-contain"
               />
             ) : (
-              <div className="flex h-full items-center justify-center text-zinc-400">
+              <div className="flex h-full items-center justify-center text-[#84A5B4]">
                 <ImageIcon className="h-8 w-8 opacity-60" />
               </div>
             )}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 px-4 py-3 text-xs text-zinc-300">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#18353F] px-4 py-3 text-xs text-[#B5CCD6]">
             <span className="font-mono tabular-nums">
               {outputMeta.width} × {outputMeta.height} px · {formatBytes(outputMeta.byteSize)}
             </span>
@@ -141,7 +141,7 @@ export function WatermarkStudio({
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#15303B] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#244B58]"
               >
                 <Upload className="h-3.5 w-3.5" />
                 <span>Upload Photo</span>
@@ -150,7 +150,7 @@ export function WatermarkStudio({
                 type="button"
                 onClick={handleDownload}
                 disabled={!outputUrl}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#115E59] disabled:opacity-50"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Download</span>
@@ -159,7 +159,7 @@ export function WatermarkStudio({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#426273] dark:text-[#84A5B4]">
           <span>Sample photos:</span>
           {SAMPLE_PHOTOS.map((sample) => (
             <button
@@ -171,8 +171,8 @@ export function WatermarkStudio({
               }}
               className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium ${
                 sourceUrl === sample.url
-                  ? 'border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                  : 'border-zinc-200 bg-white text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300'
+                  ? 'border-[#0B1F29] bg-[#0B1F29] text-white dark:border-[#DCE6EC] dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                  : 'border-[#C8D6DE] bg-white text-[#284C5E] dark:border-[#18353F] dark:bg-[#122933] dark:text-[#B5CCD6]'
               }`}
             >
               {sample.label}
@@ -182,19 +182,19 @@ export function WatermarkStudio({
       </div>
 
       {/* Controls */}
-      <div className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 lg:col-span-5 dark:border-zinc-800 dark:bg-[#121215]">
-        <h3 className="font-display text-lg font-bold text-zinc-950 dark:text-zinc-50">
+      <div className="space-y-4 rounded-2xl border border-[#C8D6DE] bg-white p-5 sm:p-6 lg:col-span-5 dark:border-[#18353F] dark:bg-[#0C1C23]">
+        <h3 className="font-display text-lg font-bold text-[#0B1F29] dark:text-white">
           Watermark Stamp Settings
         </h3>
 
         {error && (
-          <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+          <p role="alert" className="text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF]">
             {error}
           </p>
         )}
 
         <div>
-          <label htmlFor="wm-text" className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+          <label htmlFor="wm-text" className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]">
             Watermark Text / Brand Domain
           </label>
           <input
@@ -203,12 +203,12 @@ export function WatermarkStudio({
             value={options.text}
             onChange={(e) => setOptions((prev) => ({ ...prev, text: e.target.value }))}
             placeholder="© YourBrand.com"
-            className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+            className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
           />
         </div>
 
         <div>
-          <span className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+          <span className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]">
             Placement Pattern
           </span>
           <div className="mt-1.5 grid grid-cols-2 gap-2">
@@ -226,8 +226,8 @@ export function WatermarkStudio({
                 onClick={() => setOptions((prev) => ({ ...prev, position: pos.id }))}
                 className={`min-h-[38px] cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   options.position === pos.id
-                    ? 'border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                    : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300'
+                    ? 'border-[#0B1F29] bg-[#0B1F29] text-white dark:border-[#DCE6EC] dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                    : 'border-[#C8D6DE] bg-[#EAF0F3] text-[#284C5E] hover:border-[#8EA8B5] dark:border-[#18353F] dark:bg-[#122933] dark:text-[#B5CCD6]'
                 }`}
               >
                 {pos.label}
@@ -238,10 +238,10 @@ export function WatermarkStudio({
 
         <div>
           <div className="flex items-center justify-between text-xs">
-            <label htmlFor="wm-opacity" className="font-medium text-zinc-700 dark:text-zinc-300">
+            <label htmlFor="wm-opacity" className="font-medium text-[#284C5E] dark:text-[#B5CCD6]">
               Opacity
             </label>
-            <span className="font-mono tabular-nums text-zinc-500">{options.opacity}%</span>
+            <span className="font-mono tabular-nums text-[#5A7A8A]">{options.opacity}%</span>
           </div>
           <input
             id="wm-opacity"
@@ -250,16 +250,16 @@ export function WatermarkStudio({
             max={100}
             value={options.opacity}
             onChange={(e) => setOptions((prev) => ({ ...prev, opacity: Number(e.target.value) }))}
-            className="mt-1.5 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-zinc-200 accent-rose-600 dark:bg-zinc-800"
+            className="mt-1.5 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#D1DEE5] accent-[#0F766E] dark:bg-[#15303B]"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between text-xs">
-            <label htmlFor="wm-size" className="font-medium text-zinc-700 dark:text-zinc-300">
+            <label htmlFor="wm-size" className="font-medium text-[#284C5E] dark:text-[#B5CCD6]">
               Text Scale
             </label>
-            <span className="font-mono tabular-nums text-zinc-500">{options.fontSizePct}%</span>
+            <span className="font-mono tabular-nums text-[#5A7A8A]">{options.fontSizePct}%</span>
           </div>
           <input
             id="wm-size"
@@ -271,13 +271,13 @@ export function WatermarkStudio({
             onChange={(e) =>
               setOptions((prev) => ({ ...prev, fontSizePct: Number(e.target.value) }))
             }
-            className="mt-1.5 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-zinc-200 accent-rose-600 dark:bg-zinc-800"
+            className="mt-1.5 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#D1DEE5] accent-[#0F766E] dark:bg-[#15303B]"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3 pt-1">
           <div>
-            <label htmlFor="wm-color" className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+            <label htmlFor="wm-color" className="block text-xs font-medium text-[#284C5E] dark:text-[#B5CCD6]">
               Text Color
             </label>
             <div className="mt-1.5 flex items-center gap-2">
@@ -286,23 +286,23 @@ export function WatermarkStudio({
                 type="color"
                 value={options.color}
                 onChange={(e) => setOptions((prev) => ({ ...prev, color: e.target.value }))}
-                className="h-9 w-11 cursor-pointer rounded border border-zinc-300 bg-transparent dark:border-zinc-700"
+                className="h-9 w-11 cursor-pointer rounded border border-[#B0C4CF] bg-transparent dark:border-[#244B58]"
               />
-              <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
+              <span className="font-mono text-xs text-[#426273] dark:text-[#84A5B4]">
                 {options.color.toUpperCase()}
               </span>
             </div>
           </div>
 
           <div>
-            <label htmlFor="wm-format" className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+            <label htmlFor="wm-format" className="block text-xs font-medium text-[#284C5E] dark:text-[#B5CCD6]">
               Export Format
             </label>
             <select
               id="wm-format"
               value={format}
               onChange={(e) => setFormat(e.target.value as OutputFormat)}
-              className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3 py-2 text-xs font-medium text-[#0E2836] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
             >
               <option value="image/webp">WebP</option>
               <option value="image/jpeg">JPEG</option>

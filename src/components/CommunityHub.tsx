@@ -124,16 +124,16 @@ export function CommentSection({
       {/* Write Comment Form */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 lg:col-span-5 dark:border-zinc-800 dark:bg-[#121215]"
+        className="rounded-2xl border border-[#C8D6DE] bg-white p-5 sm:p-6 lg:col-span-5 dark:border-[#18353F] dark:bg-[#0C1C23]"
       >
-        <div className="flex items-center gap-2 text-xs font-medium text-rose-600 dark:text-rose-400">
+        <div className="flex items-center gap-2 text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF]">
           <MessageSquare className="h-4 w-4" aria-hidden="true" />
           <span>Open Discussion</span>
         </div>
-        <h3 className="font-display mt-2 text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+        <h3 className="font-display mt-2 text-xl font-bold tracking-tight text-[#0B1F29] dark:text-white">
           {heading}
         </h3>
-        <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+        <p className="mt-1.5 text-xs leading-relaxed text-[#426273] dark:text-[#84A5B4]">
           {subheading}
         </p>
 
@@ -141,7 +141,7 @@ export function CommentSection({
           <div>
             <label
               htmlFor={`comment-name-${targetId}`}
-              className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+              className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]"
             >
               Your Name
             </label>
@@ -151,14 +151,14 @@ export function CommentSection({
               value={authorName}
               onChange={(e) => setAuthorName(e.target.value)}
               placeholder="e.g., Bilal Ahmed"
-              className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2 text-sm text-[#0B1F29] placeholder:text-[#84A5B4] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
             />
           </div>
 
           <div>
             <label
               htmlFor={`comment-website-${targetId}`}
-              className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+              className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]"
             >
               Website Link (Optional)
             </label>
@@ -168,9 +168,9 @@ export function CommentSection({
               value={authorWebsite}
               onChange={(e) => setAuthorWebsite(e.target.value)}
               placeholder="https://yourwebsite.com"
-              className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2 text-sm text-[#0B1F29] placeholder:text-[#84A5B4] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
             />
-            <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+            <p className="mt-1 text-[11px] text-[#5A7A8A] dark:text-[#84A5B4]">
               Published cleanly with rel=&quot;ugc noopener noreferrer&quot; attribution.
             </p>
           </div>
@@ -178,7 +178,7 @@ export function CommentSection({
           <div>
             <label
               htmlFor={`comment-message-${targetId}`}
-              className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+              className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]"
             >
               Comment
             </label>
@@ -188,12 +188,12 @@ export function CommentSection({
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Share your experience, feedback, or SEO tip..."
-              className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2 text-sm text-[#0B1F29] placeholder:text-[#84A5B4] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
             />
           </div>
 
           {error && (
-            <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+            <p role="alert" className="text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF]">
               {error}
             </p>
           )}
@@ -208,7 +208,7 @@ export function CommentSection({
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-rose-500 dark:hover:text-white"
+            className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0B1F29] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F766E] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#DCE7EC] dark:text-[#0B1F29] dark:hover:bg-[#0D9488] dark:hover:text-white"
           >
             {submitting ? (
               <>
@@ -224,39 +224,39 @@ export function CommentSection({
 
       {/* Comments Feed */}
       <div className="space-y-4 lg:col-span-7">
-        <div className="flex items-center justify-between border-b border-zinc-200 pb-3 dark:border-zinc-800">
-          <h4 className="font-display text-base font-semibold text-zinc-950 dark:text-zinc-50">
+        <div className="flex items-center justify-between border-b border-[#C8D6DE] pb-3 dark:border-[#18353F]">
+          <h4 className="font-display text-base font-semibold text-[#0B1F29] dark:text-white">
             Recent Comments
           </h4>
-          <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+          <span className="font-mono text-xs tabular-nums text-[#5A7A8A] dark:text-[#84A5B4]">
             {comments.length} {comments.length === 1 ? 'comment' : 'comments'}
           </span>
         </div>
 
         {isLoading ? (
           <div className="space-y-3">
-            <div className="h-24 animate-pulse rounded-xl bg-zinc-200/70 dark:bg-zinc-800/70" />
-            <div className="h-24 animate-pulse rounded-xl bg-zinc-200/70 dark:bg-zinc-800/70" />
+            <div className="h-24 animate-pulse rounded-xl bg-[#D1DEE5]/70 dark:bg-[#15303B]/70" />
+            <div className="h-24 animate-pulse rounded-xl bg-[#D1DEE5]/70 dark:bg-[#15303B]/70" />
           </div>
         ) : comments.length > 0 ? (
-          <div className="divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#121215]">
+          <div className="divide-y divide-[#C8D6DE] rounded-2xl border border-[#C8D6DE] bg-white dark:divide-[#18353F] dark:border-[#18353F] dark:bg-[#0C1C23]">
             {comments.map((comment) => (
               <div key={comment.id} className="p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="font-semibold text-zinc-950 dark:text-zinc-50">
+                    <span className="font-semibold text-[#0B1F29] dark:text-white">
                       {comment.authorName}
                     </span>
                     {comment.authorWebsite && (
                       <>
-                        <span aria-hidden="true" className="text-zinc-400">
+                        <span aria-hidden="true" className="text-[#84A5B4]">
                           ·
                         </span>
                         <a
                           href={comment.authorWebsite}
                           target="_blank"
                           rel="ugc noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-medium text-rose-600 hover:underline dark:text-rose-400"
+                          className="inline-flex items-center gap-1 font-medium text-[#0F766E] hover:underline dark:text-[#2DD4BF]"
                         >
                           <span>{getHostnameLabel(comment.authorWebsite)}</span>
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -266,23 +266,23 @@ export function CommentSection({
                   </div>
                   <time
                     dateTime={comment.createdAt}
-                    className="tabular-nums text-zinc-500 dark:text-zinc-400"
+                    className="tabular-nums text-[#5A7A8A] dark:text-[#84A5B4]"
                   >
                     {formatShortDate(comment.createdAt)}
                   </time>
                 </div>
-                <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+                <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-[#284C5E] dark:text-[#B5CCD6]">
                   {comment.message}
                 </p>
               </div>
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center dark:border-zinc-800 dark:bg-[#121215]">
-            <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+          <div className="rounded-2xl border border-[#C8D6DE] bg-white p-8 text-center dark:border-[#18353F] dark:bg-[#0C1C23]">
+            <p className="text-sm font-medium text-[#0E2836] dark:text-[#ECFDF5]">
               No comments yet
             </p>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-1 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
               Start the conversation using the form on the left.
             </p>
           </div>
@@ -307,22 +307,22 @@ export function CommunityPreviewBand({
     <section
       id="community"
       aria-labelledby="community-heading"
-      className="border-t border-zinc-200 bg-[#F8F9FA] dark:border-zinc-800 dark:bg-[#09090B]"
+      className="border-t border-[#C8D6DE] bg-[#EAF0F3] dark:border-[#18353F] dark:bg-[#061015]"
     >
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         {/* Community Guest Blogs Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
-            <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
+            <p className="text-sm font-medium text-[#0F766E] dark:text-[#2DD4BF]">
               Community Blog &amp; Guest Publishing
             </p>
             <h2
               id="community-heading"
-              className="font-display mt-1.5 text-balance text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50"
+              className="font-display mt-1.5 text-balance text-2xl font-bold tracking-tight text-[#0B1F29] sm:text-3xl dark:text-white"
             >
               Publish Your Own Blog &amp; Share Your Website Link
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
+            <p className="mt-2.5 text-sm leading-relaxed text-[#426273] sm:text-base dark:text-[#84A5B4]">
               Read tutorials written by creators and webmasters—or contribute your own article with
               author credit and a website link.
             </p>
@@ -332,7 +332,7 @@ export function CommunityPreviewBand({
             <button
               type="button"
               onClick={() => onOpenBlogPage(undefined, true)}
-              className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-700"
+              className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#115E59]"
             >
               <PenSquare className="h-4 w-4" />
               <span>Write a Blog Post</span>
@@ -340,7 +340,7 @@ export function CommunityPreviewBand({
             <button
               type="button"
               onClick={() => onOpenBlogPage(undefined, false)}
-              className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+              className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#B0C4CF] bg-white px-4 py-2 text-xs font-semibold text-[#0E2836] transition-colors hover:bg-[#EAF0F3] dark:border-[#244B58] dark:bg-[#122933] dark:text-[#ECFDF5]"
             >
               <span>Browse All Posts</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -354,10 +354,10 @@ export function CommunityPreviewBand({
             <article
               key={post.id}
               onClick={() => onOpenBlogPage(post.id, false)}
-              className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:bg-[#121215] dark:hover:border-zinc-600"
+              className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white transition-colors hover:border-[#8EA8B5] dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#2A6F72]"
             >
               {post.coverImage && (
-                <div className="aspect-[16/10] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+                <div className="aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
                   <img
                     src={post.coverImage}
                     alt={post.title}
@@ -368,24 +368,24 @@ export function CommunityPreviewBand({
                 </div>
               )}
               <div className="flex flex-1 flex-col p-5">
-                <div className="flex flex-wrap items-center gap-x-2 text-xs text-zinc-500 dark:text-zinc-400">
+                <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
                   <span>{post.category}</span>
                   <span aria-hidden="true">·</span>
                   <span>{post.readTime}</span>
                   <span aria-hidden="true">·</span>
                   <time dateTime={post.publishedAt}>{formatShortDate(post.publishedAt)}</time>
                 </div>
-                <h3 className="font-display mt-2.5 text-lg font-semibold leading-snug text-zinc-950 transition-colors group-hover:text-rose-600 dark:text-zinc-50 dark:group-hover:text-rose-400">
+                <h3 className="font-display mt-2.5 text-lg font-semibold leading-snug text-[#0B1F29] transition-colors group-hover:text-[#0F766E] dark:text-white dark:group-hover:text-[#2DD4BF]">
                   {post.title}
                 </h3>
-                <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                   {post.excerpt}
                 </p>
-                <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3.5 text-xs dark:border-zinc-800/80">
-                  <span className="truncate pr-2 text-zinc-600 dark:text-zinc-400">
-                    By <strong className="font-medium text-zinc-900 dark:text-zinc-200">{post.authorName}</strong>
+                <div className="mt-4 flex items-center justify-between border-t border-[#DCE6EC] pt-3.5 text-xs dark:border-[#18353F]">
+                  <span className="truncate pr-2 text-[#426273] dark:text-[#84A5B4]">
+                    By <strong className="font-medium text-[#0E2836] dark:text-[#D4E6EB]">{post.authorName}</strong>
                   </span>
-                  <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-zinc-950 dark:text-zinc-100">
+                  <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
                     <span>Read</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </span>
@@ -396,7 +396,7 @@ export function CommunityPreviewBand({
         </div>
 
         {/* Site-Wide Comment & Discussion Section */}
-        <div className="mt-16 border-t border-zinc-200 pt-14 dark:border-zinc-800">
+        <div className="mt-16 border-t border-[#C8D6DE] pt-14 dark:border-[#18353F]">
           <CommentSection
             targetId="site-general"
             heading="Leave a Comment & Share Your Site"
@@ -598,7 +598,7 @@ export function CommunityBlogPage({
               setSelectedPostId(null);
               setPublishedBanner('');
             }}
-            className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
+            className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-[#426273] transition-colors hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#ECFDF5]"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Community Blog</span>
@@ -610,7 +610,7 @@ export function CommunityBlogPage({
               setSelectedPostId(null);
               setComposerOpen(true);
             }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-600 dark:bg-zinc-100 dark:text-zinc-950"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0B1F29] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] dark:bg-[#DCE7EC] dark:text-[#0B1F29]"
           >
             <PenSquare className="h-3.5 w-3.5" />
             <span>Write Your Own Blog</span>
@@ -625,8 +625,8 @@ export function CommunityBlogPage({
         )}
 
         <article className="mt-8">
-          <div className="flex flex-wrap items-center gap-x-2 text-xs text-zinc-500 dark:text-zinc-400">
-            <span className="font-medium text-rose-600 dark:text-rose-400">
+          <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
+            <span className="font-medium text-[#0F766E] dark:text-[#2DD4BF]">
               {selectedPost.category}
             </span>
             <span aria-hidden="true">·</span>
@@ -637,15 +637,15 @@ export function CommunityBlogPage({
             </time>
           </div>
 
-          <h1 className="font-display mt-3 text-balance text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
+          <h1 className="font-display mt-3 text-balance text-3xl font-bold tracking-tight text-[#0B1F29] sm:text-4xl dark:text-white">
             {selectedPost.title}
           </h1>
 
           {/* Author Attribution & Website Backlink Bar */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-zinc-200 py-4 text-sm dark:border-zinc-800">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-[#C8D6DE] py-4 text-sm dark:border-[#18353F]">
             <div>
-              <span className="text-zinc-500 dark:text-zinc-400">Written by </span>
-              <strong className="font-semibold text-zinc-950 dark:text-zinc-50">
+              <span className="text-[#5A7A8A] dark:text-[#84A5B4]">Written by </span>
+              <strong className="font-semibold text-[#0B1F29] dark:text-white">
                 {selectedPost.authorName}
               </strong>
             </div>
@@ -655,7 +655,7 @@ export function CommunityBlogPage({
                 href={selectedPost.authorWebsite}
                 target="_blank"
                 rel="ugc noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:underline dark:text-rose-400"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] hover:underline dark:text-[#2DD4BF]"
               >
                 <span>Visit Author Website ({getHostnameLabel(selectedPost.authorWebsite)})</span>
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -664,7 +664,7 @@ export function CommunityBlogPage({
           </div>
 
           {selectedPost.coverImage && (
-            <div className="mt-8 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="mt-8 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#DCE7EC] dark:border-[#18353F] dark:bg-[#122933]">
               <img
                 src={selectedPost.coverImage}
                 alt={selectedPost.title}
@@ -674,7 +674,7 @@ export function CommunityBlogPage({
             </div>
           )}
 
-          <div className="mt-8 space-y-5 text-base leading-8 text-zinc-700 dark:text-zinc-300">
+          <div className="mt-8 space-y-5 text-base leading-8 text-[#284C5E] dark:text-[#B5CCD6]">
             {selectedPost.content.split(/\n{2,}/).map((paragraph, idx) => (
               <p key={idx} className="whitespace-pre-line">
                 {paragraph}
@@ -684,7 +684,7 @@ export function CommunityBlogPage({
         </article>
 
         {/* Per-Article Comment Section */}
-        <div className="mt-14 border-t border-zinc-200 pt-12 dark:border-zinc-800">
+        <div className="mt-14 border-t border-[#C8D6DE] pt-12 dark:border-[#18353F]">
           <CommentSection
             targetId={selectedPost.id}
             heading="Comments on This Article"
@@ -698,23 +698,23 @@ export function CommunityBlogPage({
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
       {/* Page Header */}
-      <div className="flex flex-col justify-between gap-6 border-b border-zinc-200 pb-8 lg:flex-row lg:items-end dark:border-zinc-800">
+      <div className="flex flex-col justify-between gap-6 border-b border-[#C8D6DE] pb-8 lg:flex-row lg:items-end dark:border-[#18353F]">
         <div className="max-w-2xl">
           <button
             type="button"
             onClick={onBackHome}
-            className="mb-3 inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+            className="mb-3 inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#5A7A8A] transition-colors hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Tools Home</span>
           </button>
-          <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
+          <p className="text-sm font-medium text-[#0F766E] dark:text-[#2DD4BF]">
             Open Creator Journal &amp; Guest Articles
           </p>
-          <h1 className="font-display mt-1.5 text-balance text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
+          <h1 className="font-display mt-1.5 text-balance text-3xl font-bold tracking-tight text-[#0B1F29] sm:text-4xl dark:text-white">
             Community Blog &amp; Article Publisher
           </h1>
-          <p className="mt-2.5 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+          <p className="mt-2.5 text-base leading-relaxed text-[#426273] dark:text-[#84A5B4]">
             Write and publish original tutorials on photo editing, SEO, or website growth—complete
             with author attribution and your website link.
           </p>
@@ -723,7 +723,7 @@ export function CommunityBlogPage({
         <button
           type="button"
           onClick={() => setComposerOpen((prev) => !prev)}
-          className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 self-start whitespace-nowrap rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 lg:self-auto"
+          className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 self-start whitespace-nowrap rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] lg:self-auto"
         >
           {composerOpen ? <X className="h-4 w-4" /> : <PenSquare className="h-4 w-4" />}
           <span>{composerOpen ? 'Close Editor' : 'Write & Publish Blog'}</span>
@@ -734,14 +734,14 @@ export function CommunityBlogPage({
       {composerOpen && (
         <form
           onSubmit={handlePublishBlog}
-          className="mt-8 rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-[#121215]"
+          className="mt-8 rounded-2xl border border-[#C8D6DE] bg-white p-6 sm:p-8 dark:border-[#18353F] dark:bg-[#0C1C23]"
         >
-          <div className="flex flex-col justify-between gap-3 border-b border-zinc-200 pb-5 sm:flex-row sm:items-center dark:border-zinc-800">
+          <div className="flex flex-col justify-between gap-3 border-b border-[#C8D6DE] pb-5 sm:flex-row sm:items-center dark:border-[#18353F]">
             <div>
-              <h2 className="font-display text-xl font-bold text-zinc-950 dark:text-zinc-50">
+              <h2 className="font-display text-xl font-bold text-[#0B1F29] dark:text-white">
                 Write a New Community Blog Post
               </h2>
-              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="mt-1 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
                 Publish original, helpful content. Author website links are attributed cleanly with
                 rel=&quot;ugc noopener noreferrer&quot;.
               </p>
@@ -751,7 +751,7 @@ export function CommunityBlogPage({
               type="button"
               onClick={handleAiPolish}
               disabled={polishing}
-              className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 py-1.5 text-xs font-semibold text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+              className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#B0C4CF] bg-[#EAF0F3] px-3.5 py-1.5 text-xs font-semibold text-[#193A4A] transition-colors hover:border-[#8EA8B5] hover:bg-[#DCE7EC] disabled:opacity-60 dark:border-[#244B58] dark:bg-[#122933] dark:text-[#D4E6EB]"
             >
               {polishing ? (
                 <>
@@ -760,7 +760,7 @@ export function CommunityBlogPage({
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
+                  <Sparkles className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
                   <span>Polish Draft with AI</span>
                 </>
               )}
@@ -771,7 +771,7 @@ export function CommunityBlogPage({
             <div className="sm:col-span-2">
               <label
                 htmlFor="blog-title-input"
-                className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]"
               >
                 Blog Headline
               </label>
@@ -781,14 +781,14 @@ export function CommunityBlogPage({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., 5 Ways WebP Compression Improved Our Mobile Search Traffic"
-                className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2.5 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="blog-author-input"
-                className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]"
               >
                 Author Name
               </label>
@@ -798,14 +798,14 @@ export function CommunityBlogPage({
                 value={authorName}
                 onChange={(e) => setAuthorName(e.target.value)}
                 placeholder="Your full name or studio"
-                className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2.5 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="blog-website-input"
-                className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]"
               >
                 Your Website Link (Optional Backlink)
               </label>
@@ -815,14 +815,14 @@ export function CommunityBlogPage({
                 value={authorWebsite}
                 onChange={(e) => setAuthorWebsite(e.target.value)}
                 placeholder="https://yourblog.com"
-                className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2.5 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="blog-category-input"
-                className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]"
               >
                 Category
               </label>
@@ -830,7 +830,7 @@ export function CommunityBlogPage({
                 id="blog-category-input"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2.5 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
               >
                 {BLOG_CATEGORIES.filter((c) => c !== 'All').map((cat) => (
                   <option key={cat} value={cat}>
@@ -843,14 +843,14 @@ export function CommunityBlogPage({
             <div>
               <label
                 htmlFor="blog-cover-upload"
-                className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]"
               >
                 Cover Photo (Optional)
               </label>
               <div className="mt-1.5 flex items-center gap-3">
                 <label
                   htmlFor="blog-cover-upload"
-                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-[#B0C4CF] bg-[#EAF0F3] px-3.5 py-2 text-xs font-semibold text-[#193A4A] hover:bg-[#DCE7EC] dark:border-[#244B58] dark:bg-[#122933] dark:text-[#D4E6EB]"
                 >
                   <Upload className="h-3.5 w-3.5" />
                   <span>{coverFileName ? 'Change Cover' : 'Upload Cover Image'}</span>
@@ -863,7 +863,7 @@ export function CommunityBlogPage({
                   className="sr-only"
                 />
                 {coverFileName && (
-                  <span className="truncate text-xs text-zinc-500">{coverFileName}</span>
+                  <span className="truncate text-xs text-[#5A7A8A]">{coverFileName}</span>
                 )}
               </div>
             </div>
@@ -871,7 +871,7 @@ export function CommunityBlogPage({
             <div className="sm:col-span-2">
               <label
                 htmlFor="blog-content-input"
-                className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]"
               >
                 Article Body
               </label>
@@ -881,13 +881,13 @@ export function CommunityBlogPage({
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="Write your full tutorial, guide, or case study here (separate paragraphs with blank lines)..."
-                className="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white p-3.5 text-sm leading-relaxed text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1.5 w-full rounded-xl border border-[#B0C4CF] bg-white p-3.5 text-sm leading-relaxed text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
               />
             </div>
           </div>
 
           {formError && (
-            <p role="alert" className="mt-4 text-xs font-medium text-rose-600 dark:text-rose-400">
+            <p role="alert" className="mt-4 text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF]">
               {formError}
             </p>
           )}
@@ -896,14 +896,14 @@ export function CommunityBlogPage({
             <button
               type="button"
               onClick={() => setComposerOpen(false)}
-              className="cursor-pointer rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="cursor-pointer rounded-lg border border-[#B0C4CF] px-4 py-2 text-sm font-medium text-[#284C5E] hover:bg-[#DCE7EC] dark:border-[#244B58] dark:text-[#B5CCD6] dark:hover:bg-[#15303B]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg bg-zinc-950 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-rose-600 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-rose-500 dark:hover:text-white"
+              className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg bg-[#0B1F29] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0F766E] disabled:opacity-60 dark:bg-[#DCE7EC] dark:text-[#0B1F29] dark:hover:bg-[#0D9488] dark:hover:text-white"
             >
               {submitting ? (
                 <>
@@ -923,7 +923,7 @@ export function CommunityBlogPage({
         <div
           role="group"
           aria-label="Filter community blogs"
-          className="flex items-center gap-1 overflow-x-auto rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-[#121215]"
+          className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#C8D6DE] bg-white p-1 dark:border-[#18353F] dark:bg-[#0C1C23]"
         >
           {BLOG_CATEGORIES.map((cat) => (
             <button
@@ -932,8 +932,8 @@ export function CommunityBlogPage({
               onClick={() => setCategoryFilter(cat)}
               className={`min-h-[36px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 categoryFilter === cat
-                  ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                  : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                  ? 'bg-[#0B1F29] text-white dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                  : 'text-[#426273] hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]'
               }`}
             >
               {cat}
@@ -943,7 +943,7 @@ export function CommunityBlogPage({
 
         <div className="relative w-full lg:w-72">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400"
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#84A5B4]"
             aria-hidden="true"
           />
           <input
@@ -952,7 +952,7 @@ export function CommunityBlogPage({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search articles or authors..."
             aria-label="Search community articles"
-            className="min-h-[42px] w-full rounded-xl border border-zinc-200 bg-white py-2 pr-4 pl-10 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-rose-600 focus:outline-none dark:border-zinc-800 dark:bg-[#121215] dark:text-zinc-100"
+            className="min-h-[42px] w-full rounded-xl border border-[#C8D6DE] bg-white py-2 pr-4 pl-10 text-sm text-[#0B1F29] placeholder:text-[#84A5B4] focus:border-[#0F766E] focus:outline-none dark:border-[#18353F] dark:bg-[#0C1C23] dark:text-[#ECFDF5]"
           />
         </div>
       </div>
@@ -964,10 +964,10 @@ export function CommunityBlogPage({
             <article
               key={post.id}
               onClick={() => setSelectedPostId(post.id)}
-              className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:bg-[#121215] dark:hover:border-zinc-600"
+              className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white transition-colors hover:border-[#8EA8B5] dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#2A6F72]"
             >
               {post.coverImage && (
-                <div className="aspect-[16/10] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+                <div className="aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
                   <img
                     src={post.coverImage}
                     alt={post.title}
@@ -978,7 +978,7 @@ export function CommunityBlogPage({
                 </div>
               )}
               <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <div className="flex flex-wrap items-center gap-x-2 text-xs text-zinc-500 dark:text-zinc-400">
+                <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
                   <span>{post.category}</span>
                   <span aria-hidden="true">·</span>
                   <span>{post.readTime}</span>
@@ -986,24 +986,24 @@ export function CommunityBlogPage({
                   <time dateTime={post.publishedAt}>{formatShortDate(post.publishedAt)}</time>
                 </div>
 
-                <h2 className="font-display mt-3 text-xl font-semibold leading-snug text-zinc-950 transition-colors group-hover:text-rose-600 dark:text-zinc-50 dark:group-hover:text-rose-400">
+                <h2 className="font-display mt-3 text-xl font-semibold leading-snug text-[#0B1F29] transition-colors group-hover:text-[#0F766E] dark:text-white dark:group-hover:text-[#2DD4BF]">
                   {post.title}
                 </h2>
 
-                <p className="mt-2.5 line-clamp-3 flex-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                <p className="mt-2.5 line-clamp-3 flex-1 text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                   {post.excerpt}
                 </p>
 
-                <div className="mt-5 flex items-center justify-between border-t border-zinc-100 pt-4 text-xs dark:border-zinc-800/80">
-                  <div className="min-w-0 truncate pr-2 text-zinc-600 dark:text-zinc-400">
+                <div className="mt-5 flex items-center justify-between border-t border-[#DCE6EC] pt-4 text-xs dark:border-[#18353F]">
+                  <div className="min-w-0 truncate pr-2 text-[#426273] dark:text-[#84A5B4]">
                     <span>By {post.authorName}</span>
                     {post.authorWebsite && (
-                      <span className="ml-1.5 text-rose-600 dark:text-rose-400">
+                      <span className="ml-1.5 text-[#0F766E] dark:text-[#2DD4BF]">
                         · {getHostnameLabel(post.authorWebsite)}
                       </span>
                     )}
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-zinc-950 dark:text-zinc-100">
+                  <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
                     <span>Read</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </span>
@@ -1013,11 +1013,11 @@ export function CommunityBlogPage({
           ))}
         </div>
       ) : (
-        <div className="mt-10 rounded-2xl border border-zinc-200 bg-white p-12 text-center dark:border-zinc-800 dark:bg-[#121215]">
-          <p className="font-display text-lg font-semibold text-zinc-950 dark:text-zinc-100">
+        <div className="mt-10 rounded-2xl border border-[#C8D6DE] bg-white p-12 text-center dark:border-[#18353F] dark:bg-[#0C1C23]">
+          <p className="font-display text-lg font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
             No articles match your filter
           </p>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-[#5A7A8A]">
             Reset your search or publish the first article in this category.
           </p>
         </div>

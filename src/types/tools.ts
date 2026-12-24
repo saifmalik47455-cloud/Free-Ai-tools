@@ -1,7 +1,10 @@
 export type StaticPageRoute =
   | 'home'
   | 'gallery'
+  | 'stock'
   | 'blog'
+  | 'maps'
+  | 'workspace'
   | 'about'
   | 'privacy-policy'
   | 'disclaimer'
@@ -62,6 +65,22 @@ export interface GalleryImageItem {
   recommendedToolSlug: string;
   dimensionsLabel: string;
   aspectLabel: string;
+  tags: string[];
+}
+
+export type StockVideoMotion = 'zoom-in' | 'zoom-out' | 'pan-right' | 'pan-left' | 'drift-up';
+
+export interface StockVideoItem {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  posterUrl: string;
+  altText: string;
+  description: string;
+  durationSec: number;
+  resolutionLabel: string;
+  motion: StockVideoMotion;
   tags: string[];
 }
 

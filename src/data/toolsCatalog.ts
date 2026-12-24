@@ -2,6 +2,7 @@ import type {
   EditorialGuide,
   FaqItem,
   GalleryImageItem,
+  StockVideoItem,
   ToolCategory,
   ToolDefinition,
 } from '../types/tools';
@@ -18,17 +19,17 @@ export const SAMPLE_PHOTOS = [
   {
     id: 'product',
     label: 'Product Photo',
-    url: '/src/assets/images/tool_sample_product_1796463005075.jpg',
+    url: '/src/assets/images/tool_sample_product_1798129503849.jpg',
   },
   {
     id: 'portrait',
     label: 'Creator Portrait',
-    url: '/src/assets/images/tool_sample_portrait_1796463005869.jpg',
+    url: '/src/assets/images/tool_sample_portrait_1798129504871.jpg',
   },
   {
     id: 'lifestyle',
     label: 'Cafe Flat-Lay',
-    url: '/src/assets/images/tool_sample_lifestyle_1796463005847.jpg',
+    url: '/src/assets/images/tool_sample_lifestyle_1798129505390.jpg',
   },
   {
     id: 'cinema',
@@ -59,7 +60,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Enhance blurry, flat, or dark photos with instant pixel clarity, shadow recovery, sharpening, and live Before/After comparison free online.',
     processingLabel: 'Pixel Engine + AI Vision',
-    coverImage: '/src/assets/images/tool_sample_product_1796463005075.jpg',
+    coverImage: '/src/assets/images/tool_sample_product_1798129503849.jpg',
     coverAlt: 'Studio product photo enhanced with pixel clarity and crisp highlights',
     relatedSlugs: [
       'image-upscaler-2x',
@@ -89,7 +90,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Upscale images 2x to high resolution with multi-pass sharpening and clarity boost directly in your browser without signup.',
     processingLabel: '2x Resampling Engine',
-    coverImage: '/src/assets/images/tool_sample_portrait_1796463005869.jpg',
+    coverImage: '/src/assets/images/tool_sample_portrait_1798129504871.jpg',
     coverAlt: 'Creator studio portrait upscaled 2x with crisp eye and hair detail',
     relatedSlugs: [
       'ai-photo-enhancer',
@@ -119,7 +120,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Compress PNG, JPG, and WebP photos locally in your browser to slash file size and pass Google Core Web Vitals LCP checks.',
     processingLabel: 'Local Compression Engine',
-    coverImage: '/src/assets/images/tool_sample_lifestyle_1796463005847.jpg',
+    coverImage: '/src/assets/images/tool_sample_lifestyle_1798129505390.jpg',
     coverAlt: 'Editorial flat-lay photograph compressed to fast-loading WebP format',
     relatedSlugs: [
       'image-format-converter',
@@ -238,7 +239,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Extract dominant HEX and RGB color palettes from any uploaded photograph for web design, Tailwind themes, and branding.',
     processingLabel: 'Quantized Color Sampler',
-    coverImage: '/src/assets/images/tool_seo_workspace_1796463007247.jpg',
+    coverImage: '/src/assets/images/tool_seo_workspace_1798129506288.jpg',
     coverAlt: 'Creator desk with Pantone color swatch fan and layout proofs',
     relatedSlugs: [
       'ai-photo-enhancer',
@@ -267,6 +268,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Write search-structured SEO blog posts with H2/H3 headings, meta descriptions, and FAQ sections in English, Urdu, and more.',
     processingLabel: 'AI Editorial Engine',
+    coverImage: '/src/assets/images/tools_seo_publishing_1798129337843.jpg',
+    coverAlt: 'Modern desktop computer displaying clean editorial blog layout grids',
     relatedSlugs: [
       'ai-meta-schema-generator',
       'keyword-density-analyzer',
@@ -299,6 +302,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Generate Google-optimized title tags, meta descriptions, OpenGraph cards, and JSON-LD Schema markup tailored to your webpage.',
     processingLabel: 'Technical SEO AI',
+    coverImage: '/src/assets/images/tools_computer_workspace_1798129338100.jpg',
+    coverAlt: 'Laptop and desktop monitor workspace for metadata and schema architecture',
     relatedSlugs: [
       'google-serp-preview',
       'robots-sitemap-generator',
@@ -332,6 +337,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Preview Google search snippets in real time, verify title and description lengths, and export valid OpenGraph and JSON-LD HTML tags.',
     processingLabel: 'Instant HTML Generator',
+    coverImage: '/src/assets/images/tool_seo_workspace_1798129506288.jpg',
+    coverAlt: 'Minimalist creator desk monitor showing web grid and OpenGraph snippet previews',
     relatedSlugs: [
       'ai-meta-schema-generator',
       'robots-sitemap-generator',
@@ -360,6 +367,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Generate valid robots.txt and XML sitemap files instantly for Google Search Console indexing and better technical SEO crawlability.',
     processingLabel: 'Technical Crawl Utility',
+    coverImage: '/src/assets/images/category_architecture_1796459127222.jpg',
+    coverAlt: 'Structured architectural grid representing clean site crawl architecture',
     relatedSlugs: [
       'google-serp-preview',
       'ai-meta-schema-generator',
@@ -387,6 +396,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Write personalized white-hat backlink outreach emails, resource page pitches, and linkable content angles for higher domain authority.',
     processingLabel: 'Digital PR AI',
+    coverImage: '/src/assets/images/category_editorial_1796459128631.jpg',
+    coverAlt: 'Open editorial publications representing authoritative backlink outreach',
     relatedSlugs: [
       'backlink-embed-generator',
       'seo-blog-writer',
@@ -420,6 +431,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Generate clean semantic HTML and Markdown resource attribution snippets to grow natural editorial backlinks.',
     processingLabel: 'Instant Embed Builder',
+    coverImage: '/src/assets/images/tools_step_editing_1798129408442.jpg',
+    coverAlt: 'Creator computer workstation preparing clean resource attribution embeds',
     relatedSlugs: [
       'backlink-outreach-writer',
       'google-serp-preview',
@@ -447,6 +460,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Generate clickable YouTube titles, SEO video descriptions, chapter templates, tags, and opening retention hooks free online.',
     processingLabel: 'Creator Growth AI',
+    coverImage: '/src/assets/images/category_cinematography_1796459126799.jpg',
+    coverAlt: 'Cinematic night scene suited for high-CTR YouTube thumbnail optimization',
     relatedSlugs: [
       'social-image-resizer',
       'social-caption-generator',
@@ -478,6 +493,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Create engaging captions and balanced hashtag groups for Instagram, TikTok, LinkedIn, and X in English, Urdu, and more.',
     processingLabel: 'Social Copy AI',
+    coverImage: '/src/assets/images/tool_sample_lifestyle_1798129505390.jpg',
+    coverAlt: 'Overhead creator flat-lay desk ready for social media captions and hashtags',
     relatedSlugs: [
       'social-image-resizer',
       'youtube-seo-optimizer',
@@ -510,6 +527,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Analyze word count, reading time, sentence length, and top keyword density instantly to polish articles for Google Search.',
     processingLabel: 'Live Text Telemetry',
+    coverImage: '/src/assets/images/category_landscape_1796459127003.jpg',
+    coverAlt: 'Clean minimalist landscape evoking clear readability and balanced SEO copy',
     relatedSlugs: [
       'seo-blog-writer',
       'google-serp-preview',
@@ -525,7 +544,7 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     slug: 'studio-headphones-watch-product',
     title: 'Matte Wireless Headphones & Brushed Steel Watch',
     category: 'E-Commerce Product',
-    imageUrl: '/src/assets/images/tool_sample_product_1796463005075.jpg',
+    imageUrl: '/src/assets/images/tool_sample_product_1798129503849.jpg',
     altText:
       'Commercial studio product photo of matte charcoal wireless headphones and brushed steel watch on light gray plinth',
     caption: 'Studio softbox product shot ideal for micro-contrast sharpening and WebP compression.',
@@ -544,7 +563,7 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     slug: 'creator-natural-window-portrait',
     title: 'Natural Window-Light Creator Portrait',
     category: 'Portrait Retouch',
-    imageUrl: '/src/assets/images/tool_sample_portrait_1796463005869.jpg',
+    imageUrl: '/src/assets/images/tool_sample_portrait_1798129504871.jpg',
     altText:
       'Natural window-light studio portrait of a smiling photographer holding a compact black camera',
     caption: 'True-to-life skin tones framed for balanced exposure, warmth, and 2x HD upscaling.',
@@ -563,7 +582,7 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     slug: 'creator-cafe-flatlay-lens',
     title: 'Espresso, Prime Lens & Creative Sketchbook Flat-Lay',
     category: 'Lifestyle & Social',
-    imageUrl: '/src/assets/images/tool_sample_lifestyle_1796463005847.jpg',
+    imageUrl: '/src/assets/images/tool_sample_lifestyle_1798129505390.jpg',
     altText:
       'Overhead flat-lay of ceramic espresso cup, vintage prime camera lens, sketchbook, and eucalyptus on oak table',
     caption: 'Warm wood and glass textures built for color palette extraction and social cropping.',
@@ -582,7 +601,7 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     slug: 'minimalist-creator-seo-workstation',
     title: 'Minimalist Digital Creator & Design Workstation',
     category: 'Editorial & SEO',
-    imageUrl: '/src/assets/images/tool_seo_workspace_1796463007247.jpg',
+    imageUrl: '/src/assets/images/tool_seo_workspace_1798129506288.jpg',
     altText:
       'Wide-angle photo of minimalist creator desk with silver laptop, color swatch cards, camera, and layout proofs',
     caption: '16:9 widescreen studio scene suited for OpenGraph 1200×630 cards and blog headers.',
@@ -709,6 +728,163 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     dimensionsLabel: '1200 × 900 px',
     aspectLabel: '4:3 Overhead',
     tags: ['Typography', 'Editorial', 'Grid Design', 'Text Clarity'],
+  },
+  {
+    id: 'img-stock-business-team',
+    slug: 'modern-startup-office-workspace',
+    title: 'Modern Tech Startup Office & Collaborative Desk',
+    category: 'Business & Tech',
+    imageUrl: '/src/assets/images/stock_business_team_1798130020639.jpg',
+    altText:
+      'Bright modern tech startup workspace with laptops, glass conference room, indoor plants, and natural daylight',
+    caption: 'Royalty-free 16:9 corporate workspace shot ready for SaaS landing pages and blogs.',
+    description:
+      'A sunlit contemporary office environment with sleek laptops and collaborative meeting space—sized for hero banners, pitch decks, and business articles.',
+    seoTitle: 'Modern Startup Office Workspace Stock Photo — Kinoform Tools',
+    seoDescription:
+      'Download free 16:9 modern tech startup office stock photography or open directly in Kinoform AI Photo Enhancer.',
+    recommendedToolSlug: 'ai-photo-enhancer',
+    dimensionsLabel: '1344 × 768 px',
+    aspectLabel: '16:9 Widescreen',
+    tags: ['Business', 'Startup', 'Workspace', 'Stock Photo'],
+  },
+  {
+    id: 'img-stock-nature-mountains',
+    slug: 'sunrise-alpine-mountain-lake-reflection',
+    title: 'Sunrise Alpine Peaks & Turquoise Glacial Lake',
+    category: 'Nature & Travel',
+    imageUrl: '/src/assets/images/stock_nature_mountains_1798130020826.jpg',
+    altText:
+      'Golden sunrise light illuminating snow-dusted alpine mountain peaks reflected in a calm turquoise glacial lake',
+    caption: 'Crisp widescreen landscape ideal for travel blogs, YouTube backgrounds, and 2x prints.',
+    description:
+      'Golden-hour alpine peaks mirroring cleanly across a glassy glacial lake—ready for high-impact desktop wallpapers, travel articles, or animated stock loops.',
+    seoTitle: 'Sunrise Alpine Mountains & Glacial Lake Stock Photo — Kinoform Tools',
+    seoDescription:
+      'Download free HD sunrise alpine mountain landscape stock photo or enhance and upscale it online in Kinoform Tools.',
+    recommendedToolSlug: 'image-upscaler-2x',
+    dimensionsLabel: '1344 × 768 px',
+    aspectLabel: '16:9 Landscape',
+    tags: ['Nature', 'Mountains', 'Travel', 'HD Wallpaper'],
+  },
+  {
+    id: 'img-stock-city-skyline',
+    slug: 'twilight-metropolitan-city-skyline-harbor',
+    title: 'Metropolitan City Skyline at Blue Hour Twilight',
+    category: 'Architecture',
+    imageUrl: '/src/assets/images/stock_city_skyline_1798130019777.jpg',
+    altText:
+      'Modern glass metropolitan city skyline lit up at blue hour twilight reflected across a calm harbor bay',
+    caption: 'Sharp architectural skyline built for corporate headers, finance blogs, and motion pans.',
+    description:
+      'Warm office tower lights reflected across calm twilight harbor water—an authoritative widescreen backdrop for fintech, travel, and urban architecture features.',
+    seoTitle: 'City Skyline Blue Hour Twilight Stock Photo — Kinoform Tools',
+    seoDescription:
+      'Download free 16:9 metropolitan city skyline stock photo at twilight or export it as a smooth WebM motion loop.',
+    recommendedToolSlug: 'ai-photo-enhancer',
+    dimensionsLabel: '1344 × 768 px',
+    aspectLabel: '16:9 Widescreen',
+    tags: ['Cityscape', 'Architecture', 'Twilight', 'Business'],
+  },
+  {
+    id: 'img-stock-coffee-bakery',
+    slug: 'artisan-latte-pour-cafe-counter',
+    title: 'Artisan Latte Pour on Minimalist Marble Counter',
+    category: 'Food & Cafe',
+    imageUrl: '/src/assets/images/stock_coffee_bakery_1798130023350.jpg',
+    altText:
+      'Barista pouring silky steamed milk into a ceramic cup of artisan latte on a pale marble cafe counter',
+    caption: 'Bright lifestyle cafe scene perfect for hospitality websites, reels, and social posts.',
+    description:
+      'Soft morning light catching silky steamed milk poured into a speckled ceramic cup—tailored for cafe branding, food blogs, and social promo banners.',
+    seoTitle: 'Artisan Latte Pour Cafe Stock Photo — Kinoform Tools',
+    seoDescription:
+      'Download free HD artisan coffee latte pour stock photography or resize it for Instagram and YouTube thumbnails.',
+    recommendedToolSlug: 'social-image-resizer',
+    dimensionsLabel: '1344 × 768 px',
+    aspectLabel: '16:9 Lifestyle',
+    tags: ['Coffee', 'Cafe', 'Food', 'Lifestyle'],
+  },
+];
+
+export const STOCK_VIDEOS: StockVideoItem[] = [
+  {
+    id: 'vid-alpine-sunrise',
+    slug: 'alpine-peaks-sunrise-pan',
+    title: 'Alpine Peaks & Glacial Lake Slow Pan',
+    category: 'Nature & Travel',
+    posterUrl: '/src/assets/images/stock_nature_mountains_1798130020826.jpg',
+    altText: 'Slow cinematic camera pan across sunrise alpine peaks reflected in a calm glacial lake',
+    description: 'Smooth 6-second widescreen HD motion loop ideal for YouTube intros, hero backgrounds, and travel reels.',
+    durationSec: 6,
+    resolutionLabel: '1280 × 720 HD · WebM',
+    motion: 'pan-right',
+    tags: ['Nature', 'Landscape', 'Pan', 'Background Loop'],
+  },
+  {
+    id: 'vid-city-twilight',
+    slug: 'city-skyline-twilight-zoom',
+    title: 'Metropolitan Skyline Twilight Push-In',
+    category: 'Architecture',
+    posterUrl: '/src/assets/images/stock_city_skyline_1798130019777.jpg',
+    altText: 'Cinematic zoom-in motion clip of a glowing metropolitan city skyline at twilight',
+    description: 'Crisp blue-hour skyline push-in rendered live in HD WebM for corporate videos, SaaS headers, and news intros.',
+    durationSec: 6,
+    resolutionLabel: '1280 × 720 HD · WebM',
+    motion: 'zoom-in',
+    tags: ['City', 'Twilight', 'Corporate', 'Intro'],
+  },
+  {
+    id: 'vid-startup-office',
+    slug: 'startup-workspace-editorial-drift',
+    title: 'Modern Startup Office Team Drift',
+    category: 'Business & Tech',
+    posterUrl: '/src/assets/images/stock_business_team_1798130020639.jpg',
+    altText: 'Smooth tracking motion loop over a bright modern tech startup office workspace',
+    description: 'Clean executive office motion background suited for presentations, product demos, and landing page hero banners.',
+    durationSec: 6,
+    resolutionLabel: '1280 × 720 HD · WebM',
+    motion: 'pan-left',
+    tags: ['Business', 'Startup', 'SaaS', 'Office'],
+  },
+  {
+    id: 'vid-latte-pour',
+    slug: 'artisan-coffee-pour-zoom',
+    title: 'Artisan Cafe Latte Pour Slow Zoom',
+    category: 'Food & Cafe',
+    posterUrl: '/src/assets/images/stock_coffee_bakery_1798130023350.jpg',
+    altText: 'Gentle zoom-out motion loop of a barista pouring silky latte art on a marble counter',
+    description: 'Warm morning hospitality clip ready for cafe promos, recipe intros, and Instagram or TikTok video backdrops.',
+    durationSec: 6,
+    resolutionLabel: '1280 × 720 HD · WebM',
+    motion: 'zoom-out',
+    tags: ['Coffee', 'Food', 'Cafe', 'Promo'],
+  },
+  {
+    id: 'vid-nocturnal-tram',
+    slug: 'nocturnal-tram-station-atmosphere',
+    title: 'Rainy Nocturnal Tram Stop Cinematic Drift',
+    category: 'Low-Light & Cinema',
+    posterUrl: '/src/assets/images/category_cinematography_1796459126799.jpg',
+    altText: 'Moody cinematic slow push-in on a rain-slicked nocturnal European tram stop',
+    description: 'Atmospheric misty night visual built for lo-fi music videos, storytelling shorts, and moody title sequences.',
+    durationSec: 6,
+    resolutionLabel: '1280 × 720 HD · WebM',
+    motion: 'drift-up',
+    tags: ['Night', 'Cinema', 'Lo-Fi', 'Atmosphere'],
+  },
+  {
+    id: 'vid-nordic-cliffs',
+    slug: 'nordic-basalt-cliffs-blue-hour',
+    title: 'Nordic Basalt Sea Cliffs Mist Pan',
+    category: 'Nature & Travel',
+    posterUrl: '/src/assets/images/category_landscape_1796459127003.jpg',
+    altText: 'Slow sweeping camera pan across misty volcanic basalt sea cliffs at blue hour',
+    description: 'Tranquil coastal mist loop ideal for meditation channels, editorial intros, and minimalist web headers.',
+    durationSec: 6,
+    resolutionLabel: '1280 × 720 HD · WebM',
+    motion: 'pan-right',
+    tags: ['Ocean', 'Cliffs', 'Minimal', 'Loop'],
   },
 ];
 

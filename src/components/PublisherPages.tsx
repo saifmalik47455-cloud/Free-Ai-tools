@@ -3,11 +3,11 @@ import { ArrowLeft, Check, Loader2, Mail, ShieldCheck } from 'lucide-react';
 import type { StaticPageRoute } from '../types/tools';
 
 interface PublisherPageViewProps {
-  route: Exclude<StaticPageRoute, 'home' | 'blog' | 'gallery'>;
+  route: Exclude<StaticPageRoute, 'home' | 'blog' | 'gallery' | 'stock' | 'maps' | 'workspace'>;
   onNavigate: (route: StaticPageRoute) => void;
 }
 
-const TRUST_TABS: { id: Exclude<StaticPageRoute, 'home' | 'blog' | 'gallery'>; label: string }[] = [
+const TRUST_TABS: { id: Exclude<StaticPageRoute, 'home' | 'blog' | 'gallery' | 'stock' | 'maps' | 'workspace'>; label: string }[] = [
   { id: 'about', label: 'About Us' },
   { id: 'privacy-policy', label: 'Privacy Policy' },
   { id: 'disclaimer', label: 'Disclaimer' },
@@ -68,7 +68,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
       <button
         type="button"
         onClick={() => onNavigate('home')}
-        className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+        className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#5A7A8A] transition-colors hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         <span>Back to Home</span>
@@ -77,7 +77,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
       {/* Clean Navigation Tabs Across All AdSense-Required Publisher Pages */}
       <nav
         aria-label="Publisher policy pages"
-        className="mt-5 flex items-center gap-1.5 overflow-x-auto rounded-xl border border-zinc-200 bg-white p-1.5 dark:border-zinc-800 dark:bg-[#121215]"
+        className="mt-5 flex items-center gap-1.5 overflow-x-auto rounded-xl border border-[#C8D6DE] bg-white p-1.5 dark:border-[#18353F] dark:bg-[#0C1C23]"
       >
         {TRUST_TABS.map((tab) => {
           const active = route === tab.id;
@@ -88,8 +88,8 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
               onClick={() => onNavigate(tab.id)}
               className={`min-h-[38px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 active
-                  ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                  : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                  ? 'bg-[#0B1F29] text-white dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                  : 'text-[#426273] hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]'
               }`}
             >
               {tab.label}
@@ -99,61 +99,104 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
       </nav>
 
       {/* Dedicated Full-Page Document Container */}
-      <article className="mt-8 rounded-2xl border border-zinc-200 bg-white p-6 text-sm leading-7 text-zinc-700 sm:p-10 dark:border-zinc-800 dark:bg-[#121215] dark:text-zinc-300">
+      <article className="mt-8 rounded-2xl border border-[#C8D6DE] bg-white p-6 text-sm leading-7 text-[#284C5E] sm:p-10 dark:border-[#18353F] dark:bg-[#0C1C23] dark:text-[#B5CCD6]">
         {route === 'about' && (
           <div className="space-y-6">
             <div>
-              <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+              <p className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                 Publisher Profile
               </p>
-              <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
+              <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-[#0B1F29] sm:text-4xl dark:text-white">
                 About Kinoform Tools
               </h1>
+            </div>
+
+            <div className="aspect-[21/9] w-full overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#DCE7EC] dark:border-[#18353F] dark:bg-[#122933]">
+              <img
+                src="/src/assets/images/tools_computer_workspace_1798129338100.jpg"
+                alt="Minimalist computer editing studio where Kinoform Tools utilities are designed"
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
             </div>
 
             <p>
               Kinoform Tools is an independent web utility and editorial publishing platform built
               for photographers, bloggers, marketers, e-commerce sellers, and small web teams. Our
-              goal is to provide fast, dependable image enhancement, WebP compression, technical SEO
-              metadata builders, and AI writing workflows directly in the browser—with zero signup
-              friction.
+              mission is to provide fast, dependable photo enhancement, WebP compression, technical
+              SEO metadata builders, single-image showcase pages, and creative workspace tools
+              directly in the browser—free of paywalls and clutter.
             </p>
 
-            <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-100">
-              How Our Tools Work
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
+              What You Can Use on Kinoform Tools
             </h2>
             <p>
-              Our flagship Image Enhancer Studio runs pixel-level sharpening, exposure and contrast
-              calibration, 2× HD upscaling, WebP/JPEG/PNG compression, and dominant color extraction
-              locally inside your browser via HTML5 Canvas. That means instant previews, transparent
-              file-size metrics, and strong respect for user privacy. For editorial drafting and
-              vision-assisted SEO alt text, our AI studio provides structured multilingual outputs
-              designed to be reviewed and refined by human editors.
+              Our platform brings together 16 dedicated tool pages across Image Studio (AI Photo
+              Enhancer with live Before/After split view, 2× HD Upscaler, WebP Compressor, Social
+              Media &amp; OpenGraph Resizer, Watermark Studio, Format Converter, and Color Palette
+              Extractor), AI Writing (SEO Blog Post Writer, YouTube SEO Pack, Social Caption Studio),
+              SEO &amp; Growth (Meta &amp; JSON-LD Architect, Google SERP Preview, Robots.txt &amp;
+              XML Sitemap Builder, Backlink Outreach Writer, Backlink Embed Widget), and Readability
+              Utilities—plus a 10-photo Image Gallery where every photograph has its own SEO page,
+              a Community Blog, an interactive Google Maps Location Explorer, and a connected Google
+              Workspace Hub.
             </p>
 
-            <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-100">
-              Open Community Knowledge &amp; Editorial Standards
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
+              How Our Privacy-First Engine Works
             </h2>
             <p>
-              Beyond software utilities, Kinoform Tools hosts an open Community Blog and technical
-              guides covering Core Web Vitals, search crawlability, and white-hat link building. We
-              welcome original tutorials and practical discussions from creators worldwide.
+              Standard photo editing runs locally inside your browser via HTML5 Canvas. Your images
+              stay on your device while you adjust clarity, sharpness, exposure, resizing, format
+              conversion, or watermarks. Optional cloud sign-in enables private synced notes, saved
+              tools, and saved map pins, while Google Workspace integrations (Calendar, Forms, Chat)
+              keep authorization tokens strictly in memory for the current session only.
             </p>
 
-            <div className="flex flex-wrap gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+            <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#C8D6DE] bg-[#EAF0F3] p-4 sm:grid-cols-2 dark:border-[#18353F] dark:bg-[#122933]/50">
+              <div>
+                <span className="block text-xs font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
+                  Direct Publisher Email
+                </span>
+                <a
+                  href="mailto:saifmalik47455@gmail.com"
+                  className="text-xs font-medium text-[#0F766E] hover:underline dark:text-[#2DD4BF]"
+                >
+                  saifmalik47455@gmail.com
+                </a>
+              </div>
+              <div>
+                <span className="block text-xs font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
+                  Editorial Standards
+                </span>
+                <span className="text-xs text-[#426273] dark:text-[#84A5B4]">
+                  Original guides, human-reviewed tools, and transparent ad policies.
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3 border-t border-[#C8D6DE] pt-6 dark:border-[#18353F]">
               <button
                 type="button"
-                onClick={() => onNavigate('blog')}
-                className="cursor-pointer rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-600 dark:bg-zinc-100 dark:text-zinc-950"
+                onClick={() => onNavigate('gallery')}
+                className="cursor-pointer rounded-lg bg-[#0B1F29] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] dark:bg-[#DCE7EC] dark:text-[#0B1F29]"
               >
-                Explore Community Blog
+                Browse Image Gallery
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('contact')}
-                className="cursor-pointer rounded-lg border border-zinc-300 px-4 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                className="cursor-pointer rounded-lg border border-[#B0C4CF] px-4 py-2 text-xs font-semibold text-[#193A4A] hover:bg-[#DCE7EC] dark:border-[#244B58] dark:text-[#D4E6EB] dark:hover:bg-[#15303B]"
               >
                 Contact Our Team
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('privacy-policy')}
+                className="cursor-pointer rounded-lg border border-[#B0C4CF] px-4 py-2 text-xs font-semibold text-[#193A4A] hover:bg-[#DCE7EC] dark:border-[#244B58] dark:text-[#D4E6EB] dark:hover:bg-[#15303B]"
+              >
+                Read Privacy Policy
               </button>
             </div>
           </div>
@@ -162,57 +205,112 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
         {route === 'privacy-policy' && (
           <div className="space-y-6">
             <div>
-              <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+              <p className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                 Last Updated: December 2026
               </p>
-              <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
+              <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-[#0B1F29] sm:text-4xl dark:text-white">
                 Privacy Policy
               </h1>
             </div>
 
             <p>
-              At Kinoform Tools, protecting visitor privacy is fundamental to how we engineer our
-              browser utilities and editorial platform. This Privacy Policy explains what
-              information is collected, how it is processed, and what choices you have regarding
-              cookies and third-party advertising networks.
+              Kinoform Tools respects your privacy and keeps data collection minimal, transparent,
+              and strictly tied to features you choose to use. This original Privacy Policy explains
+              how information is handled across our browser image studio, AI tools, image gallery,
+              Google Sign-In / Workspace integrations, Google Maps explorer, community features, and
+              advertising placements.
             </p>
 
-            <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-100">
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
               1. Local Image Processing &amp; Transient AI Requests
             </h2>
             <p>
-              All standard photo enhancement, sharpening, 2× upscaling, resizing, format conversion,
-              and color palette tools execute directly inside your browser&apos;s memory using HTML5
-              Canvas. We do not upload or store your personal photos during local editing. When you
-              explicitly click &ldquo;Run AI Auto-Enhance &amp; SEO&rdquo; or generate AI text, the
-              submitted prompt or downscaled image is transmitted securely for real-time processing
-              and is not retained in our database afterward.
+              All standard photo enhancements, HDR clarity adjustments, sharpening, 2× upscaling,
+              WebP/JPEG/PNG compression, watermarking, resizing, format conversion, and color palette
+              extraction run directly inside your browser using HTML5 Canvas. We do not upload or
+              retain personal photos during local editing. When you explicitly click an AI action
+              (such as AI Auto-Enhance or AI SEO writing), only the prompt or downscaled image for
+              that request is transmitted securely for real-time generation and is never stored in
+              our database afterward.
             </p>
 
-            <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-100">
-              2. Community Blog Posts, Comments &amp; Voluntary Submissions
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
+              2. Browser Local Storage (Preferences &amp; Bookmarks)
             </h2>
             <p>
-              When you voluntarily publish a community blog post or leave a comment, the display
-              name, message, and optional website URL you enter become publicly visible on the site.
-              Please avoid posting private phone numbers, passwords, or sensitive personal data in
-              public comment fields.
+              We store your Light/Dark mode theme preference (<code>kinoform_theme</code>) and
+              bookmarked tool shortcuts (<code>kinoform_saved_tools</code>) locally in your
+              browser&apos;s <code>localStorage</code> so the site remembers your display choices
+              between visits. You may clear this data anytime through your browser settings.
             </p>
 
-            <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-100">
-              3. Cookies, Google AdSense &amp; Third-Party Advertising Partners
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
+              3. Google Sign-In, Cloud Database &amp; Google Workspace Permissions
             </h2>
             <p>
-              To support free access to all tools, Kinoform Tools may display advertisements served
-              by Google AdSense, Adsterra, Monetag, or similar third-party ad networks. Third-party
-              vendors, including Google, use cookies (such as the DoubleClick cookie) to serve ads
-              based on a user&apos;s prior visits to this website or other websites on the internet.
-              You may opt out of personalized advertising at any time by visiting{' '}
+              Signing in with Google via Firebase Authentication is completely optional. When you
+              choose to sign in, your user ID scopes private cloud records—saved tools, personal
+              creator notes, and saved map pins—in Cloud Firestore so only your account can read or
+              modify them. If you connect the Workspace Hub (Google Calendar, Google Drive/Forms,
+              and Google Chat), requests run directly from your browser using short-lived OAuth
+              access tokens held strictly in memory (never written to <code>localStorage</code> or
+              our server database). Every Workspace write action requires an explicit confirmation
+              click, and you can revoke access anytime at{' '}
+              <a
+                href="https://myaccount.google.com/permissions"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#0F766E] underline dark:text-[#2DD4BF]"
+              >
+                Google Account Permissions
+              </a>
+              .
+            </p>
+
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
+              4. Google Maps Platform &amp; Optional Location Access
+            </h2>
+            <p>
+              When you visit the Maps &amp; Pins page, search queries and place selections are
+              processed directly by the Google Maps JavaScript API and Places API (New). Browser
+              geolocation is only requested when you explicitly press &ldquo;Use My Location&rdquo;
+              and can be declined at any time. Use of Google Maps is also subject to the{' '}
+              <a
+                href="https://policies.google.com/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#0F766E] underline dark:text-[#2DD4BF]"
+              >
+                Google Privacy Policy
+              </a>
+              .
+            </p>
+
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
+              5. Community Blog Posts, Comments &amp; Voluntary Contact Form
+            </h2>
+            <p>
+              Display names, messages, and optional website URLs submitted in the Community Blog or
+              public comment forms become publicly visible and mark outbound links with{' '}
+              <code>rel=&quot;ugc noopener noreferrer&quot;</code>. Please never post passwords,
+              phone numbers, or sensitive private details publicly. Messages submitted via our
+              Contact Us form are used exclusively to respond to your inquiry.
+            </p>
+
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
+              6. Cookies, Google AdSense &amp; Third-Party Advertising Partners
+            </h2>
+            <p>
+              To help keep all browser tools free, Kinoform Tools may display advertisements served
+              by Google AdSense or similar third-party ad networks. Third-party vendors, including
+              Google, may use cookies (such as the DoubleClick cookie) to serve ads based on your
+              prior visits to this website or other websites. You can manage or opt out of
+              personalized ads at any time via{' '}
               <a
                 href="https://adssettings.google.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-rose-600 underline dark:text-rose-400"
+                className="font-medium text-[#0F766E] underline dark:text-[#2DD4BF]"
               >
                 Google Ads Settings
               </a>{' '}
@@ -221,38 +319,38 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
                 href="https://www.aboutads.info/choices/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-rose-600 underline dark:text-rose-400"
+                className="font-medium text-[#0F766E] underline dark:text-[#2DD4BF]"
               >
                 aboutads.info
               </a>
               .
             </p>
 
-            <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-100">
-              4. Log Files, GDPR &amp; CCPA Data Rights
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
+              7. GDPR, CCPA Rights, Data Deletion &amp; Children&apos;s Privacy
             </h2>
             <p>
-              Standard server logs (such as anonymized request timestamps, browser type, and
-              referring pages) may be used strictly to prevent abuse and monitor uptime. Visitors in
-              the EEA, UK, California, and other jurisdictions may request deletion of any
-              voluntarily submitted blog post, comment, or contact inquiry by reaching out via our{' '}
+              Visitors in the EEA, UK, California, and worldwide may request access to or deletion
+              of any voluntarily submitted blog post, comment, cloud note, map pin, or contact
+              inquiry. You may delete saved notes and map pins directly inside the app or email us
+              at{' '}
+              <a
+                href="mailto:saifmalik47455@gmail.com"
+                className="font-medium text-[#0F766E] underline dark:text-[#2DD4BF]"
+              >
+                saifmalik47455@gmail.com
+              </a>{' '}
+              (or use our{' '}
               <button
                 type="button"
                 onClick={() => onNavigate('contact')}
-                className="cursor-pointer font-medium text-rose-600 underline dark:text-rose-400"
+                className="cursor-pointer font-medium text-[#0F766E] underline dark:text-[#2DD4BF]"
               >
                 Contact Us
               </button>{' '}
-              page.
-            </p>
-
-            <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-100">
-              5. Children&apos;s Information
-            </h2>
-            <p>
-              Kinoform Tools does not knowingly collect personally identifiable information from
-              children under the age of 13. If you believe a minor has submitted personal details in
-              a public comment, please contact us immediately for prompt removal.
+              page). Kinoform Tools does not knowingly collect personal information from children
+              under age 13; if you believe a minor has posted personal data, contact us for prompt
+              removal.
             </p>
           </div>
         )}
@@ -260,10 +358,10 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
         {route === 'disclaimer' && (
           <div className="space-y-6">
             <div>
-              <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+              <p className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                 Editorial &amp; Tool Notice
               </p>
-              <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
+              <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-[#0B1F29] sm:text-4xl dark:text-white">
                 Disclaimer
               </h1>
             </div>
@@ -276,7 +374,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
               network approval decisions.
             </p>
 
-            <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-100">
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
               1. AI-Assisted Content Review
             </h2>
             <p>
@@ -286,7 +384,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
               publishing any generated text on external websites or client channels.
             </p>
 
-            <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-100">
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
               2. Community Submissions &amp; External Links
             </h2>
             <p>
@@ -297,7 +395,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
               practices of external third-party websites.
             </p>
 
-            <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-100">
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
               3. Advertising &amp; Professional Advice
             </h2>
             <p>
@@ -311,10 +409,10 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
         {route === 'terms-and-conditions' && (
           <div className="space-y-6">
             <div>
-              <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+              <p className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                 Effective Date: December 2026
               </p>
-              <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
+              <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-[#0B1F29] sm:text-4xl dark:text-white">
                 Terms &amp; Conditions
               </h1>
             </div>
@@ -325,7 +423,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
               please discontinue use of the website.
             </p>
 
-            <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-100">
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
               1. Acceptable Use &amp; Intellectual Property
             </h2>
             <p>
@@ -335,7 +433,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
               denial-of-service behavior.
             </p>
 
-            <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-100">
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
               2. Community Blog &amp; Comment Guidelines
             </h2>
             <p>
@@ -345,7 +443,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
               post or link that violates Google Search spam policies or community standards.
             </p>
 
-            <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-100">
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
               3. Limitation of Liability
             </h2>
             <p>
@@ -355,7 +453,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
               damages resulting from the use or inability to use our tools or content.
             </p>
 
-            <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-100">
+            <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
               4. Updates to Terms
             </h2>
             <p>
@@ -369,38 +467,50 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
         {route === 'contact' && (
           <div className="space-y-6">
             <div>
-              <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+              <p className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                 Publisher Support &amp; Partnerships
               </p>
-              <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
+              <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-[#0B1F29] sm:text-4xl dark:text-white">
                 Contact Us
               </h1>
-              <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="mt-2 text-sm text-[#426273] dark:text-[#84A5B4]">
                 Reach out for tool feature requests, guest blog inquiries, copyright/DMCA notices,
                 advertising partnerships, or privacy requests. We review messages within 1–2
                 business days.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4 sm:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-900/50">
+            <div className="aspect-[21/8] w-full overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#DCE7EC] dark:border-[#18353F] dark:bg-[#122933]">
+              <img
+                src="/src/assets/images/tools_seo_publishing_1798129337843.jpg"
+                alt="Desktop studio setup representing Kinoform editorial support and partnerships"
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#C8D6DE] bg-[#EAF0F3] p-4 sm:grid-cols-2 dark:border-[#18353F] dark:bg-[#122933]/50">
               <div className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
                 <div>
-                  <span className="block text-xs font-semibold text-zinc-950 dark:text-zinc-100">
-                    Editorial &amp; Support Desk
+                  <span className="block text-xs font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
+                    Direct Email Support
                   </span>
-                  <span className="text-xs text-zinc-600 dark:text-zinc-400">
-                    Use the verified form below for fastest routing.
-                  </span>
+                  <a
+                    href="mailto:saifmalik47455@gmail.com"
+                    className="text-xs font-medium text-[#0F766E] hover:underline dark:text-[#2DD4BF]"
+                  >
+                    saifmalik47455@gmail.com
+                  </a>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
                 <div>
-                  <span className="block text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+                  <span className="block text-xs font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
                     Compliance &amp; Moderation
                   </span>
-                  <span className="text-xs text-zinc-600 dark:text-zinc-400">
+                  <span className="text-xs text-[#426273] dark:text-[#84A5B4]">
                     DMCA, privacy deletion, and UGC comment reports handled promptly.
                   </span>
                 </div>
@@ -424,7 +534,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
                   <div>
                     <label
                       htmlFor="page-contact-name"
-                      className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                      className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]"
                     >
                       Your Name
                     </label>
@@ -434,13 +544,13 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Full name"
-                      className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                      className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2.5 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="page-contact-email"
-                      className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                      className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]"
                     >
                       Email Address
                     </label>
@@ -450,7 +560,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@domain.com"
-                      className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                      className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2.5 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
                     />
                   </div>
                 </div>
@@ -458,7 +568,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
                 <div>
                   <label
                     htmlFor="page-contact-subject"
-                    className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                    className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]"
                   >
                     Inquiry Topic
                   </label>
@@ -466,7 +576,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
                     id="page-contact-subject"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2.5 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
                   >
                     <option value="General Inquiry">General Inquiry</option>
                     <option value="Tool Feature Request">Tool Feature Request</option>
@@ -485,7 +595,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
                 <div>
                   <label
                     htmlFor="page-contact-message"
-                    className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                    className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]"
                   >
                     Message
                   </label>
@@ -495,12 +605,12 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Write your question, partnership proposal, or feedback..."
-                    className="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white p-3.5 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="mt-1.5 w-full rounded-xl border border-[#B0C4CF] bg-white p-3.5 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
                   />
                 </div>
 
                 {contactError && (
-                  <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                  <p role="alert" className="text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF]">
                     {contactError}
                   </p>
                 )}
@@ -508,7 +618,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
                 <button
                   type="submit"
                   disabled={sending}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg bg-zinc-950 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-600 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-rose-500 dark:hover:text-white"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg bg-[#0B1F29] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F766E] disabled:opacity-60 dark:bg-[#DCE7EC] dark:text-[#0B1F29] dark:hover:bg-[#0D9488] dark:hover:text-white"
                 >
                   {sending ? (
                     <>

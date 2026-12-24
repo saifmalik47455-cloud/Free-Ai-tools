@@ -266,7 +266,7 @@ ${urls}
   return (
     <div className="space-y-6">
       {showModeTabs && onModeChange && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-zinc-200 pb-4 dark:border-zinc-800">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[#C8D6DE] pb-4 dark:border-[#18353F]">
           {(
             [
               { id: 'serp-builder', label: 'Google SERP & Meta Builder', icon: Globe },
@@ -283,8 +283,8 @@ ${urls}
                 onClick={() => onModeChange(id)}
                 className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                    : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300'
+                    ? 'border-[#0B1F29] bg-[#0B1F29] text-white dark:border-[#DCE6EC] dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                    : 'border-[#C8D6DE] bg-white text-[#284C5E] hover:border-[#B0C4CF] hover:text-[#0B1F29] dark:border-[#18353F] dark:bg-[#122933] dark:text-[#B5CCD6]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -298,17 +298,17 @@ ${urls}
       {/* Mode 1: SERP & OpenGraph HTML Builder */}
       {activeMode === 'serp-builder' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 lg:col-span-5 dark:border-zinc-800 dark:bg-[#121215]">
-            <h3 className="font-display text-lg font-bold text-zinc-950 dark:text-zinc-50">
+          <div className="space-y-4 rounded-2xl border border-[#C8D6DE] bg-white p-5 sm:p-6 lg:col-span-5 dark:border-[#18353F] dark:bg-[#0C1C23]">
+            <h3 className="font-display text-lg font-bold text-[#0B1F29] dark:text-white">
               Page Metadata Parameters
             </h3>
 
             <div>
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="serp-title" className="font-medium text-zinc-800 dark:text-zinc-200">
+                <label htmlFor="serp-title" className="font-medium text-[#193A4A] dark:text-[#D4E6EB]">
                   SEO Title Tag
                 </label>
-                <span className="font-mono tabular-nums text-zinc-500">
+                <span className="font-mono tabular-nums text-[#5A7A8A]">
                   {pageTitle.length} · {titleStatus}
                 </span>
               </div>
@@ -317,16 +317,16 @@ ${urls}
                 type="text"
                 value={pageTitle}
                 onChange={(e) => setPageTitle(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3 py-2 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="serp-desc" className="font-medium text-zinc-800 dark:text-zinc-200">
+                <label htmlFor="serp-desc" className="font-medium text-[#193A4A] dark:text-[#D4E6EB]">
                   Meta Description
                 </label>
-                <span className="font-mono tabular-nums text-zinc-500">
+                <span className="font-mono tabular-nums text-[#5A7A8A]">
                   {metaDesc.length} · {descStatus}
                 </span>
               </div>
@@ -335,13 +335,13 @@ ${urls}
                 rows={3}
                 value={metaDesc}
                 onChange={(e) => setMetaDesc(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3 py-2 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
               />
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="serp-url" className="block text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                <label htmlFor="serp-url" className="block text-xs font-medium text-[#193A4A] dark:text-[#D4E6EB]">
                   Canonical URL
                 </label>
                 <input
@@ -349,11 +349,11 @@ ${urls}
                   type="url"
                   value={pageUrl}
                   onChange={(e) => setPageUrl(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3 py-2 text-xs text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
                 />
               </div>
               <div>
-                <label htmlFor="serp-site" className="block text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                <label htmlFor="serp-site" className="block text-xs font-medium text-[#193A4A] dark:text-[#D4E6EB]">
                   Site / Brand Name
                 </label>
                 <input
@@ -361,14 +361,14 @@ ${urls}
                   type="text"
                   value={siteName}
                   onChange={(e) => setSiteName(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3 py-2 text-xs text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="serp-ogimg" className="block text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                <label htmlFor="serp-ogimg" className="block text-xs font-medium text-[#193A4A] dark:text-[#D4E6EB]">
                   OpenGraph Image URL
                 </label>
                 <input
@@ -376,11 +376,11 @@ ${urls}
                   type="url"
                   value={ogImageUrl}
                   onChange={(e) => setOgImageUrl(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3 py-2 text-xs text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
                 />
               </div>
               <div>
-                <label htmlFor="serp-schema" className="block text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                <label htmlFor="serp-schema" className="block text-xs font-medium text-[#193A4A] dark:text-[#D4E6EB]">
                   JSON-LD Schema Type
                 </label>
                 <select
@@ -391,7 +391,7 @@ ${urls}
                       e.target.value as 'WebApplication' | 'Article' | 'SoftwareApplication'
                     )
                   }
-                  className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3 py-2 text-xs text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
                 >
                   <option value="WebApplication">WebApplication</option>
                   <option value="SoftwareApplication">SoftwareApplication</option>
@@ -402,39 +402,39 @@ ${urls}
           </div>
 
           <div className="space-y-5 lg:col-span-7">
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#121215]">
-              <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+            <div className="rounded-2xl border border-[#C8D6DE] bg-white p-5 sm:p-6 dark:border-[#18353F] dark:bg-[#0C1C23]">
+              <p className="text-xs font-semibold text-[#5A7A8A] dark:text-[#84A5B4]">
                 Google Search Result Preview
               </p>
-              <div className="mt-3 rounded-xl border border-zinc-100 bg-zinc-50/80 p-4 dark:border-zinc-800 dark:bg-zinc-950/70">
-                <div className="text-xs text-zinc-600 dark:text-zinc-400">
-                  <span className="font-medium text-zinc-900 dark:text-zinc-200">
+              <div className="mt-3 rounded-xl border border-[#DCE6EC] bg-[#EAF0F3]/80 p-4 dark:border-[#18353F] dark:bg-[#0B1F29]/70">
+                <div className="text-xs text-[#426273] dark:text-[#84A5B4]">
+                  <span className="font-medium text-[#0E2836] dark:text-[#D4E6EB]">
                     {siteName || 'Your Site'}
                   </span>
                   <span className="mx-1.5">·</span>
                   <span className="break-all">{pageUrl}</span>
                 </div>
-                <p className="mt-1 text-lg font-medium text-blue-700 dark:text-blue-400">
+                <p className="mt-1 text-lg font-medium text-[#115E59] dark:text-[#2DD4BF]">
                   {pageTitle.slice(0, 62) || 'Your SEO Page Title'}
                   {pageTitle.length > 62 ? '...' : ''}
                 </p>
-                <p className="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                <p className="mt-1 text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                   {metaDesc.slice(0, 160) || 'Your meta description preview appears here.'}
                   {metaDesc.length > 160 ? '...' : ''}
                 </p>
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 text-zinc-100 dark:border-zinc-800">
-              <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
-                <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
-                  <Code2 className="h-4 w-4 text-rose-400" />
+            <div className="overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#0B1F29] text-[#E6F7F5] dark:border-[#18353F]">
+              <div className="flex items-center justify-between border-b border-[#18353F] px-4 py-3">
+                <div className="flex items-center gap-2 text-xs font-medium text-[#B5CCD6]">
+                  <Code2 className="h-4 w-4 text-[#2DD4BF]" />
                   <span>Copy-Ready HTML Head Tags &amp; JSON-LD</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleCopy('meta-html', generatedMetaCode)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-zinc-800 px-3 py-1 text-xs font-medium text-zinc-100 transition-colors hover:bg-rose-600"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#15303B] px-3 py-1 text-xs font-medium text-[#E6F7F5] transition-colors hover:bg-[#0F766E]"
                 >
                   {copiedId === 'meta-html' ? (
                     <>
@@ -449,7 +449,7 @@ ${urls}
                   )}
                 </button>
               </div>
-              <pre className="max-h-72 overflow-auto p-4 font-mono text-xs leading-relaxed text-zinc-200">
+              <pre className="max-h-72 overflow-auto p-4 font-mono text-xs leading-relaxed text-[#D4E6EB]">
                 <code>{generatedMetaCode}</code>
               </pre>
             </div>
@@ -460,12 +460,12 @@ ${urls}
       {/* Mode 2: Robots.txt & XML Sitemap Generator */}
       {activeMode === 'robots-sitemap' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 lg:col-span-5 dark:border-zinc-800 dark:bg-[#121215]">
-            <h3 className="font-display text-lg font-bold text-zinc-950 dark:text-zinc-50">
+          <div className="space-y-4 rounded-2xl border border-[#C8D6DE] bg-white p-5 sm:p-6 lg:col-span-5 dark:border-[#18353F] dark:bg-[#0C1C23]">
+            <h3 className="font-display text-lg font-bold text-[#0B1F29] dark:text-white">
               Crawlability Configuration
             </h3>
             <div>
-              <label htmlFor="crawl-domain" className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+              <label htmlFor="crawl-domain" className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]">
                 Website Base URL
               </label>
               <input
@@ -473,12 +473,12 @@ ${urls}
                 type="url"
                 value={crawlDomain}
                 onChange={(e) => setCrawlDomain(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3 py-2 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
               />
             </div>
 
             <div>
-              <label htmlFor="disallow-paths" className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+              <label htmlFor="disallow-paths" className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]">
                 Disallowed Paths (one per line)
               </label>
               <textarea
@@ -486,12 +486,12 @@ ${urls}
                 rows={3}
                 value={disallowPaths}
                 onChange={(e) => setDisallowPaths(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white p-3 font-mono text-xs text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white p-3 font-mono text-xs text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
               />
             </div>
 
             <div>
-              <label htmlFor="sitemap-routes" className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+              <label htmlFor="sitemap-routes" className="block text-xs font-semibold text-[#193A4A] dark:text-[#D4E6EB]">
                 Indexable URL Paths for Sitemap (one per line)
               </label>
               <textarea
@@ -499,20 +499,20 @@ ${urls}
                 rows={7}
                 value={sitemapRoutes}
                 onChange={(e) => setSitemapRoutes(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white p-3 font-mono text-xs text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white p-3 font-mono text-xs text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
               />
             </div>
           </div>
 
           <div className="space-y-5 lg:col-span-7">
-            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 text-zinc-100 dark:border-zinc-800">
-              <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
-                <span className="text-xs font-semibold text-zinc-200">robots.txt</span>
+            <div className="overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#0B1F29] text-[#E6F7F5] dark:border-[#18353F]">
+              <div className="flex items-center justify-between border-b border-[#18353F] px-4 py-3">
+                <span className="text-xs font-semibold text-[#D4E6EB]">robots.txt</span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleCopy('robots-txt', generatedRobotsTxt)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-100 hover:bg-rose-600"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#15303B] px-2.5 py-1 text-xs font-medium text-[#E6F7F5] hover:bg-[#0F766E]"
                   >
                     {copiedId === 'robots-txt' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     <span>{copiedId === 'robots-txt' ? 'Copied' : 'Copy'}</span>
@@ -520,26 +520,26 @@ ${urls}
                   <button
                     type="button"
                     onClick={() => handleDownloadText('robots.txt', generatedRobotsTxt)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-100 hover:bg-zinc-700"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#15303B] px-2.5 py-1 text-xs font-medium text-[#E6F7F5] hover:bg-[#244B58]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>Download</span>
                   </button>
                 </div>
               </div>
-              <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-zinc-200">
+              <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#D4E6EB]">
                 <code>{generatedRobotsTxt}</code>
               </pre>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 text-zinc-100 dark:border-zinc-800">
-              <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
-                <span className="text-xs font-semibold text-zinc-200">sitemap.xml</span>
+            <div className="overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#0B1F29] text-[#E6F7F5] dark:border-[#18353F]">
+              <div className="flex items-center justify-between border-b border-[#18353F] px-4 py-3">
+                <span className="text-xs font-semibold text-[#D4E6EB]">sitemap.xml</span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleCopy('sitemap-xml', generatedSitemapXml)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-100 hover:bg-rose-600"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#15303B] px-2.5 py-1 text-xs font-medium text-[#E6F7F5] hover:bg-[#0F766E]"
                   >
                     {copiedId === 'sitemap-xml' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     <span>{copiedId === 'sitemap-xml' ? 'Copied' : 'Copy'}</span>
@@ -549,14 +549,14 @@ ${urls}
                     onClick={() =>
                       handleDownloadText('sitemap.xml', generatedSitemapXml, 'application/xml')
                     }
-                    className="inline-flex cursor-pointer items-center gap-1 rounded bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-100 hover:bg-zinc-700"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#15303B] px-2.5 py-1 text-xs font-medium text-[#E6F7F5] hover:bg-[#244B58]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>Download</span>
                   </button>
                 </div>
               </div>
-              <pre className="max-h-64 overflow-auto p-4 font-mono text-xs leading-relaxed text-zinc-200">
+              <pre className="max-h-64 overflow-auto p-4 font-mono text-xs leading-relaxed text-[#D4E6EB]">
                 <code>{generatedSitemapXml}</code>
               </pre>
             </div>
@@ -567,17 +567,17 @@ ${urls}
       {/* Mode 3: Backlink Attribution & Embed Builder */}
       {activeMode === 'backlink-embed' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 lg:col-span-5 dark:border-zinc-800 dark:bg-[#121215]">
-            <h3 className="font-display text-lg font-bold text-zinc-950 dark:text-zinc-50">
+          <div className="space-y-4 rounded-2xl border border-[#C8D6DE] bg-white p-5 sm:p-6 lg:col-span-5 dark:border-[#18353F] dark:bg-[#0C1C23]">
+            <h3 className="font-display text-lg font-bold text-[#0B1F29] dark:text-white">
               Attribution Link Parameters
             </h3>
-            <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <p className="text-xs leading-relaxed text-[#426273] dark:text-[#84A5B4]">
               Generate clean, Google-compliant HTML and Markdown credits so blogs, tutorials, and
               resource directories can cite your website accurately.
             </p>
 
             <div>
-              <label htmlFor="bl-brand" className="block text-xs font-medium text-zinc-800 dark:text-zinc-200">
+              <label htmlFor="bl-brand" className="block text-xs font-medium text-[#193A4A] dark:text-[#D4E6EB]">
                 Website / Brand Name
               </label>
               <input
@@ -585,12 +585,12 @@ ${urls}
                 type="text"
                 value={targetBrand}
                 onChange={(e) => setTargetBrand(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3 py-2 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
               />
             </div>
 
             <div>
-              <label htmlFor="bl-url" className="block text-xs font-medium text-zinc-800 dark:text-zinc-200">
+              <label htmlFor="bl-url" className="block text-xs font-medium text-[#193A4A] dark:text-[#D4E6EB]">
                 Destination URL
               </label>
               <input
@@ -598,12 +598,12 @@ ${urls}
                 type="url"
                 value={targetUrl}
                 onChange={(e) => setTargetUrl(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3 py-2 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
               />
             </div>
 
             <div>
-              <label htmlFor="bl-anchor" className="block text-xs font-medium text-zinc-800 dark:text-zinc-200">
+              <label htmlFor="bl-anchor" className="block text-xs font-medium text-[#193A4A] dark:text-[#D4E6EB]">
                 Natural Anchor Text
               </label>
               <input
@@ -611,21 +611,21 @@ ${urls}
                 type="text"
                 value={anchorText}
                 onChange={(e) => setAnchorText(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3 py-2 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
               />
             </div>
           </div>
 
           <div className="space-y-4 lg:col-span-7">
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#121215]">
+            <div className="rounded-2xl border border-[#C8D6DE] bg-white p-5 sm:p-6 dark:border-[#18353F] dark:bg-[#0C1C23]">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+                <h4 className="text-sm font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
                   HTML Resource Attribution Snippet
                 </h4>
                 <button
                   type="button"
                   onClick={() => handleCopy('html-bl', htmlBacklinkSnippet)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 px-3 py-1 text-xs font-medium text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#B0C4CF] px-3 py-1 text-xs font-medium text-[#193A4A] hover:bg-[#DCE7EC] dark:border-[#244B58] dark:text-[#D4E6EB] dark:hover:bg-[#15303B]"
                 >
                   {copiedId === 'html-bl' ? (
                     <>
@@ -640,20 +640,20 @@ ${urls}
                   )}
                 </button>
               </div>
-              <pre className="mt-3 overflow-x-auto rounded-xl bg-zinc-950 p-3.5 font-mono text-xs text-zinc-200">
+              <pre className="mt-3 overflow-x-auto rounded-xl bg-[#0B1F29] p-3.5 font-mono text-xs text-[#D4E6EB]">
                 <code>{htmlBacklinkSnippet}</code>
               </pre>
             </div>
 
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#121215]">
+            <div className="rounded-2xl border border-[#C8D6DE] bg-white p-5 sm:p-6 dark:border-[#18353F] dark:bg-[#0C1C23]">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+                <h4 className="text-sm font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
                   Markdown Citation (GitHub, Substack, Docs)
                 </h4>
                 <button
                   type="button"
                   onClick={() => handleCopy('md-bl', markdownBacklinkSnippet)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 px-3 py-1 text-xs font-medium text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#B0C4CF] px-3 py-1 text-xs font-medium text-[#193A4A] hover:bg-[#DCE7EC] dark:border-[#244B58] dark:text-[#D4E6EB] dark:hover:bg-[#15303B]"
                 >
                   {copiedId === 'md-bl' ? (
                     <>
@@ -668,7 +668,7 @@ ${urls}
                   )}
                 </button>
               </div>
-              <pre className="mt-3 overflow-x-auto rounded-xl bg-zinc-950 p-3.5 font-mono text-xs text-zinc-200">
+              <pre className="mt-3 overflow-x-auto rounded-xl bg-[#0B1F29] p-3.5 font-mono text-xs text-[#D4E6EB]">
                 <code>{markdownBacklinkSnippet}</code>
               </pre>
             </div>
@@ -679,10 +679,10 @@ ${urls}
       {/* Mode 4: SEO Readability & Keyword Density Analyzer */}
       {activeMode === 'keyword-analyzer' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 lg:col-span-7 dark:border-zinc-800 dark:bg-[#121215]">
+          <div className="rounded-2xl border border-[#C8D6DE] bg-white p-5 sm:p-6 lg:col-span-7 dark:border-[#18353F] dark:bg-[#0C1C23]">
             <label
               htmlFor="keyword-draft"
-              className="font-display block text-base font-bold text-zinc-950 dark:text-zinc-50"
+              className="font-display block text-base font-bold text-[#0B1F29] dark:text-white"
             >
               Paste Article or Landing Page Copy
             </label>
@@ -692,60 +692,60 @@ ${urls}
               value={draftText}
               onChange={(e) => setDraftText(e.target.value)}
               placeholder="Paste your article draft here to analyze word count, reading time, and top keyword density..."
-              className="mt-3 w-full rounded-xl border border-zinc-300 bg-white p-3.5 text-sm leading-relaxed text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="mt-3 w-full rounded-xl border border-[#B0C4CF] bg-white p-3.5 text-sm leading-relaxed text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
             />
           </div>
 
           <div className="space-y-4 lg:col-span-5">
-            <div className="grid grid-cols-2 gap-3 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#121215]">
+            <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[#C8D6DE] bg-white p-5 dark:border-[#18353F] dark:bg-[#0C1C23]">
               <div>
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">Words</span>
-                <p className="font-mono text-2xl font-bold tabular-nums text-zinc-950 dark:text-zinc-50">
+                <span className="text-xs text-[#5A7A8A] dark:text-[#84A5B4]">Words</span>
+                <p className="font-mono text-2xl font-bold tabular-nums text-[#0B1F29] dark:text-white">
                   {textStats.words}
                 </p>
               </div>
               <div>
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">Reading Time</span>
-                <p className="font-mono text-2xl font-bold tabular-nums text-zinc-950 dark:text-zinc-50">
+                <span className="text-xs text-[#5A7A8A] dark:text-[#84A5B4]">Reading Time</span>
+                <p className="font-mono text-2xl font-bold tabular-nums text-[#0B1F29] dark:text-white">
                   {textStats.readTimeMin} min
                 </p>
               </div>
               <div>
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">Sentences</span>
-                <p className="font-mono text-xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+                <span className="text-xs text-[#5A7A8A] dark:text-[#84A5B4]">Sentences</span>
+                <p className="font-mono text-xl font-semibold tabular-nums text-[#0E2836] dark:text-[#ECFDF5]">
                   {textStats.sentences}
                 </p>
               </div>
               <div>
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">Avg. Words / Sent.</span>
-                <p className="font-mono text-xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+                <span className="text-xs text-[#5A7A8A] dark:text-[#84A5B4]">Avg. Words / Sent.</span>
+                <p className="font-mono text-xl font-semibold tabular-nums text-[#0E2836] dark:text-[#ECFDF5]">
                   {textStats.avgWordsPerSentence}
                 </p>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#121215]">
-              <h4 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+            <div className="rounded-2xl border border-[#C8D6DE] bg-white p-5 dark:border-[#18353F] dark:bg-[#0C1C23]">
+              <h4 className="text-sm font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
                 Top Semantic Keywords
               </h4>
               {textStats.topKeywords.length > 0 ? (
-                <div className="mt-3 divide-y divide-zinc-100 dark:divide-zinc-800">
+                <div className="mt-3 divide-y divide-[#DCE6EC] dark:divide-[#18353F]">
                   {textStats.topKeywords.map((kw) => (
                     <div
                       key={kw.word}
                       className="flex items-center justify-between py-2 text-xs"
                     >
-                      <span className="font-medium text-zinc-800 dark:text-zinc-200">
+                      <span className="font-medium text-[#193A4A] dark:text-[#D4E6EB]">
                         {kw.word}
                       </span>
-                      <span className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                      <span className="font-mono tabular-nums text-[#5A7A8A] dark:text-[#84A5B4]">
                         {kw.count}× · {kw.density}%
                       </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="mt-2 text-xs text-zinc-500">
+                <p className="mt-2 text-xs text-[#5A7A8A]">
                   Type or paste text to view keyword density distribution.
                 </p>
               )}

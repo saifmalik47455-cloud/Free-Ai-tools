@@ -421,12 +421,12 @@ export function ImageStudio({
   return (
     <div className="space-y-6">
       {/* Top Action Bar */}
-      <div className="flex flex-col gap-4 border-b border-zinc-200 pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800">
+      <div className="flex flex-col gap-4 border-b border-[#C8D6DE] pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#18353F]">
         {showModeTabs && onModeChange ? (
           <div
             role="tablist"
             aria-label="Image Studio modes"
-            className="flex flex-wrap items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900/70"
+            className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#C8D6DE] bg-[#DCE7EC]/80 p-1 dark:border-[#18353F] dark:bg-[#122933]/70"
           >
             {(
               [
@@ -447,8 +447,8 @@ export function ImageStudio({
                   onClick={() => onModeChange(id)}
                   className={`min-h-[36px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                     active
-                      ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-zinc-50'
-                      : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                      ? 'bg-white text-[#0B1F29] shadow-xs dark:bg-[#15303B] dark:text-white'
+                      : 'text-[#426273] hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]'
                   }`}
                 >
                   {label}
@@ -457,8 +457,8 @@ export function ImageStudio({
             })}
           </div>
         ) : (
-          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
-            <span className="font-semibold text-zinc-950 dark:text-zinc-100">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#426273] dark:text-[#84A5B4]">
+            <span className="font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
               Active File:
             </span>
             <span className="max-w-[240px] truncate font-mono">{sourceName}</span>
@@ -476,7 +476,7 @@ export function ImageStudio({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-600 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-rose-500 dark:hover:text-white"
+            className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-[#0B1F29] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0F766E] dark:bg-[#DCE7EC] dark:text-[#0B1F29] dark:hover:bg-[#0D9488] dark:hover:text-white"
           >
             <Upload className="h-3.5 w-3.5" />
             <span>Upload Your Photo</span>
@@ -485,7 +485,7 @@ export function ImageStudio({
             type="button"
             onClick={handleDownload}
             disabled={!afterUrl}
-            className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+            className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#B0C4CF] bg-white px-4 py-2 text-xs font-semibold text-[#0E2836] transition-colors hover:border-[#8EA8B5] hover:bg-[#EAF0F3] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#244B58] dark:bg-[#122933] dark:text-[#ECFDF5] dark:hover:bg-[#15303B]"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Download Output</span>
@@ -496,7 +496,7 @@ export function ImageStudio({
       {loadError && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200"
+          className="rounded-xl border border-[#99DFD7] bg-[#E6F7F5] px-4 py-3 text-sm font-medium text-[#134E4A] dark:border-[#155E58]/60 dark:bg-[#0B2D2B]/40 dark:text-[#5EEAD4]"
         >
           {loadError}
         </div>
@@ -513,13 +513,13 @@ export function ImageStudio({
             }}
             onDragLeave={() => setIsDraggingFile(false)}
             onDrop={handleDrop}
-            className={`relative overflow-hidden rounded-2xl border bg-zinc-950 transition-colors ${
+            className={`relative overflow-hidden rounded-2xl border bg-[#0B1F29] transition-colors ${
               isDraggingFile
-                ? 'border-rose-500 ring-2 ring-rose-500/30'
-                : 'border-zinc-200 dark:border-zinc-800'
+                ? 'border-[#0D9488] ring-2 ring-[#0D9488]/30'
+                : 'border-[#C8D6DE] dark:border-[#18353F]'
             }`}
           >
-            <div className="relative aspect-[4/3] w-full select-none overflow-hidden bg-zinc-950">
+            <div className="relative aspect-[4/3] w-full select-none overflow-hidden bg-[#0B1F29]">
               {afterUrl && beforeUrl ? (
                 <>
                   {/* AFTER (Enhanced) full image */}
@@ -547,16 +547,16 @@ export function ImageStudio({
                     className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-white shadow-lg"
                     style={{ left: `${splitPercent}%` }}
                   >
-                    <div className="absolute top-1/2 left-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-zinc-950/20 bg-white text-xs font-bold text-zinc-950 shadow-lg">
+                    <div className="absolute top-1/2 left-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#0B1F29]/20 bg-white text-xs font-bold text-[#0B1F29] shadow-lg">
                       ↔
                     </div>
                   </div>
 
                   {/* Corner orientation labels */}
-                  <span className="pointer-events-none absolute top-3 left-3 rounded bg-zinc-950/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+                  <span className="pointer-events-none absolute top-3 left-3 rounded bg-[#0B1F29]/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
                     Before (Original)
                   </span>
-                  <span className="pointer-events-none absolute top-3 right-3 rounded bg-rose-600/95 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+                  <span className="pointer-events-none absolute top-3 right-3 rounded bg-[#0F766E]/95 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
                     After ({resizePreset === 'upscale-2x' ? '2x HD Enhanced' : 'Enhanced'})
                   </span>
 
@@ -572,16 +572,16 @@ export function ImageStudio({
                   />
                 </>
               ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center text-zinc-400">
+                <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center text-[#84A5B4]">
                   <ImageIcon className="mb-3 h-8 w-8 opacity-60" />
-                  <p className="text-sm font-medium text-zinc-200">
+                  <p className="text-sm font-medium text-[#D4E6EB]">
                     Drop any photo here or click Upload Your Photo
                   </p>
                 </div>
               )}
 
               {isProcessing && (
-                <div className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded bg-zinc-950/85 px-2.5 py-1 text-xs text-zinc-100">
+                <div className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded bg-[#0B1F29]/85 px-2.5 py-1 text-xs text-[#E6F7F5]">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   <span>Enhancing pixels...</span>
                 </div>
@@ -589,30 +589,30 @@ export function ImageStudio({
             </div>
 
             {/* Technical Output Readout Bar */}
-            <div className="grid grid-cols-2 gap-4 border-t border-zinc-800 bg-zinc-950 px-4 py-3 text-xs text-zinc-300 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 border-t border-[#18353F] bg-[#0B1F29] px-4 py-3 text-xs text-[#B5CCD6] sm:grid-cols-4">
               <div>
-                <span className="block text-zinc-500">Original</span>
-                <span className="font-mono font-medium tabular-nums text-zinc-100">
+                <span className="block text-[#5A7A8A]">Original</span>
+                <span className="font-mono font-medium tabular-nums text-[#E6F7F5]">
                   {sourceDims.width} × {sourceDims.height}
                 </span>
               </div>
               <div>
-                <span className="block text-zinc-500">Output</span>
-                <span className="font-mono font-medium tabular-nums text-zinc-100">
+                <span className="block text-[#5A7A8A]">Output</span>
+                <span className="font-mono font-medium tabular-nums text-[#E6F7F5]">
                   {processedDims.width} × {processedDims.height}
                 </span>
               </div>
               <div>
-                <span className="block text-zinc-500">File Weight</span>
-                <span className="font-mono font-medium tabular-nums text-zinc-100">
+                <span className="block text-[#5A7A8A]">File Weight</span>
+                <span className="font-mono font-medium tabular-nums text-[#E6F7F5]">
                   {formatBytes(processedBytes)}
                 </span>
               </div>
               <div>
-                <span className="block text-zinc-500">Size Change</span>
+                <span className="block text-[#5A7A8A]">Size Change</span>
                 <span
                   className={`font-mono font-medium tabular-nums ${
-                    savingsPct > 0 ? 'text-emerald-400' : 'text-zinc-200'
+                    savingsPct > 0 ? 'text-emerald-400' : 'text-[#D4E6EB]'
                   }`}
                 >
                   {sourceBytes > 0
@@ -627,7 +627,7 @@ export function ImageStudio({
 
           {/* Sample Photo Strip + Split Quick Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#426273] dark:text-[#84A5B4]">
               <span>Test sample:</span>
               {SAMPLE_PHOTOS.map((sample) => (
                 <button
@@ -639,8 +639,8 @@ export function ImageStudio({
                   }}
                   className={`cursor-pointer whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                     sourceUrl === sample.url
-                      ? 'border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                      : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300'
+                      ? 'border-[#0B1F29] bg-[#0B1F29] text-white dark:border-[#DCE6EC] dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                      : 'border-[#C8D6DE] bg-white text-[#284C5E] hover:border-[#B0C4CF] dark:border-[#18353F] dark:bg-[#122933] dark:text-[#B5CCD6]'
                   }`}
                 >
                   {sample.label}
@@ -652,21 +652,21 @@ export function ImageStudio({
               <button
                 type="button"
                 onClick={() => setSplitPercent(100)}
-                className="cursor-pointer rounded border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                className="cursor-pointer rounded border border-[#C8D6DE] bg-white px-2 py-1 text-[11px] font-medium text-[#284C5E] hover:border-[#8EA8B5] dark:border-[#18353F] dark:bg-[#122933] dark:text-[#B5CCD6]"
               >
                 Full Before
               </button>
               <button
                 type="button"
                 onClick={() => setSplitPercent(50)}
-                className="cursor-pointer rounded border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                className="cursor-pointer rounded border border-[#C8D6DE] bg-white px-2 py-1 text-[11px] font-medium text-[#284C5E] hover:border-[#8EA8B5] dark:border-[#18353F] dark:bg-[#122933] dark:text-[#B5CCD6]"
               >
                 50/50 Split
               </button>
               <button
                 type="button"
                 onClick={() => setSplitPercent(0)}
-                className="cursor-pointer rounded border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                className="cursor-pointer rounded border border-[#C8D6DE] bg-white px-2 py-1 text-[11px] font-medium text-[#284C5E] hover:border-[#8EA8B5] dark:border-[#18353F] dark:bg-[#122933] dark:text-[#B5CCD6]"
               >
                 Full After
               </button>
@@ -675,15 +675,15 @@ export function ImageStudio({
 
           {/* Extracted Dominant Color Palette + Copy CSS Variables */}
           {palette.length > 0 && (
-            <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#121215]">
+            <div className="rounded-xl border border-[#C8D6DE] bg-white p-4 dark:border-[#18353F] dark:bg-[#0C1C23]">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                <h3 className="text-xs font-semibold text-[#0E2836] dark:text-[#ECFDF5]">
                   Extracted Dominant Color Palette
                 </h3>
                 <button
                   type="button"
                   onClick={() => handleCopyText('css-vars', `:root {\n${cssPaletteSnippet}\n}`)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-rose-600 hover:underline dark:text-rose-400"
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#0F766E] hover:underline dark:text-[#2DD4BF]"
                 >
                   {copiedKey === 'css-vars' ? (
                     <>
@@ -704,13 +704,13 @@ export function ImageStudio({
                     key={swatch.hex}
                     type="button"
                     onClick={() => handleCopyText(swatch.hex, swatch.hex)}
-                    className="group cursor-pointer rounded-lg border border-zinc-200 p-1.5 text-left transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600"
+                    className="group cursor-pointer rounded-lg border border-[#C8D6DE] p-1.5 text-left transition-colors hover:border-[#8EA8B5] dark:border-[#18353F] dark:hover:border-[#2A6F72]"
                   >
                     <div
                       className="h-9 w-full rounded-md border border-black/10"
                       style={{ backgroundColor: swatch.hex }}
                     />
-                    <span className="mt-1.5 block font-mono text-[11px] font-medium text-zinc-800 dark:text-zinc-200">
+                    <span className="mt-1.5 block font-mono text-[11px] font-medium text-[#193A4A] dark:text-[#D4E6EB]">
                       {copiedKey === swatch.hex ? 'Copied' : swatch.hex}
                     </span>
                   </button>
@@ -723,9 +723,9 @@ export function ImageStudio({
         {/* Right Controls: Presets, Pixel Enhancement Sliders, AI Vision & Export */}
         <div className="space-y-5 lg:col-span-5">
           {/* Precision Pixel Enhancement Controls */}
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#121215]">
+          <div className="rounded-2xl border border-[#C8D6DE] bg-white p-5 dark:border-[#18353F] dark:bg-[#0C1C23]">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display text-base font-semibold text-zinc-950 dark:text-zinc-50">
+              <h3 className="font-display text-base font-semibold text-[#0B1F29] dark:text-white">
                 Real-Time Pixel Enhancement
               </h3>
               <button
@@ -735,7 +735,7 @@ export function ImageStudio({
                   setAdjustments(DEFAULT_ADJUSTMENTS);
                   setResizePreset('original');
                 }}
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[#5A7A8A] transition-colors hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Reset</span>
@@ -756,8 +756,8 @@ export function ImageStudio({
                     }}
                     className={`cursor-pointer whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                       active
-                        ? 'border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                        : 'border-zinc-200 bg-zinc-50 text-zinc-800 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200'
+                        ? 'border-[#0B1F29] bg-[#0B1F29] text-white dark:border-[#DCE6EC] dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                        : 'border-[#C8D6DE] bg-[#EAF0F3] text-[#193A4A] hover:border-[#8EA8B5] dark:border-[#18353F] dark:bg-[#122933] dark:text-[#D4E6EB]'
                     }`}
                   >
                     {preset.label}
@@ -767,8 +767,8 @@ export function ImageStudio({
             </div>
 
             {/* Auto-Levels Histogram Toggle */}
-            <label className="mt-4 flex cursor-pointer items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-900/60">
-              <span className="font-medium text-zinc-800 dark:text-zinc-200">
+            <label className="mt-4 flex cursor-pointer items-center justify-between rounded-xl border border-[#C8D6DE] bg-[#EAF0F3]/70 px-3.5 py-2.5 text-xs dark:border-[#18353F] dark:bg-[#122933]/60">
+              <span className="font-medium text-[#193A4A] dark:text-[#D4E6EB]">
                 Auto-Levels Dynamic Range Stretch
               </span>
               <input
@@ -778,7 +778,7 @@ export function ImageStudio({
                   setActivePresetId('custom');
                   setAdjustments((prev) => ({ ...prev, autoLevels: e.target.checked }));
                 }}
-                className="h-4 w-4 accent-rose-600"
+                className="h-4 w-4 accent-[#0F766E]"
               />
             </label>
 
@@ -800,11 +800,11 @@ export function ImageStudio({
                   <div className="flex items-center justify-between text-xs">
                     <label
                       htmlFor={`slider-${key}`}
-                      className="font-medium text-zinc-700 dark:text-zinc-300"
+                      className="font-medium text-[#284C5E] dark:text-[#B5CCD6]"
                     >
                       {label}
                     </label>
-                    <span className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                    <span className="font-mono tabular-nums text-[#5A7A8A] dark:text-[#84A5B4]">
                       {adjustments[key] > 0 && min < 0 ? `+${adjustments[key]}` : adjustments[key]}
                     </span>
                   </div>
@@ -822,18 +822,18 @@ export function ImageStudio({
                         grayscale: key === 'vibrance' ? false : prev.grayscale,
                       }));
                     }}
-                    className="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-zinc-200 accent-rose-600 dark:bg-zinc-800"
+                    className="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#D1DEE5] accent-[#0F766E] dark:bg-[#15303B]"
                   />
                 </div>
               ))}
             </div>
 
             {/* Export, Resize & Format Conversion */}
-            <div className="mt-5 space-y-3.5 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+            <div className="mt-5 space-y-3.5 border-t border-[#C8D6DE] pt-4 dark:border-[#18353F]">
               <div>
                 <label
                   htmlFor="resize-preset"
-                  className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                  className="block text-xs font-medium text-[#284C5E] dark:text-[#B5CCD6]"
                 >
                   Resize / Upscale Target
                 </label>
@@ -841,7 +841,7 @@ export function ImageStudio({
                   id="resize-preset"
                   value={resizePreset}
                   onChange={(e) => setResizePreset(e.target.value as ResizePreset)}
-                  className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3 py-2 text-xs font-medium text-[#0E2836] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
                 >
                   {RESIZE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -855,7 +855,7 @@ export function ImageStudio({
                 <div>
                   <label
                     htmlFor="output-format"
-                    className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                    className="block text-xs font-medium text-[#284C5E] dark:text-[#B5CCD6]"
                   >
                     Output Format
                   </label>
@@ -863,7 +863,7 @@ export function ImageStudio({
                     id="output-format"
                     value={outputFormat}
                     onChange={(e) => setOutputFormat(e.target.value as OutputFormat)}
-                    className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3 py-2 text-xs font-medium text-[#0E2836] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
                   >
                     <option value="image/webp">WebP (Best for SEO)</option>
                     <option value="image/jpeg">JPEG (Universal)</option>
@@ -875,11 +875,11 @@ export function ImageStudio({
                   <div className="flex items-center justify-between text-xs">
                     <label
                       htmlFor="quality-slider"
-                      className="font-medium text-zinc-700 dark:text-zinc-300"
+                      className="font-medium text-[#284C5E] dark:text-[#B5CCD6]"
                     >
                       Quality
                     </label>
-                    <span className="font-mono tabular-nums text-zinc-500">
+                    <span className="font-mono tabular-nums text-[#5A7A8A]">
                       {outputFormat === 'image/png' ? 'Lossless' : `${quality}%`}
                     </span>
                   </div>
@@ -891,14 +891,14 @@ export function ImageStudio({
                     disabled={outputFormat === 'image/png'}
                     value={quality}
                     onChange={(e) => setQuality(Number(e.target.value))}
-                    className="mt-3 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-zinc-200 accent-rose-600 disabled:opacity-40 dark:bg-zinc-800"
+                    className="mt-3 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#D1DEE5] accent-[#0F766E] disabled:opacity-40 dark:bg-[#15303B]"
                   />
                 </div>
               </div>
 
               {outputFormat === 'image/jpeg' && (
                 <div className="flex items-center justify-between text-xs">
-                  <label htmlFor="jpg-bg" className="font-medium text-zinc-700 dark:text-zinc-300">
+                  <label htmlFor="jpg-bg" className="font-medium text-[#284C5E] dark:text-[#B5CCD6]">
                     Transparent PNG Fill Backdrop
                   </label>
                   <input
@@ -906,7 +906,7 @@ export function ImageStudio({
                     type="color"
                     value={jpgBgHex}
                     onChange={(e) => setJpgBgHex(e.target.value)}
-                    className="h-7 w-10 cursor-pointer rounded border border-zinc-300 bg-transparent dark:border-zinc-700"
+                    className="h-7 w-10 cursor-pointer rounded border border-[#B0C4CF] bg-transparent dark:border-[#244B58]"
                   />
                 </div>
               )}
@@ -914,11 +914,11 @@ export function ImageStudio({
           </div>
 
           {/* AI Vision Smart Auto-Retouch & SEO Metadata Card */}
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#121215]">
-            <h3 className="font-display text-base font-semibold text-zinc-950 dark:text-zinc-50">
+          <div className="rounded-2xl border border-[#C8D6DE] bg-white p-5 dark:border-[#18353F] dark:bg-[#0C1C23]">
+            <h3 className="font-display text-base font-semibold text-[#0B1F29] dark:text-white">
               AI Vision Auto-Retouch &amp; SEO Alt Text
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <p className="mt-1 text-xs leading-relaxed text-[#426273] dark:text-[#84A5B4]">
               Analyze your photo with Gemini Vision to calibrate lighting automatically and generate
               Google Image SEO alt text, filename, and captions.
             </p>
@@ -928,7 +928,7 @@ export function ImageStudio({
                 aria-label="Caption language"
                 value={aiLanguage}
                 onChange={(e) => setAiLanguage(e.target.value)}
-                className="min-h-[40px] rounded-lg border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-900 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="min-h-[40px] rounded-lg border border-[#B0C4CF] bg-white px-3 text-xs font-medium text-[#0E2836] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
               >
                 <option value="English">English</option>
                 <option value="Urdu">Urdu</option>
@@ -941,7 +941,7 @@ export function ImageStudio({
                 type="button"
                 onClick={handleAiVisionAnalyze}
                 disabled={isAnalyzingAi || !afterUrl}
-                className="inline-flex min-h-[40px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-[40px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#115E59] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isAnalyzingAi ? (
                   <>
@@ -960,16 +960,16 @@ export function ImageStudio({
             {aiError && (
               <p
                 role="alert"
-                className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300"
+                className="mt-3 rounded-lg border border-[#99DFD7] bg-[#E6F7F5] px-3 py-2 text-xs font-medium text-[#115E59] dark:border-[#155E58]/60 dark:bg-[#0B2D2B]/30 dark:text-[#5EEAD4]"
               >
                 {aiError}
               </p>
             )}
 
             {aiAnalysis && (
-              <div className="mt-4 space-y-3 border-t border-zinc-200 pt-4 text-xs dark:border-zinc-800">
-                <p className="text-zinc-700 dark:text-zinc-300">
-                  <span className="font-semibold text-zinc-950 dark:text-zinc-50">
+              <div className="mt-4 space-y-3 border-t border-[#C8D6DE] pt-4 text-xs dark:border-[#18353F]">
+                <p className="text-[#284C5E] dark:text-[#B5CCD6]">
+                  <span className="font-semibold text-[#0B1F29] dark:text-white">
                     Retouch Note:{' '}
                   </span>
                   {aiAnalysis.assessment}
@@ -992,13 +992,13 @@ export function ImageStudio({
                   ].map((field) => (
                     <div
                       key={field.key}
-                      className="flex items-start justify-between gap-2 rounded-lg bg-zinc-50 p-2.5 dark:bg-zinc-900/80"
+                      className="flex items-start justify-between gap-2 rounded-lg bg-[#EAF0F3] p-2.5 dark:bg-[#122933]/80"
                     >
                       <div className="min-w-0">
-                        <span className="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+                        <span className="block text-[11px] font-semibold text-[#5A7A8A] dark:text-[#84A5B4]">
                           {field.label}
                         </span>
-                        <p className="mt-0.5 break-words text-zinc-800 dark:text-zinc-200">
+                        <p className="mt-0.5 break-words text-[#193A4A] dark:text-[#D4E6EB]">
                           {field.value}
                         </p>
                       </div>
@@ -1006,7 +1006,7 @@ export function ImageStudio({
                         type="button"
                         onClick={() => handleCopyText(field.key, field.value)}
                         aria-label={`Copy ${field.label}`}
-                        className="shrink-0 cursor-pointer rounded p-1.5 text-zinc-500 transition-colors hover:bg-zinc-200 hover:text-zinc-950 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                        className="shrink-0 cursor-pointer rounded p-1.5 text-[#5A7A8A] transition-colors hover:bg-[#C8D8E0] hover:text-[#0B1F29] dark:hover:bg-[#15303B] dark:hover:text-[#E6F7F5]"
                       >
                         {copiedKey === field.key ? (
                           <Check className="h-3.5 w-3.5 text-emerald-600" />

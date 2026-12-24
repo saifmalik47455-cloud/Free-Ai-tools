@@ -96,7 +96,7 @@ Using a simple three-step workflow made an immediate difference:
 3. Export as WebP at 82% quality with descriptive kebab-case filenames and factual alt text.
 
 Within two weeks of re-indexing, mobile LCP dropped to 1.4 seconds and organic impressions in Google Images increased steadily. You can run this exact pipeline inside Kinoform Tools without installing desktop software.`,
-    coverImage: '/src/assets/images/tool_sample_product_1796463005075.jpg',
+    coverImage: '/src/assets/images/tool_sample_product_1798129503849.jpg',
     publishedAt: '2026-11-18',
     readTime: '3 min read',
   },
@@ -115,7 +115,7 @@ Before submitting your domain to Google AdSense, Adsterra, or Monetag, verify th
 - Pair every interactive tool with human-readable tutorials, realistic benchmarks, and an FAQ section backed by valid Schema.org JSON-LD.
 - Ensure robots.txt and sitemap.xml are reachable and every route sets a distinct title tag and meta description.
 - Encourage genuine community engagement through moderated comments and guest tutorials with proper rel="ugc" attribution links.`,
-    coverImage: '/src/assets/images/tool_seo_workspace_1796463007247.jpg',
+    coverImage: '/src/assets/images/tool_seo_workspace_1798129506288.jpg',
     publishedAt: '2026-11-24',
     readTime: '4 min read',
   },
@@ -130,7 +130,7 @@ Before submitting your domain to Google AdSense, Adsterra, or Monetag, verify th
     content: `Heavy automatic filters often crush skin texture and push saturation too far. For creator portraits and LinkedIn or YouTube avatars, subtle calibration consistently outperforms aggressive presets.
 
 Start by nudging exposure slightly upward (+4 to +8) to brighten midtones, add gentle local contrast (+12 to +16) for depth, and keep warmth near +4 to avoid orange casts. Finally, drag the Before/After comparison slider back and forth to verify eyes and hair stay crisp without halos.`,
-    coverImage: '/src/assets/images/tool_sample_portrait_1796463005869.jpg',
+    coverImage: '/src/assets/images/tool_sample_portrait_1798129504871.jpg',
     publishedAt: '2026-12-01',
     readTime: '3 min read',
   },
@@ -265,11 +265,18 @@ async function createServer() {
       'anodized-audio-dial-desk-lamp',
       'nordic-basalt-sea-cliffs-twilight',
       'swiss-typographic-monograph-spreads',
+      'modern-startup-office-workspace',
+      'sunrise-alpine-mountain-lake-reflection',
+      'twilight-metropolitan-city-skyline-harbor',
+      'artisan-latte-pour-cafe-counter',
     ];
     const routes = [
       { loc: `${baseUrl}/`, priority: '1.0', changefreq: 'daily' },
       { loc: `${baseUrl}/gallery`, priority: '0.9', changefreq: 'weekly' },
+      { loc: `${baseUrl}/stock`, priority: '0.9', changefreq: 'weekly' },
       { loc: `${baseUrl}/blog`, priority: '0.9', changefreq: 'daily' },
+      { loc: `${baseUrl}/maps`, priority: '0.85', changefreq: 'weekly' },
+      { loc: `${baseUrl}/workspace`, priority: '0.8', changefreq: 'weekly' },
       ...toolSlugs.map((slug) => ({
         loc: `${baseUrl}/tools/${slug}`,
         priority: '0.9',

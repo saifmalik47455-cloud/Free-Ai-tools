@@ -19,15 +19,32 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import type { User } from 'firebase/auth';
 import { AiToolWorkspace } from './components/AiToolWorkspace';
 import { CommunityBlogPage, CommunityPreviewBand } from './components/CommunityHub';
+import { GoogleMapsPage } from './components/GoogleMapsPage';
 import { ImageGalleryPage, SingleImagePage } from './components/ImageGalleryPages';
 import { ImageStudio } from './components/ImageStudio';
 import { PublisherPageView } from './components/PublisherPages';
 import { SeoUtilityTools } from './components/SeoUtilityTools';
+import { StockMediaPage } from './components/StockMediaPage';
 import { ToolDetailPage } from './components/ToolDetailPage';
 import { TrustAndSeoSections } from './components/TrustAndSeoSections';
-import { GALLERY_IMAGES, TOOL_CATEGORIES, TOOLS_CATALOG } from './data/toolsCatalog';
+import { WorkspaceHubPage } from './components/WorkspaceHubPage';
+import {
+  GALLERY_IMAGES,
+  STOCK_VIDEOS,
+  TOOL_CATEGORIES,
+  TOOLS_CATALOG,
+} from './data/toolsCatalog';
+import {
+  googleSignIn,
+  initAuth,
+  loadSavedToolsFromCloud,
+  logout,
+  removeSavedToolFromCloud,
+  saveToolToCloud,
+} from './lib/firebase';
 import type {
   ActiveRoute,
   CommunityBlogPost,
@@ -42,7 +59,10 @@ import type {
 const STATIC_ROUTE_PATHS: Record<StaticPageRoute, string> = {
   home: '/',
   gallery: '/gallery',
+  stock: '/stock',
   blog: '/blog',
+  maps: '/maps',
+  workspace: '/workspace',
   about: '/about',
   'privacy-policy': '/privacy-policy',
   disclaimer: '/disclaimer',
@@ -61,10 +81,25 @@ const STATIC_ROUTE_SEO: Record<StaticPageRoute, { title: string; description: st
     description:
       'Explore high-resolution sample photos with dedicated single-image SEO pages, extracted color palettes, copyable alt tags, and one-click editing in Kinoform Tools.',
   },
+  stock: {
+    title: 'Free HD Stock Photos & Motion Videos Library — Kinoform Tools',
+    description:
+      'Download high-resolution stock photos and smooth HD WebM motion video loops free in your browser, or turn your own photo into an animated clip.',
+  },
   blog: {
     title: 'Community Blog & Guest Article Publisher — Kinoform Tools',
     description:
       'Read creator tutorials on image speed and SEO, or write and publish your own community blog post with your website link.',
+  },
+  maps: {
+    title: 'Interactive Google Maps & Location Pins — Kinoform Tools',
+    description:
+      'Search real-world places with Google Maps Places autocomplete, inspect coordinates for local SEO and geotagging, and save personal map pins to your cloud account.',
+  },
+  workspace: {
+    title: 'Google Workspace Hub — Calendar, Forms, Chat & Notes — Kinoform Tools',
+    description:
+      'Connect your Google account to manage Calendar events, Google Forms and responses, Google Chat spaces, and synced private creator notes.',
   },
   about: {
     title: 'About Us — Kinoform Tools',
@@ -126,8 +161,14 @@ function parseRouteFromLocation(tools: ToolDefinition[], images: GalleryImageIte
   switch (pathname) {
     case '/gallery':
       return { kind: 'static', page: 'gallery' };
+    case '/stock':
+      return { kind: 'static', page: 'stock' };
     case '/blog':
       return { kind: 'static', page: 'blog' };
+    case '/maps':
+      return { kind: 'static', page: 'maps' };
+    case '/workspace':
+      return { kind: 'static', page: 'workspace' };
     case '/about':
       return { kind: 'static', page: 'about' };
     case '/privacy-policy':
@@ -265,22 +306,22 @@ function SubmitCustomToolModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="custom-tool-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/75 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1F29]/75 p-4 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-[#121215]"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#C8D6DE] bg-white p-6 sm:p-8 dark:border-[#18353F] dark:bg-[#0C1C23]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
               id="custom-tool-modal-title"
-              className="font-display text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50"
+              className="font-display text-2xl font-bold tracking-tight text-[#0B1F29] dark:text-white"
             >
               Add Custom Tool or Category
             </h2>
-            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="mt-1 text-sm text-[#5A7A8A] dark:text-[#84A5B4]">
               Create a dedicated tool page with an optional uploaded cover image.
             </p>
           </div>
@@ -288,7 +329,7 @@ function SubmitCustomToolModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-[#5A7A8A] hover:bg-[#DCE7EC] hover:text-[#0B1F29] dark:hover:bg-[#15303B] dark:hover:text-[#ECFDF5]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -298,7 +339,7 @@ function SubmitCustomToolModal({
           <div>
             <label
               htmlFor="custom-tool-name"
-              className="block text-sm font-medium text-zinc-800 dark:text-zinc-200"
+              className="block text-sm font-medium text-[#193A4A] dark:text-[#D4E6EB]"
             >
               Tool or Category Name
             </label>
@@ -308,14 +349,14 @@ function SubmitCustomToolModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Product Description SEO Writer"
-              className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2.5 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
             />
           </div>
 
           <div>
             <label
               htmlFor="custom-tool-category"
-              className="block text-sm font-medium text-zinc-800 dark:text-zinc-200"
+              className="block text-sm font-medium text-[#193A4A] dark:text-[#D4E6EB]"
             >
               Category
             </label>
@@ -325,7 +366,7 @@ function SubmitCustomToolModal({
               onChange={(e) =>
                 setCategory(e.target.value as Exclude<ToolCategory, 'All'>)
               }
-              className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2.5 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
             >
               <option value="Image Studio">Image Studio</option>
               <option value="AI Writing">AI Writing</option>
@@ -337,14 +378,14 @@ function SubmitCustomToolModal({
           <div>
             <label
               htmlFor="custom-tool-image"
-              className="block text-sm font-medium text-zinc-800 dark:text-zinc-200"
+              className="block text-sm font-medium text-[#193A4A] dark:text-[#D4E6EB]"
             >
               Upload Cover Image (Optional)
             </label>
             <div className="mt-1.5 flex items-center gap-3">
               <label
                 htmlFor="custom-tool-image"
-                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-50 px-3.5 py-2 text-xs font-semibold text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-[#B0C4CF] bg-[#EAF0F3] px-3.5 py-2 text-xs font-semibold text-[#193A4A] transition-colors hover:border-[#8EA8B5] hover:bg-[#DCE7EC] dark:border-[#244B58] dark:bg-[#122933] dark:text-[#D4E6EB] dark:hover:bg-[#15303B]"
               >
                 <Upload className="h-3.5 w-3.5" />
                 <span>{coverFileName ? 'Change Image' : 'Choose Image File'}</span>
@@ -357,13 +398,13 @@ function SubmitCustomToolModal({
                 className="sr-only"
               />
               {coverFileName && (
-                <span className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+                <span className="truncate text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
                   {coverFileName}
                 </span>
               )}
             </div>
             {coverPreview && (
-              <div className="relative mt-3 aspect-[16/9] w-full overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+              <div className="relative mt-3 aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#C8D6DE] dark:border-[#18353F]">
                 <img
                   src={coverPreview}
                   alt="Uploaded preview"
@@ -376,7 +417,7 @@ function SubmitCustomToolModal({
                     setCoverFileName('');
                   }}
                   aria-label="Remove uploaded image"
-                  className="absolute top-2 right-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-zinc-950/75 text-white hover:bg-zinc-950"
+                  className="absolute top-2 right-2 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-[#0B1F29]/75 text-white hover:bg-[#0B1F29]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -387,7 +428,7 @@ function SubmitCustomToolModal({
           <div>
             <label
               htmlFor="custom-tool-desc"
-              className="block text-sm font-medium text-zinc-800 dark:text-zinc-200"
+              className="block text-sm font-medium text-[#193A4A] dark:text-[#D4E6EB]"
             >
               Description
             </label>
@@ -397,14 +438,14 @@ function SubmitCustomToolModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Explain what this tool helps creators or website owners achieve."
-              className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2.5 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
             />
           </div>
 
           <div>
             <label
               htmlFor="custom-tool-prompt"
-              className="block text-sm font-medium text-zinc-800 dark:text-zinc-200"
+              className="block text-sm font-medium text-[#193A4A] dark:text-[#D4E6EB]"
             >
               Default Prompt Template (Optional)
             </label>
@@ -414,12 +455,12 @@ function SubmitCustomToolModal({
               value={samplePrompt}
               onChange={(e) => setSamplePrompt(e.target.value)}
               placeholder="e.g., Write an SEO-optimized product listing for..."
-              className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="mt-1.5 w-full rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2.5 text-sm text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
             />
           </div>
 
           {error && (
-            <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+            <p role="alert" className="text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF]">
               {error}
             </p>
           )}
@@ -428,13 +469,13 @@ function SubmitCustomToolModal({
             <button
               type="button"
               onClick={onClose}
-              className="cursor-pointer rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="cursor-pointer rounded-lg border border-[#B0C4CF] px-4 py-2 text-sm font-medium text-[#284C5E] hover:bg-[#DCE7EC] dark:border-[#244B58] dark:text-[#B5CCD6] dark:hover:bg-[#15303B]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="cursor-pointer rounded-lg bg-zinc-950 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-rose-600 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-rose-500 dark:hover:text-white"
+              className="cursor-pointer rounded-lg bg-[#0B1F29] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0F766E] dark:bg-[#DCE7EC] dark:text-[#0B1F29] dark:hover:bg-[#0D9488] dark:hover:text-white"
             >
               Create Tool Page
             </button>
@@ -478,13 +519,30 @@ export default function App() {
   const [selectedBlogId, setSelectedBlogId] = useState<string | null>(null);
   const [openBlogComposer, setOpenBlogComposer] = useState<boolean>(false);
 
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const saved = window.localStorage.getItem('kinoform_theme');
+      if (saved === 'dark') return true;
+      if (saved === 'light') return false;
+      return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+    } catch {
+      return false;
+    }
+  });
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
   const [newsletterError, setNewsletterError] = useState('');
+
+  // Firebase Auth, Google Workspace in-memory token, and Google Maps quota banner state
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
   const aiTools = useMemo(() => tools.filter((t) => t.workspace === 'ai-writer'), [tools]);
   const heroAiTool = useMemo(
@@ -501,6 +559,61 @@ export default function App() {
     if (route.kind !== 'image') return null;
     return GALLERY_IMAGES.find((img) => img.slug === route.slug) || GALLERY_IMAGES[0];
   }, [route]);
+
+  // Listen to global Google Maps quota/auth error events (Case A Demo Key)
+  useEffect(() => {
+    const onQuota = () => setMapsQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', onQuota);
+    return () => window.removeEventListener('gmp-quota-exceeded', onQuota);
+  }, []);
+
+  // Initialize Firebase Auth & load cloud-saved tools when signed in
+  useEffect(() => {
+    const unsubscribe = initAuth(
+      (signedInUser, token) => {
+        setAuthUser(signedInUser);
+        setAccessToken(token);
+        void loadSavedToolsFromCloud(signedInUser.uid)
+          .then((cloudSlugs) => {
+            if (cloudSlugs.length > 0) {
+              const matchedIds = tools
+                .filter((t) => cloudSlugs.includes(t.slug) || cloudSlugs.includes(t.id))
+                .map((t) => t.id);
+              setSavedToolIds((prev) => Array.from(new Set([...prev, ...matchedIds])));
+            }
+          })
+          .catch(() => {
+            // Keep local list on transient load error
+          });
+      },
+      () => {
+        setAuthUser(null);
+        setAccessToken(null);
+      }
+    );
+    return unsubscribe;
+  }, [tools]);
+
+  const handleGoogleSignIn = async () => {
+    setSigningIn(true);
+    setAuthNotice(null);
+    try {
+      const result = await googleSignIn();
+      setAuthUser(result.user);
+      setAccessToken(result.accessToken);
+    } catch (err) {
+      console.error('Google Sign-In failed:', err);
+      setAuthNotice('Sign-in was cancelled or blocked. Please allow pop-ups and try again.');
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleGoogleSignOut = async () => {
+    await logout();
+    setAuthUser(null);
+    setAccessToken(null);
+  };
 
   // Persist bookmarked tools locally
   useEffect(() => {
@@ -538,13 +651,18 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, [tools]);
 
-  // Sync dark mode class on <html>
+  // Sync dark mode class on <html> and persist preference in localStorage
   useEffect(() => {
     const root = document.documentElement;
     if (darkMode) {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
+    }
+    try {
+      window.localStorage.setItem('kinoform_theme', darkMode ? 'dark' : 'light');
+    } catch {
+      // Ignore storage failures
     }
   }, [darkMode]);
 
@@ -554,7 +672,7 @@ export default function App() {
     const currentUrl = origin + window.location.pathname;
     let metaTitle = STATIC_ROUTE_SEO.home.title;
     let metaDesc = STATIC_ROUTE_SEO.home.description;
-    let ogImage = `${origin}/src/assets/images/tool_seo_workspace_1796463007247.jpg`;
+    let ogImage = `${origin}/src/assets/images/tool_seo_workspace_1798129506288.jpg`;
     let jsonLd: Record<string, unknown> | null = null;
 
     if (route.kind === 'tool' && activeToolPage) {
@@ -742,9 +860,18 @@ export default function App() {
   const handleToggleSaveTool = (id: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    const targetTool = tools.find((t) => t.id === id);
+    const willRemove = savedToolIds.includes(id);
     setSavedToolIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      willRemove ? prev.filter((item) => item !== id) : [...prev, id]
     );
+    if (authUser && targetTool) {
+      if (willRemove) {
+        void removeSavedToolFromCloud(authUser.uid, targetTool.slug).catch(() => {});
+      } else {
+        void saveToolToCloud(authUser.uid, targetTool.slug, targetTool.name).catch(() => {});
+      }
+    }
   };
 
   const handleNewsletterSubmit = (event: React.FormEvent) => {
@@ -763,45 +890,68 @@ export default function App() {
   const isGallerySection =
     (route.kind === 'static' && route.page === 'gallery') || route.kind === 'image';
   const isBlog = route.kind === 'static' && route.page === 'blog';
+  const isMaps = route.kind === 'static' && route.page === 'maps';
+  const isWorkspace = route.kind === 'static' && route.page === 'workspace';
+  const isAbout = route.kind === 'static' && route.page === 'about';
+  const isContact = route.kind === 'static' && route.page === 'contact';
   const isToolsSection = route.kind === 'tool';
-  const isPublisherPage =
-    route.kind === 'static' &&
-    route.page !== 'home' &&
-    route.page !== 'gallery' &&
-    route.page !== 'blog';
 
   return (
     <div
       id="top"
-      className="flex min-h-screen flex-col bg-[#F8F9FA] text-zinc-950 transition-colors duration-200 dark:bg-[#09090B] dark:text-zinc-100"
+      className="flex min-h-screen flex-col bg-[#EAF0F3] text-[#0B1F29] transition-colors duration-200 dark:bg-[#061015] dark:text-[#ECFDF5]"
     >
+      {mapsQuotaExceeded && (
+        <div className="sticky top-0 z-50 border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-xs text-amber-900 shadow-sm md:text-sm">
+          <span>
+            Google Maps Platform quota reached. If you are the app owner, visit{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-amber-950 underline hover:text-amber-800"
+            >
+              maps developer site
+            </a>{' '}
+            for instructions to update your account.
+          </span>
+        </div>
+      )}
+
       {/* Responsive 3-Zone Top Navigation Header */}
-      <header className="sticky top-0 z-40 border-b border-zinc-200/90 bg-[#F8F9FA]/95 backdrop-blur-sm transition-colors duration-200 dark:border-zinc-800/90 dark:bg-[#09090B]/95">
+      <header className="sticky top-0 z-40 border-b border-[#C8D6DE] bg-[#EAF0F3]/95 backdrop-blur-sm transition-colors duration-200 dark:border-[#18353F] dark:bg-[#061015]/95">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-          {/* Zone 1: Single-line Brand Wordmark */}
+          {/* Zone 1: Brand Mark + Single-line Wordmark */}
           <a
             href="/"
             onClick={(e) => {
               e.preventDefault();
               navigateToStatic('home');
             }}
-            className="font-display shrink-0 whitespace-nowrap text-xl font-bold tracking-tight text-zinc-950 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-600 dark:text-zinc-50"
+            className="font-display inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap text-xl font-bold tracking-tight text-[#0B1F29] transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E] dark:text-white"
           >
-            Kinoform Tools
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#0F766E] to-[#0284C7] text-white shadow-sm shadow-[#0F766E]/25">
+              <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="4" />
+                <circle cx="12" cy="12" r="3.5" />
+                <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
+              </svg>
+            </span>
+            <span>Kinoform</span>
           </a>
 
-          {/* Zone 2: 5 concise single-line nav links */}
-          <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
+          {/* Zone 2: Single-line primary navigation links */}
+          <nav aria-label="Primary navigation" className="hidden items-center gap-3.5 lg:flex xl:gap-5">
             <a
               href="/"
               onClick={(e) => {
                 e.preventDefault();
                 navigateToStatic('home');
               }}
-              className={`shrink-0 whitespace-nowrap py-1 text-sm font-medium underline-offset-8 transition-colors hover:text-zinc-950 hover:underline dark:hover:text-zinc-50 ${
+              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
                 isHome
-                  ? 'text-zinc-950 underline dark:text-zinc-50'
-                  : 'text-zinc-600 dark:text-zinc-400'
+                  ? 'text-[#0B1F29] underline dark:text-white'
+                  : 'text-[#426273] dark:text-[#84A5B4]'
               }`}
             >
               Home
@@ -813,10 +963,10 @@ export default function App() {
                 setActiveCategory('All');
                 navigateToStatic('home', 'tools');
               }}
-              className={`shrink-0 whitespace-nowrap py-1 text-sm font-medium underline-offset-8 transition-colors hover:text-zinc-950 hover:underline dark:hover:text-zinc-50 ${
+              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
                 isToolsSection
-                  ? 'text-zinc-950 underline dark:text-zinc-50'
-                  : 'text-zinc-600 dark:text-zinc-400'
+                  ? 'text-[#0B1F29] underline dark:text-white'
+                  : 'text-[#426273] dark:text-[#84A5B4]'
               }`}
             >
               Tools
@@ -827,13 +977,27 @@ export default function App() {
                 e.preventDefault();
                 navigateToStatic('gallery');
               }}
-              className={`shrink-0 whitespace-nowrap py-1 text-sm font-medium underline-offset-8 transition-colors hover:text-zinc-950 hover:underline dark:hover:text-zinc-50 ${
+              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
                 isGallerySection
-                  ? 'text-zinc-950 underline dark:text-zinc-50'
-                  : 'text-zinc-600 dark:text-zinc-400'
+                  ? 'text-[#0B1F29] underline dark:text-white'
+                  : 'text-[#426273] dark:text-[#84A5B4]'
               }`}
             >
               Gallery
+            </a>
+            <a
+              href="/stock"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToStatic('stock');
+              }}
+              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
+                route.kind === 'static' && route.page === 'stock'
+                  ? 'text-[#0B1F29] underline dark:text-white'
+                  : 'text-[#426273] dark:text-[#84A5B4]'
+              }`}
+            >
+              Stock
             </a>
             <a
               href="/blog"
@@ -841,13 +1005,41 @@ export default function App() {
                 e.preventDefault();
                 handleOpenBlog(undefined, false);
               }}
-              className={`shrink-0 whitespace-nowrap py-1 text-sm font-medium underline-offset-8 transition-colors hover:text-zinc-950 hover:underline dark:hover:text-zinc-50 ${
+              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
                 isBlog
-                  ? 'text-zinc-950 underline dark:text-zinc-50'
-                  : 'text-zinc-600 dark:text-zinc-400'
+                  ? 'text-[#0B1F29] underline dark:text-white'
+                  : 'text-[#426273] dark:text-[#84A5B4]'
               }`}
             >
               Blog
+            </a>
+            <a
+              href="/maps"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToStatic('maps');
+              }}
+              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
+                isMaps
+                  ? 'text-[#0B1F29] underline dark:text-white'
+                  : 'text-[#426273] dark:text-[#84A5B4]'
+              }`}
+            >
+              Maps
+            </a>
+            <a
+              href="/workspace"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToStatic('workspace');
+              }}
+              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
+                isWorkspace
+                  ? 'text-[#0B1F29] underline dark:text-white'
+                  : 'text-[#426273] dark:text-[#84A5B4]'
+              }`}
+            >
+              Workspace
             </a>
             <a
               href="/about"
@@ -855,25 +1047,60 @@ export default function App() {
                 e.preventDefault();
                 navigateToStatic('about');
               }}
-              className={`shrink-0 whitespace-nowrap py-1 text-sm font-medium underline-offset-8 transition-colors hover:text-zinc-950 hover:underline dark:hover:text-zinc-50 ${
-                isPublisherPage
-                  ? 'text-zinc-950 underline dark:text-zinc-50'
-                  : 'text-zinc-600 dark:text-zinc-400'
+              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
+                isAbout
+                  ? 'text-[#0B1F29] underline dark:text-white'
+                  : 'text-[#426273] dark:text-[#84A5B4]'
               }`}
             >
               About
             </a>
+            <a
+              href="/contact"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToStatic('contact');
+              }}
+              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
+                isContact
+                  ? 'text-[#0B1F29] underline dark:text-white'
+                  : 'text-[#426273] dark:text-[#84A5B4]'
+              }`}
+            >
+              Contact
+            </a>
           </nav>
 
-          {/* Zone 3: Single Primary Action + Mobile Menu Trigger */}
-          <div className="flex shrink-0 items-center gap-3">
+          {/* Zone 3: Global Day/Night Mode Switch + Primary Action + Mobile Menu Trigger */}
+          <div className="flex shrink-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setDarkMode((prev) => !prev)}
+              aria-pressed={darkMode}
+              aria-label={darkMode ? 'Switch to Light (Day) mode' : 'Switch to Dark (Night) mode'}
+              title={darkMode ? 'Switch to Day / Light Mode' : 'Switch to Night / Dark Mode'}
+              className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#C8D6DE] bg-white px-2.5 text-xs font-semibold text-[#284C5E] transition-colors hover:border-[#B0C4CF] hover:text-[#0B1F29] sm:px-3 dark:border-[#18353F] dark:bg-[#0C1C23] dark:text-[#D4E6EB] dark:hover:border-[#326270] dark:hover:text-[#ECFDF5]"
+            >
+              {darkMode ? (
+                <>
+                  <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                  <span className="hidden sm:inline">Day</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-4 w-4 text-[#426273]" aria-hidden="true" />
+                  <span className="hidden sm:inline">Night</span>
+                </>
+              )}
+            </button>
+
             <a
               href="/tools/ai-photo-enhancer"
               onClick={(e) => {
                 e.preventDefault();
                 navigateToTool('ai-photo-enhancer');
               }}
-              className="hidden shrink-0 whitespace-nowrap rounded-lg bg-zinc-950 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 sm:inline-flex dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-rose-500 dark:hover:text-white"
+              className="hidden shrink-0 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#0F766E] to-[#0284C7] px-3.5 py-2 text-sm font-semibold text-white shadow-sm shadow-[#0F766E]/25 transition-all hover:from-[#0D9488] hover:to-[#0EA5E9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] sm:inline-flex"
             >
               Enhance Photo
             </a>
@@ -884,7 +1111,7 @@ export default function App() {
               aria-expanded={mobileNavOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 text-zinc-700 transition-colors hover:bg-zinc-100 md:hidden dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900"
+              className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#C8D6DE] text-[#284C5E] transition-colors hover:bg-[#DCE7EC] lg:hidden dark:border-[#18353F] dark:text-[#B5CCD6] dark:hover:bg-[#15303B]"
             >
               {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -895,7 +1122,7 @@ export default function App() {
         {mobileNavOpen && (
           <div
             id="mobile-nav-drawer"
-            className="border-t border-zinc-200 bg-[#F8F9FA] px-4 py-4 sm:px-6 md:hidden dark:border-zinc-800 dark:bg-[#09090B]"
+            className="border-t border-[#C8D6DE] bg-[#EAF0F3] px-4 py-4 sm:px-6 lg:hidden dark:border-[#18353F] dark:bg-[#061015]"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
               {[
@@ -908,6 +1135,9 @@ export default function App() {
                   },
                 },
                 { label: 'Image Gallery', action: () => navigateToStatic('gallery') },
+                { label: 'Stock Photos & Videos', action: () => navigateToStatic('stock') },
+                { label: 'Maps & Pins', action: () => navigateToStatic('maps') },
+                { label: 'Workspace Hub', action: () => navigateToStatic('workspace') },
                 { label: 'Community Blog', action: () => handleOpenBlog(undefined, false) },
                 { label: 'About Us', action: () => navigateToStatic('about') },
                 { label: 'Privacy Policy', action: () => navigateToStatic('privacy-policy') },
@@ -922,16 +1152,36 @@ export default function App() {
                   key={item.label}
                   type="button"
                   onClick={item.action}
-                  className="flex min-h-[44px] w-full cursor-pointer items-center rounded-lg px-3 text-left text-base font-medium text-zinc-700 hover:bg-zinc-200/60 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
+                  className="flex min-h-[44px] w-full cursor-pointer items-center rounded-lg px-3 text-left text-base font-medium text-[#284C5E] hover:bg-[#C8D8E0]/70 hover:text-[#0B1F29] dark:text-[#B5CCD6] dark:hover:bg-[#15303B] dark:hover:text-[#ECFDF5]"
                 >
                   {item.label}
                 </button>
               ))}
-              <div className="mt-3 border-t border-zinc-200 pt-3 sm:hidden dark:border-zinc-800">
+              <button
+                type="button"
+                onClick={() => setDarkMode((prev) => !prev)}
+                className="mt-2 flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-lg border border-[#C8D6DE] bg-white px-3 text-sm font-semibold text-[#193A4A] dark:border-[#18353F] dark:bg-[#0C1C23] dark:text-[#ECFDF5]"
+              >
+                <span>Appearance Mode</span>
+                <span className="inline-flex items-center gap-1.5 text-xs">
+                  {darkMode ? (
+                    <>
+                      <Sun className="h-4 w-4 text-amber-400" />
+                      <span>Dark (Switch to Day)</span>
+                    </>
+                  ) : (
+                    <>
+                      <Moon className="h-4 w-4 text-[#426273]" />
+                      <span>Light (Switch to Night)</span>
+                    </>
+                  )}
+                </span>
+              </button>
+              <div className="mt-3 border-t border-[#C8D6DE] pt-3 sm:hidden dark:border-[#18353F]">
                 <button
                   type="button"
                   onClick={() => navigateToTool('ai-photo-enhancer')}
-                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-lg bg-zinc-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-600 dark:bg-zinc-100 dark:text-zinc-950"
+                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-lg bg-[#0B1F29] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0F766E] dark:bg-[#DCE7EC] dark:text-[#0B1F29]"
                 >
                   Enhance Photo
                 </button>
@@ -949,20 +1199,22 @@ export default function App() {
             <section
               id="workspace"
               aria-labelledby="hero-heading"
-              className="mx-auto max-w-7xl px-4 pt-8 pb-14 sm:px-6 sm:pt-12 lg:px-8 lg:pb-20"
+              className="studio-hero-bg border-b border-[#C8D6DE] dark:border-[#18353F]"
             >
-              <div className="flex flex-col justify-between gap-6 border-b border-zinc-200 pb-8 lg:flex-row lg:items-end dark:border-zinc-800">
+              <div className="mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14 lg:px-8 lg:pb-20">
+              <div className="flex flex-col justify-between gap-6 border-b border-[#C8D6DE] pb-8 lg:flex-row lg:items-end dark:border-[#18353F]">
                 <div className="max-w-2xl">
-                  <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
-                    16 Dedicated Creator &amp; SEO Tools · Free &amp; Browser-First
+                  <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#115E59] uppercase dark:text-[#5EEAD4]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]" aria-hidden="true" />
+                    Professional SaaS Creator &amp; SEO Studio · 16 Dedicated Tools
                   </p>
                   <h1
                     id="hero-heading"
-                    className="font-display mt-2 text-balance text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl dark:text-zinc-50"
+                    className="font-display mt-3 text-balance text-3xl font-bold tracking-tight text-[#0B1F29] sm:text-5xl dark:text-white"
                   >
                     AI Image Enhancer, Photo Studio &amp; Full SEO Suite
                   </h1>
-                  <p className="mt-3 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  <p className="mt-3.5 max-w-xl text-base leading-relaxed text-[#426273] dark:text-[#B5CCD6]">
                     Real pixel-level Before/After photo enhancement with Auto-Levels, HDR clarity,
                     2× HD upscaling, WebP compression, watermarks, dedicated single-image SEO pages,
                     and AI writing tools—every tool linked on its own indexable page.
@@ -974,15 +1226,15 @@ export default function App() {
                   <div
                     role="group"
                     aria-label="Quick workspace switcher"
-                    className="flex items-center gap-1 rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-[#121215]"
+                    className="flex items-center gap-1 rounded-xl border border-[#C8D6DE] bg-white p-1 dark:border-[#18353F] dark:bg-[#0C1C23]"
                   >
                     <button
                       type="button"
                       onClick={() => setHeroWorkspace('image-studio')}
                       className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                         heroWorkspace === 'image-studio'
-                          ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                          : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                          ? 'bg-[#0B1F29] text-white dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                          : 'text-[#426273] hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]'
                       }`}
                     >
                       <ImageIcon className="h-3.5 w-3.5" />
@@ -993,8 +1245,8 @@ export default function App() {
                       onClick={() => setHeroWorkspace('ai-writer')}
                       className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                         heroWorkspace === 'ai-writer'
-                          ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                          : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                          ? 'bg-[#0B1F29] text-white dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                          : 'text-[#426273] hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]'
                       }`}
                     >
                       <Sparkles className="h-3.5 w-3.5" />
@@ -1005,23 +1257,14 @@ export default function App() {
                       onClick={() => setHeroWorkspace('seo-utility')}
                       className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                         heroWorkspace === 'seo-utility'
-                          ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                          : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                          ? 'bg-[#0B1F29] text-white dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                          : 'text-[#426273] hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]'
                       }`}
                     >
                       <Globe className="h-3.5 w-3.5" />
                       <span>SERP &amp; Sitemap</span>
                     </button>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setDarkMode((prev) => !prev)}
-                    aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-                    className="inline-flex h-[46px] w-[46px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#121215] dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-50"
-                  >
-                    {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                  </button>
                 </div>
               </div>
 
@@ -1051,27 +1294,28 @@ export default function App() {
                   />
                 )}
               </div>
+              </div>
             </section>
 
             {/* Complete 16-Tool Directory (Each Card Opens Its Own Dedicated SEO Page) */}
             <section
               id="tools"
               aria-labelledby="tools-directory-heading"
-              className="border-t border-zinc-200 bg-white/50 dark:border-zinc-800 dark:bg-[#0B0B0E]"
+              className="border-t border-[#C8D6DE] bg-[#DCE7EC]/75 dark:border-[#18353F] dark:bg-[#0A181F]"
             >
               <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
                 <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
                   <div className="max-w-2xl">
-                    <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
+                    <p className="text-sm font-medium text-[#0F766E] dark:text-[#2DD4BF]">
                       Complete Tools Directory ({tools.length} Dedicated Pages)
                     </p>
                     <h2
                       id="tools-directory-heading"
-                      className="font-display mt-1.5 text-balance text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50"
+                      className="font-display mt-1.5 text-balance text-2xl font-bold tracking-tight text-[#0B1F29] sm:text-3xl dark:text-white"
                     >
                       Every Image, AI Writing &amp; Technical SEO Tool on Its Own Page
                     </h2>
-                    <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#426273] sm:text-base dark:text-[#84A5B4]">
                       Click any tool card to open its dedicated URL with tailored SEO schema,
                       step-by-step instructions, internal cross-links to related tools, and
                       comments.
@@ -1081,7 +1325,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setCustomModalOpen(true)}
-                    className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 self-start whitespace-nowrap rounded-xl border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-50 lg:self-auto dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                    className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 self-start whitespace-nowrap rounded-xl border border-[#B0C4CF] bg-white px-4 py-2 text-xs font-semibold text-[#0E2836] transition-colors hover:border-[#8EA8B5] hover:bg-[#EAF0F3] lg:self-auto dark:border-[#244B58] dark:bg-[#122933] dark:text-[#ECFDF5] dark:hover:bg-[#15303B]"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Add Custom Tool</span>
@@ -1093,7 +1337,7 @@ export default function App() {
                   <div
                     role="group"
                     aria-label="Filter tools by category"
-                    className="flex items-center gap-1 overflow-x-auto rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-[#121215]"
+                    className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#C8D6DE] bg-white p-1 dark:border-[#18353F] dark:bg-[#0C1C23]"
                   >
                     {TOOL_CATEGORIES.map((category) => {
                       const active = activeCategory === category && !showSavedOnly;
@@ -1107,8 +1351,8 @@ export default function App() {
                           }}
                           className={`min-h-[38px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
                             active
-                              ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                              : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
+                              ? 'bg-[#0B1F29] text-white dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                              : 'text-[#426273] hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]'
                           }`}
                         >
                           {category}
@@ -1120,7 +1364,7 @@ export default function App() {
                   <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
                     <div className="relative flex-1 sm:w-64 sm:flex-initial">
                       <Search
-                        className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                        className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#84A5B4]"
                         aria-hidden="true"
                       />
                       <label htmlFor="tool-directory-search" className="sr-only">
@@ -1132,14 +1376,14 @@ export default function App() {
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search enhancer, watermark, SEO..."
-                        className="min-h-[42px] w-full rounded-xl border border-zinc-200 bg-white py-2 pr-9 pl-10 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-rose-600 focus:outline-none dark:border-zinc-800 dark:bg-[#121215] dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                        className="min-h-[42px] w-full rounded-xl border border-[#C8D6DE] bg-white py-2 pr-9 pl-10 text-sm text-[#0B1F29] placeholder:text-[#84A5B4] focus:border-[#0F766E] focus:outline-none dark:border-[#18353F] dark:bg-[#0C1C23] dark:text-[#ECFDF5] dark:placeholder:text-[#5A7A8A]"
                       />
                       {searchQuery && (
                         <button
                           type="button"
                           onClick={() => setSearchQuery('')}
                           aria-label="Clear search"
-                          className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                          className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-1 text-[#84A5B4] hover:text-[#284C5E] dark:hover:text-[#D4E6EB]"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -1152,8 +1396,8 @@ export default function App() {
                       aria-pressed={showSavedOnly}
                       className={`inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors ${
                         showSavedOnly
-                          ? 'border-rose-600 bg-rose-600 text-white'
-                          : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 dark:border-zinc-800 dark:bg-[#121215] dark:text-zinc-300'
+                          ? 'border-[#0F766E] bg-[#0F766E] text-white'
+                          : 'border-[#C8D6DE] bg-white text-[#284C5E] hover:border-[#B0C4CF] dark:border-[#18353F] dark:bg-[#0C1C23] dark:text-[#B5CCD6]'
                       }`}
                     >
                       <Bookmark className={`h-4 w-4 ${showSavedOnly ? 'fill-white' : ''}`} />
@@ -1176,10 +1420,10 @@ export default function App() {
                             e.preventDefault();
                             navigateToTool(tool.slug);
                           }}
-                          className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-colors duration-200 hover:border-rose-500/70 dark:border-zinc-800 dark:bg-[#121215] dark:hover:border-rose-500/60"
+                          className="studio-card group flex flex-col overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2DD4BF]/70 dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#0D9488]/50"
                         >
                           {tool.coverImage && (
-                            <div className="relative aspect-[16/9] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+                            <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
                               <img
                                 src={tool.coverImage}
                                 alt={tool.coverAlt || tool.name}
@@ -1192,8 +1436,8 @@ export default function App() {
 
                           <div className="flex flex-1 flex-col p-5 sm:p-6">
                             <div className="flex items-center justify-between gap-2">
-                              <div className="flex flex-wrap items-center gap-x-2 text-xs text-zinc-500 dark:text-zinc-400">
-                                <span className="font-serif tabular-nums text-zinc-700 dark:text-zinc-300">
+                              <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
+                                <span className="font-serif tabular-nums text-[#284C5E] dark:text-[#B5CCD6]">
                                   {tool.index}
                                 </span>
                                 <span aria-hidden="true">·</span>
@@ -1211,31 +1455,31 @@ export default function App() {
                                     ? `Remove ${tool.name} from saved`
                                     : `Save ${tool.name}`
                                 }
-                                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#84A5B4] transition-colors hover:bg-[#DCE7EC] hover:text-[#0E2836] dark:hover:bg-[#15303B] dark:hover:text-[#E6F7F5]"
                               >
                                 <Bookmark
                                   className={`h-4 w-4 ${
                                     isSaved
-                                      ? 'fill-rose-600 text-rose-600 dark:fill-rose-400 dark:text-rose-400'
+                                      ? 'fill-[#0F766E] text-[#0F766E] dark:fill-[#2DD4BF] dark:text-[#2DD4BF]'
                                       : ''
                                   }`}
                                 />
                               </button>
                             </div>
 
-                            <h3 className="font-display mt-3 text-lg font-semibold tracking-tight text-zinc-950 transition-colors group-hover:text-rose-600 dark:text-zinc-50 dark:group-hover:text-rose-400">
+                            <h3 className="font-display mt-3 text-lg font-semibold tracking-tight text-[#0B1F29] transition-colors group-hover:text-[#0F766E] dark:text-white dark:group-hover:text-[#2DD4BF]">
                               {tool.name}
                             </h3>
 
-                            <p className="mt-2 flex-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                            <p className="mt-2 flex-1 text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                               {tool.shortDescription}
                             </p>
 
-                            <div className="mt-5 flex items-center justify-between border-t border-zinc-100 pt-4 text-xs dark:border-zinc-800/80">
-                              <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                            <div className="mt-5 flex items-center justify-between border-t border-[#DCE6EC] pt-4 text-xs dark:border-[#18353F]">
+                              <span className="font-mono text-[11px] text-[#5A7A8A] dark:text-[#84A5B4]">
                                 /tools/{tool.slug}
                               </span>
-                              <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-zinc-950 dark:text-zinc-100">
+                              <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
                                 <span>Open page</span>
                                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                               </span>
@@ -1246,11 +1490,11 @@ export default function App() {
                     })}
                   </div>
                 ) : (
-                  <div className="mt-8 rounded-2xl border border-zinc-200 bg-white px-6 py-14 text-center dark:border-zinc-800 dark:bg-[#121215]">
-                    <p className="font-display text-lg font-semibold text-zinc-950 dark:text-zinc-100">
+                  <div className="mt-8 rounded-2xl border border-[#C8D6DE] bg-white px-6 py-14 text-center dark:border-[#18353F] dark:bg-[#0C1C23]">
+                    <p className="font-display text-lg font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
                       No matching tools found
                     </p>
-                    <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+                    <p className="mt-1.5 text-sm text-[#426273] dark:text-[#84A5B4]">
                       Clear your search query or switch back to all categories to view all{' '}
                       {tools.length} tools.
                     </p>
@@ -1261,7 +1505,7 @@ export default function App() {
                         setSearchQuery('');
                         setShowSavedOnly(false);
                       }}
-                      className="mt-4 cursor-pointer rounded-lg bg-zinc-950 px-4 py-2 text-sm font-medium text-white hover:bg-rose-600 dark:bg-zinc-100 dark:text-zinc-950"
+                      className="mt-4 cursor-pointer rounded-lg bg-[#0B1F29] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F766E] dark:bg-[#DCE7EC] dark:text-[#0B1F29]"
                     >
                       Reset filters
                     </button>
@@ -1274,21 +1518,21 @@ export default function App() {
             <section
               id="gallery-preview"
               aria-labelledby="gallery-preview-heading"
-              className="border-t border-zinc-200 bg-[#F8F9FA] dark:border-zinc-800 dark:bg-[#09090B]"
+              className="border-t border-[#C8D6DE] bg-[#EAF0F3] dark:border-[#18353F] dark:bg-[#061015]"
             >
               <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                   <div className="max-w-2xl">
-                    <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
+                    <p className="text-sm font-medium text-[#0F766E] dark:text-[#2DD4BF]">
                       Sample Image Library ({GALLERY_IMAGES.length} Individual Pages)
                     </p>
                     <h2
                       id="gallery-preview-heading"
-                      className="font-display mt-1.5 text-balance text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50"
+                      className="font-display mt-1.5 text-balance text-2xl font-bold tracking-tight text-[#0B1F29] sm:text-3xl dark:text-white"
                     >
                       Browse High-Resolution Visuals — Each With Its Own Single-Image Page
                     </h2>
-                    <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#426273] sm:text-base dark:text-[#84A5B4]">
                       Open any image to inspect its dedicated SEO metadata, copyable HTML alt
                       snippet, dominant color palette, and launch it straight into the enhancer,
                       upscaler, or watermark studio.
@@ -1301,7 +1545,7 @@ export default function App() {
                       e.preventDefault();
                       navigateToStatic('gallery');
                     }}
-                    className="inline-flex min-h-[42px] shrink-0 items-center gap-2 self-start whitespace-nowrap rounded-xl border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-50 sm:self-auto dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                    className="inline-flex min-h-[42px] shrink-0 items-center gap-2 self-start whitespace-nowrap rounded-xl border border-[#B0C4CF] bg-white px-4 py-2 text-xs font-semibold text-[#0E2836] transition-colors hover:border-[#8EA8B5] hover:bg-[#EAF0F3] sm:self-auto dark:border-[#244B58] dark:bg-[#122933] dark:text-[#ECFDF5] dark:hover:bg-[#15303B]"
                   >
                     <span>View All {GALLERY_IMAGES.length} Images</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -1317,9 +1561,9 @@ export default function App() {
                         e.preventDefault();
                         navigateToImage(img.slug);
                       }}
-                      className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-colors hover:border-rose-500/70 dark:border-zinc-800 dark:bg-[#121215] dark:hover:border-rose-500/60"
+                      className="studio-card group flex flex-col overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2DD4BF]/70 dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#0D9488]/50"
                     >
-                      <div className="aspect-[16/10] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+                      <div className="aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
                         <img
                           src={img.imageUrl}
                           alt={img.altText}
@@ -1328,16 +1572,16 @@ export default function App() {
                         />
                       </div>
                       <div className="flex flex-1 flex-col p-5">
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                        <p className="text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
                           {img.category} · {img.dimensionsLabel}
                         </p>
-                        <h3 className="font-display mt-1.5 text-base font-semibold tracking-tight text-zinc-950 transition-colors group-hover:text-rose-600 dark:text-zinc-50 dark:group-hover:text-rose-400">
+                        <h3 className="font-display mt-1.5 text-base font-semibold tracking-tight text-[#0B1F29] transition-colors group-hover:text-[#0F766E] dark:text-white dark:group-hover:text-[#2DD4BF]">
                           {img.title}
                         </h3>
-                        <p className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                        <p className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                           {img.caption}
                         </p>
-                        <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3 text-xs font-semibold text-zinc-900 dark:border-zinc-800 dark:text-zinc-100">
+                        <div className="mt-4 flex items-center justify-between border-t border-[#DCE6EC] pt-3 text-xs font-semibold text-[#0E2836] dark:border-[#18353F] dark:text-[#ECFDF5]">
                           <span>Open single-image page</span>
                           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                         </div>
@@ -1381,6 +1625,17 @@ export default function App() {
           />
         )}
 
+        {/* Free HD Stock Photos & Motion Videos Library (/stock) */}
+        {route.kind === 'static' && route.page === 'stock' && (
+          <StockMediaPage
+            photos={GALLERY_IMAGES}
+            videos={STOCK_VIDEOS}
+            onOpenImage={(slug) => navigateToImage(slug)}
+            onOpenInTool={(toolSlug, img) => navigateToTool(toolSlug, img)}
+            onNavigateStatic={(page) => navigateToStatic(page)}
+          />
+        )}
+
         {/* Dedicated Single-Image SEO Page (/image/<slug>) */}
         {route.kind === 'image' && activeImagePage && (
           <SingleImagePage
@@ -1406,11 +1661,38 @@ export default function App() {
           />
         )}
 
+        {/* Interactive Google Maps & Saved Pins Page (/maps) */}
+        {isMaps && (
+          <GoogleMapsPage
+            user={authUser}
+            darkMode={darkMode}
+            onSignIn={() => void handleGoogleSignIn()}
+            signingIn={signingIn}
+            onNavigateStatic={(page) => navigateToStatic(page)}
+          />
+        )}
+
+        {/* Google Workspace Hub (Calendar, Forms, Chat & Cloud Notes) (/workspace) */}
+        {isWorkspace && (
+          <WorkspaceHubPage
+            user={authUser}
+            accessToken={accessToken}
+            authNotice={authNotice}
+            signingIn={signingIn}
+            onSignIn={() => void handleGoogleSignIn()}
+            onSignOut={() => void handleGoogleSignOut()}
+            onNavigateStatic={(page) => navigateToStatic(page)}
+          />
+        )}
+
         {/* AdSense & Publisher Compliance Pages */}
         {route.kind === 'static' &&
           route.page !== 'home' &&
           route.page !== 'gallery' &&
-          route.page !== 'blog' && (
+          route.page !== 'stock' &&
+          route.page !== 'blog' &&
+          route.page !== 'maps' &&
+          route.page !== 'workspace' && (
             <PublisherPageView
               route={route.page}
               onNavigate={(next) => navigateToStatic(next)}
@@ -1419,7 +1701,7 @@ export default function App() {
       </main>
 
       {/* Comprehensive SEO & AdSense-Compliant Footer */}
-      <footer className="border-t border-zinc-200 bg-white transition-colors duration-200 dark:border-zinc-800 dark:bg-[#0C0C0F]">
+      <footer className="border-t border-[#C8D6DE] bg-white transition-colors duration-200 dark:border-[#18353F] dark:bg-[#08141A]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
           <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
             {/* Brand Column */}
@@ -1430,11 +1712,11 @@ export default function App() {
                   e.preventDefault();
                   navigateToStatic('home');
                 }}
-                className="font-display text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50"
+                className="font-display text-xl font-bold tracking-tight text-[#0B1F29] dark:text-white"
               >
                 Kinoform Tools
               </a>
-              <p className="mt-3 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                 16 internally linked photo enhancement, WebP compression, watermark, and technical
                 SEO tools—plus dedicated single-image pages and a community guest blog.
               </p>
@@ -1442,7 +1724,7 @@ export default function App() {
 
             {/* Popular Dedicated Tool Pages */}
             <div className="lg:col-span-2">
-              <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+              <h3 className="text-sm font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
                 Image &amp; SEO Tools
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm">
@@ -1461,7 +1743,7 @@ export default function App() {
                         e.preventDefault();
                         navigateToTool(item.slug);
                       }}
-                      className="text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
+                      className="text-[#426273] transition-colors hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#ECFDF5]"
                     >
                       {item.label}
                     </a>
@@ -1472,7 +1754,7 @@ export default function App() {
 
             {/* Required AdSense & Publisher Pages */}
             <div className="lg:col-span-2">
-              <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+              <h3 className="text-sm font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
                 Pages &amp; Policies
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm">
@@ -1480,6 +1762,9 @@ export default function App() {
                   [
                     { id: 'home', label: 'Home' },
                     { id: 'gallery', label: 'Image Gallery' },
+                    { id: 'stock', label: 'Stock Photos & Videos' },
+                    { id: 'maps', label: 'Google Maps' },
+                    { id: 'workspace', label: 'Workspace Hub' },
                     { id: 'blog', label: 'Community Blog' },
                     { id: 'about', label: 'About Us' },
                     { id: 'privacy-policy', label: 'Privacy Policy' },
@@ -1499,7 +1784,7 @@ export default function App() {
                           navigateToStatic(item.id);
                         }
                       }}
-                      className="text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
+                      className="text-[#426273] transition-colors hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#ECFDF5]"
                     >
                       {item.label}
                     </a>
@@ -1510,17 +1795,17 @@ export default function App() {
 
             {/* Newsletter Column */}
             <div className="lg:col-span-4">
-              <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+              <h3 className="text-sm font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
                 SEO &amp; Tools Updates
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              <p className="mt-3 text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                 Receive new image enhancement presets, Core Web Vitals guides, and community blog
                 highlights.
               </p>
 
               {newsletterSubscribed ? (
-                <div className="mt-4 flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm font-medium text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
-                  <Check className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                <div className="mt-4 flex items-center gap-2 rounded-lg border border-[#C8D6DE] bg-[#EAF0F3] px-3.5 py-2.5 text-sm font-medium text-[#193A4A] dark:border-[#18353F] dark:bg-[#122933] dark:text-[#D4E6EB]">
+                  <Check className="h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
                   <span>Subscribed to Kinoform Tools updates.</span>
                 </div>
               ) : (
@@ -1538,11 +1823,11 @@ export default function App() {
                         if (newsletterError) setNewsletterError('');
                       }}
                       placeholder="you@domain.com"
-                      className="min-h-[42px] flex-1 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-rose-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                      className="min-h-[42px] flex-1 rounded-lg border border-[#B0C4CF] bg-white px-3.5 py-2 text-sm text-[#0B1F29] placeholder:text-[#84A5B4] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5] dark:placeholder:text-[#5A7A8A]"
                     />
                     <button
                       type="submit"
-                      className="min-h-[42px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg bg-zinc-950 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-600 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-rose-500 dark:hover:text-white"
+                      className="min-h-[42px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg bg-[#0B1F29] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#0F766E] dark:bg-[#DCE7EC] dark:text-[#0B1F29] dark:hover:bg-[#0D9488] dark:hover:text-white"
                     >
                       Subscribe
                     </button>
@@ -1550,7 +1835,7 @@ export default function App() {
                   {newsletterError && (
                     <p
                       role="alert"
-                      className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400"
+                      className="mt-2 text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF]"
                     >
                       {newsletterError}
                     </p>
@@ -1560,14 +1845,14 @@ export default function App() {
             </div>
           </div>
 
-          <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-zinc-200 pt-6 text-xs text-zinc-500 sm:flex-row sm:items-center dark:border-zinc-800 dark:text-zinc-400">
+          <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#C8D6DE] pt-6 text-xs text-[#5A7A8A] sm:flex-row sm:items-center dark:border-[#18353F] dark:text-[#84A5B4]">
             <p>© {new Date().getFullYear()} Kinoform Tools. All rights reserved.</p>
             <div className="flex flex-wrap items-center gap-6">
               <a
                 href="/robots.txt"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-zinc-950 dark:hover:text-zinc-100"
+                className="transition-colors hover:text-[#0B1F29] dark:hover:text-[#E6F7F5]"
               >
                 robots.txt
               </a>
@@ -1575,7 +1860,7 @@ export default function App() {
                 href="/sitemap.xml"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-zinc-950 dark:hover:text-zinc-100"
+                className="transition-colors hover:text-[#0B1F29] dark:hover:text-[#E6F7F5]"
               >
                 sitemap.xml
               </a>
@@ -1585,7 +1870,7 @@ export default function App() {
                   e.preventDefault();
                   navigateToStatic('privacy-policy');
                 }}
-                className="transition-colors hover:text-zinc-950 dark:hover:text-zinc-100"
+                className="transition-colors hover:text-[#0B1F29] dark:hover:text-[#E6F7F5]"
               >
                 Privacy Policy
               </a>
@@ -1595,7 +1880,7 @@ export default function App() {
                   e.preventDefault();
                   navigateToStatic('disclaimer');
                 }}
-                className="transition-colors hover:text-zinc-950 dark:hover:text-zinc-100"
+                className="transition-colors hover:text-[#0B1F29] dark:hover:text-[#E6F7F5]"
               >
                 Disclaimer
               </a>
@@ -1605,7 +1890,7 @@ export default function App() {
                   e.preventDefault();
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="transition-colors hover:text-zinc-950 dark:hover:text-zinc-100"
+                className="transition-colors hover:text-[#0B1F29] dark:hover:text-[#E6F7F5]"
               >
                 Back to top
               </a>

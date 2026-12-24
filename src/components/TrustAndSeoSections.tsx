@@ -30,20 +30,20 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
       <section
         id="guides"
         aria-labelledby="guides-heading"
-        className="border-t border-zinc-200 bg-white/70 dark:border-zinc-800 dark:bg-[#0D0D10]"
+        className="border-t border-[#C8D6DE] bg-white/70 dark:border-[#18353F] dark:bg-[#071318]"
       >
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <div className="max-w-2xl">
-            <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
+            <p className="text-sm font-medium text-[#0F766E] dark:text-[#2DD4BF]">
               Editorial Knowledge Base
             </p>
             <h2
               id="guides-heading"
-              className="font-display mt-1.5 text-balance text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50"
+              className="font-display mt-1.5 text-balance text-2xl font-bold tracking-tight text-[#0B1F29] sm:text-3xl dark:text-white"
             >
               Guides on Image Speed, Google SEO &amp; Publisher Compliance
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
+            <p className="mt-2.5 text-sm leading-relaxed text-[#426273] sm:text-base dark:text-[#84A5B4]">
               Practical playbooks written for creators, bloggers, and site owners optimizing
               visuals, structured data, backlinks, and ad-network eligibility.
             </p>
@@ -53,11 +53,11 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
             {EDITORIAL_GUIDES.map((guide) => (
               <article
                 key={guide.id}
-                className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-6 transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-[#121215] dark:hover:border-zinc-700"
+                className="flex flex-col justify-between rounded-2xl border border-[#C8D6DE] bg-white p-6 transition-colors hover:border-[#B0C4CF] dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#326270]"
               >
                 <div>
-                  <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-                    <span className="font-serif tabular-nums text-zinc-700 dark:text-zinc-300">
+                  <div className="flex items-center gap-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
+                    <span className="font-serif tabular-nums text-[#284C5E] dark:text-[#B5CCD6]">
                       {guide.index}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -66,26 +66,26 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
                     <span>{guide.readTime}</span>
                   </div>
 
-                  <h3 className="font-display mt-3 text-xl font-semibold leading-snug tracking-tight text-zinc-950 dark:text-zinc-50">
+                  <h3 className="font-display mt-3 text-xl font-semibold leading-snug tracking-tight text-[#0B1F29] dark:text-white">
                     <button
                       type="button"
                       onClick={() => setSelectedGuide(guide)}
-                      className="cursor-pointer text-left transition-colors hover:text-rose-600 dark:hover:text-rose-400"
+                      className="cursor-pointer text-left transition-colors hover:text-[#0F766E] dark:hover:text-[#2DD4BF]"
                     >
                       {guide.title}
                     </button>
                   </h3>
 
-                  <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                     {guide.excerpt}
                   </p>
                 </div>
 
-                <div className="mt-6 border-t border-zinc-100 pt-4 dark:border-zinc-800/80">
+                <div className="mt-6 border-t border-[#DCE6EC] pt-4 dark:border-[#18353F]">
                   <button
                     type="button"
                     onClick={() => setSelectedGuide(guide)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-zinc-950 transition-colors hover:text-rose-600 dark:text-zinc-100 dark:hover:text-rose-400"
+                    className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0B1F29] transition-colors hover:text-[#0F766E] dark:text-[#ECFDF5] dark:hover:text-[#2DD4BF]"
                   >
                     <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Read full guide</span>
@@ -96,12 +96,12 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
           </div>
 
           {/* Authoritative External References */}
-          <div className="mt-14 border-t border-zinc-200 pt-10 dark:border-zinc-800">
+          <div className="mt-14 border-t border-[#C8D6DE] pt-10 dark:border-[#18353F]">
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
-              <h3 className="font-display text-lg font-bold text-zinc-950 dark:text-zinc-50">
+              <h3 className="font-display text-lg font-bold text-[#0B1F29] dark:text-white">
                 Authoritative SEO &amp; Web Standards References
               </h3>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">
+              <span className="text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
                 Primary documentation for crawlability, page speed, and publisher trust
               </span>
             </div>
@@ -113,18 +113,18 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
                   href={ref.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:bg-[#121215] dark:hover:border-zinc-600"
+                  className="group flex flex-col justify-between rounded-xl border border-[#C8D6DE] bg-white p-4 transition-colors hover:border-[#8EA8B5] dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#2A6F72]"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#5A7A8A] dark:text-[#84A5B4]">
                       <span>{ref.category}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </div>
-                    <h4 className="mt-2 text-sm font-semibold text-zinc-950 group-hover:text-rose-600 dark:text-zinc-100 dark:group-hover:text-rose-400">
+                    <h4 className="mt-2 text-sm font-semibold text-[#0B1F29] group-hover:text-[#0F766E] dark:text-[#ECFDF5] dark:group-hover:text-[#2DD4BF]">
                       {ref.title}
                     </h4>
                   </div>
-                  <p className="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  <p className="mt-2 text-xs leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                     {ref.summary}
                   </p>
                 </a>
@@ -138,26 +138,26 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
       <section
         id="faq"
         aria-labelledby="faq-heading"
-        className="border-t border-zinc-200 bg-[#F8F9FA] dark:border-zinc-800 dark:bg-[#09090B]"
+        className="border-t border-[#C8D6DE] bg-[#EAF0F3] dark:border-[#18353F] dark:bg-[#061015]"
       >
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             <div className="lg:col-span-4">
-              <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
+              <p className="text-sm font-medium text-[#0F766E] dark:text-[#2DD4BF]">
                 Frequently Asked Questions
               </p>
               <h2
                 id="faq-heading"
-                className="font-display mt-1.5 text-balance text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50"
+                className="font-display mt-1.5 text-balance text-2xl font-bold tracking-tight text-[#0B1F29] sm:text-3xl dark:text-white"
               >
                 Privacy, Guest Blogs &amp; SEO Architecture
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              <p className="mt-3 text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                 Need full legal details? Visit our dedicated{' '}
                 <button
                   type="button"
                   onClick={() => onNavigate('privacy-policy')}
-                  className="cursor-pointer font-medium text-zinc-950 underline underline-offset-4 hover:text-rose-600 dark:text-zinc-100 dark:hover:text-rose-400"
+                  className="cursor-pointer font-medium text-[#0B1F29] underline underline-offset-4 hover:text-[#0F766E] dark:text-[#ECFDF5] dark:hover:text-[#2DD4BF]"
                 >
                   Privacy Policy
                 </button>
@@ -165,7 +165,7 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('disclaimer')}
-                  className="cursor-pointer font-medium text-zinc-950 underline underline-offset-4 hover:text-rose-600 dark:text-zinc-100 dark:hover:text-rose-400"
+                  className="cursor-pointer font-medium text-[#0B1F29] underline underline-offset-4 hover:text-[#0F766E] dark:text-[#ECFDF5] dark:hover:text-[#2DD4BF]"
                 >
                   Disclaimer
                 </button>
@@ -173,7 +173,7 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('contact')}
-                  className="cursor-pointer font-medium text-zinc-950 underline underline-offset-4 hover:text-rose-600 dark:text-zinc-100 dark:hover:text-rose-400"
+                  className="cursor-pointer font-medium text-[#0B1F29] underline underline-offset-4 hover:text-[#0F766E] dark:text-[#ECFDF5] dark:hover:text-[#2DD4BF]"
                 >
                   Contact Us
                 </button>{' '}
@@ -181,7 +181,7 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
               </p>
             </div>
 
-            <div className="divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white lg:col-span-8 dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#121215]">
+            <div className="divide-y divide-[#C8D6DE] rounded-2xl border border-[#C8D6DE] bg-white lg:col-span-8 dark:divide-[#18353F] dark:border-[#18353F] dark:bg-[#0C1C23]">
               {FAQ_ITEMS.map((item, idx) => {
                 const isOpen = openFaqIndex === idx;
                 return (
@@ -192,17 +192,17 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
                       aria-expanded={isOpen}
                       className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
                     >
-                      <span className="font-display text-base font-semibold text-zinc-950 dark:text-zinc-50">
+                      <span className="font-display text-base font-semibold text-[#0B1F29] dark:text-white">
                         {item.question}
                       </span>
                       <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 ${
+                        className={`h-4 w-4 shrink-0 text-[#5A7A8A] transition-transform duration-200 ${
                           isOpen ? 'rotate-180' : ''
                         }`}
                       />
                     </button>
                     {isOpen && (
-                      <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                      <p className="mt-3 text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                         {item.answer}
                       </p>
                     )}
@@ -220,15 +220,15 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="guide-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/75 p-4 backdrop-blur-xs sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1F29]/75 p-4 backdrop-blur-xs sm:p-6"
           onClick={() => setSelectedGuide(null)}
         >
           <article
-            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#121215]"
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#C8D6DE] bg-white dark:border-[#18353F] dark:bg-[#0C1C23]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 flex items-center justify-between gap-4 border-b border-zinc-200 bg-white/95 px-6 py-4 backdrop-blur-xs dark:border-zinc-800 dark:bg-[#121215]/95">
-              <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="sticky top-0 flex items-center justify-between gap-4 border-b border-[#C8D6DE] bg-white/95 px-6 py-4 backdrop-blur-xs dark:border-[#18353F] dark:bg-[#0C1C23]/95">
+              <div className="flex items-center gap-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
                 <span className="font-serif tabular-nums">{selectedGuide.index}</span>
                 <span aria-hidden="true">·</span>
                 <span>{selectedGuide.topic}</span>
@@ -239,7 +239,7 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
                 type="button"
                 onClick={() => setSelectedGuide(null)}
                 aria-label="Close guide"
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-[#426273] hover:bg-[#DCE7EC] hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:bg-[#15303B] dark:hover:text-[#ECFDF5]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -248,35 +248,35 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
             <div className="p-6 sm:p-8">
               <h2
                 id="guide-modal-title"
-                className="font-display text-balance text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50"
+                className="font-display text-balance text-2xl font-bold tracking-tight text-[#0B1F29] sm:text-3xl dark:text-white"
               >
                 {selectedGuide.title}
               </h2>
-              <p className="mt-3 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+              <p className="mt-3 text-base leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                 {selectedGuide.excerpt}
               </p>
 
               <div className="mt-8 space-y-6">
                 {selectedGuide.sections.map((section) => (
                   <div key={section.heading}>
-                    <h3 className="font-display text-lg font-semibold text-zinc-950 dark:text-zinc-100">
+                    <h3 className="font-display text-lg font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
                       {section.heading}
                     </h3>
-                    <p className="mt-2 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
+                    <p className="mt-2 text-sm leading-7 text-[#284C5E] dark:text-[#B5CCD6]">
                       {section.body}
                     </p>
                   </div>
                 ))}
               </div>
 
-              <div className="mt-8 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-                <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+              <div className="mt-8 border-t border-[#C8D6DE] pt-6 dark:border-[#18353F]">
+                <h3 className="text-sm font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
                   Key Action Checklist
                 </h3>
-                <ul className="mt-3 space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
+                <ul className="mt-3 space-y-2 text-sm text-[#284C5E] dark:text-[#B5CCD6]">
                   {selectedGuide.takeaways.map((point) => (
                     <li key={point} className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
                       <span>{point}</span>
                     </li>
                   ))}
