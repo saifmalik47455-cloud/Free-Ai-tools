@@ -594,6 +594,93 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'keyword-density-analyzer',
     ],
   },
+  {
+    id: 'webpage-converter',
+    slug: 'webpage-image-converter',
+    index: '19',
+    name: 'Web Page Image Converter',
+    category: 'Image Studio',
+    workspace: 'webpage-converter',
+    shortDescription:
+      'Convert any photo into a fast, SEO-ready web page image with browser mockup or framed card styles, WebP compression, ALT text, and copyable HTML.',
+    longDescription:
+      'Upload any image and transform it into a polished, web-ready visual sized for hero banners, blog covers, web cards, or OpenGraph previews. Choose pure image, framed web card, or browser mockup style, export lightweight WebP/JPEG/PNG with live size savings, generate AI ALT text, and copy the ready HTML <img> tag with width, height, and lazy loading.',
+    howToSteps: [
+      'Upload your image or load a sample photo, then select a web size preset such as 1200×630 or 1280×720.',
+      'Choose Pure Image, Framed Web Card, or Browser Mockup style and tune WebP/JPEG quality to shrink file size.',
+      'Generate SEO ALT text, download the optimized file, and copy the ready HTML <img> snippet for your page.',
+    ],
+    seoTitle: 'Free Web Page Image Converter — WebP, Browser Mockup & HTML Tag Generator',
+    seoDescription:
+      'Convert any uploaded image into a fast, SEO-friendly web page image with browser mockup frames, WebP compression, auto ALT text, and copyable HTML <img> code.',
+    processingLabel: 'Canvas Web Export',
+    coverImage: '/src/assets/images/tool_webp_converter_1798131311578.jpg',
+    coverAlt: 'Modern laptop displaying a web page image converter transforming photos into lightweight WebP assets with HTML code',
+    relatedSlugs: [
+      'webp-image-compressor',
+      'image-format-converter',
+      'social-image-resizer',
+      'ai-photo-enhancer',
+    ],
+  },
+  {
+    id: 'off-page-seo',
+    slug: 'off-page-seo-toolkit',
+    index: '20',
+    name: 'Off-Page SEO Toolkit',
+    category: 'SEO & Growth',
+    workspace: 'off-page-seo',
+    shortDescription:
+      'Plan white-hat backlinks with a saved tracker & CSV export, anchor text ratio checker, UTM campaign link builder, and AI outreach planner.',
+    longDescription:
+      'Grow domain authority the safe, Google-compliant way. Track guest posts, resource links, and citations with local persistence and CSV export, audit your anchor text distribution to prevent over-optimization, build clean UTM tracking URLs, and generate personalized AI outreach plans for any niche.',
+    howToSteps: [
+      'Log target domains, link channels, and status inside the Backlink Tracker and export to CSV anytime.',
+      'Check your Branded, Exact, Partial, and Naked anchor text ratios to keep your backlink profile natural.',
+      'Create UTM campaign links for guest posts or generate a tailored white-hat AI outreach plan.',
+    ],
+    seoTitle: 'Free Off-Page SEO Toolkit — Backlink Tracker, Anchor Ratio & UTM Builder',
+    seoDescription:
+      'Manage off-page SEO with a free backlink tracker, CSV export, anchor text ratio calculator, UTM campaign link builder, and AI white-hat outreach generator.',
+    processingLabel: 'Authority & Links',
+    coverImage: '/src/assets/images/blog_backlink_seo_1798130634046.jpg',
+    coverAlt: 'Two open laptops and a tablet displaying interconnected webpage article layouts for off-page SEO link building',
+    relatedSlugs: [
+      'backlink-outreach-writer',
+      'backlink-embed-generator',
+      'website-seo-audit',
+      'technical-seo-suite',
+    ],
+  },
+  {
+    id: 'technical-seo',
+    slug: 'technical-seo-suite',
+    index: '21',
+    name: 'Technical SEO Suite',
+    category: 'SEO & Growth',
+    workspace: 'technical-seo',
+    shortDescription:
+      'Generate valid JSON-LD Schema, Canonical & Hreflang tags, 301 redirect rules (.htaccess, Nginx, Netlify, Vercel), and track your launch checklist.',
+    longDescription:
+      'Eliminate crawl, indexing, and structured-data errors before publishing. Build copy-ready FAQPage, Article, LocalBusiness, and Product JSON-LD markup, create canonical, meta robots, and multilingual hreflang tags (including EN/UR), export 301 redirects for four server platforms, and track your Core Web Vitals & technical SEO checklist.',
+    howToSteps: [
+      'Pick a Schema type (FAQPage, Article, LocalBusiness, or Product) and copy the validated JSON-LD script.',
+      'Build canonical, meta robots, and hreflang tags or convert old-to-new paths into 301 redirect rules.',
+      'Work through the saved Technical SEO Launch Checklist covering HTTPS, sitemap, Core Web Vitals, and headers.',
+    ],
+    seoTitle: 'Free Technical SEO Suite — Schema, Hreflang, 301 Redirects & Checklist',
+    seoDescription:
+      'Generate JSON-LD Schema markup, canonical and hreflang meta tags, 301 redirect rules for Apache/Nginx/Netlify/Vercel, and track a technical SEO checklist.',
+    processingLabel: 'Crawl & Schema',
+    coverImage: '/src/assets/images/tool_technical_seo_1798131314000.jpg',
+    coverAlt: 'Clean studio monitor displaying JSON-LD schema markup, canonical tags, and technical SEO launch checklist',
+    relatedSlugs: [
+      'robots-sitemap-generator',
+      'website-seo-audit',
+      'ai-meta-schema-generator',
+      'off-page-seo-toolkit',
+    ],
+  },
 ];
 
 export const GALLERY_IMAGES: GalleryImageItem[] = [
@@ -1075,7 +1162,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Does every tool and every showcase image have its own SEO page?',
     answer:
-      'Yes. Clicking any of the 16 tools opens its own dedicated /tools/<slug> page with unique title, meta description, canonical URL, step-by-step instructions, internal links to related tools, and comments. Every showcase image also has its own /image/<slug> page with ImageObject JSON-LD and one-click links to edit it.',
+      'Yes. Clicking any of the 21 tools opens its own dedicated /tools/<slug> page with unique title, meta description, canonical URL, step-by-step instructions, internal links to related tools, and comments. Every showcase image also has its own /image/<slug> page with ImageObject JSON-LD and one-click links to edit it.',
   },
   {
     question: 'Can users publish their own blog posts and include their website link?',

@@ -250,7 +250,7 @@ async function createServer() {
     );
   });
 
-  // Dynamic XML Sitemap listing all core pages, 16 dedicated tool pages, and 10 single-image pages
+  // Dynamic XML Sitemap listing all core pages, 21 dedicated tool pages, and 14 single-image pages
   app.get('/sitemap.xml', (req, res) => {
     const baseUrl = getBaseUrl(req);
     const today = new Date().toISOString().split('T')[0];
@@ -273,6 +273,9 @@ async function createServer() {
       'keyword-density-analyzer',
       'ai-language-translator',
       'website-seo-audit',
+      'webpage-image-converter',
+      'off-page-seo-toolkit',
+      'technical-seo-suite',
     ];
     const imageSlugs = [
       'studio-headphones-watch-product',

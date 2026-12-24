@@ -4,9 +4,12 @@ import type { StaticPageRoute, ToolDefinition } from '../types/tools';
 import { AiToolWorkspace } from './AiToolWorkspace';
 import { CommentSection } from './CommunityHub';
 import { ImageStudio } from './ImageStudio';
+import { OffPageSeoToolkit } from './OffPageSeoToolkit';
 import { SeoUtilityTools } from './SeoUtilityTools';
+import { TechnicalSeoSuite } from './TechnicalSeoSuite';
 import { TranslatorTool } from './TranslatorTool';
 import { WatermarkStudio } from './WatermarkStudio';
+import { WebPageImageConverter } from './WebPageImageConverter';
 import { WebsiteAuditTool } from './WebsiteAuditTool';
 
 interface ToolDetailPageProps {
@@ -151,6 +154,12 @@ export function ToolDetailPage({
         {tool.workspace === 'translator' && <TranslatorTool />}
 
         {tool.workspace === 'site-audit' && <WebsiteAuditTool />}
+
+        {tool.workspace === 'webpage-converter' && <WebPageImageConverter />}
+
+        {tool.workspace === 'off-page-seo' && <OffPageSeoToolkit />}
+
+        {tool.workspace === 'technical-seo' && <TechnicalSeoSuite />}
       </section>
 
       {/* Tool-Specific How-To Guide (Rich Original SEO Content per Tool URL) */}

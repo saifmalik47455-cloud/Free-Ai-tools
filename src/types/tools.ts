@@ -24,7 +24,10 @@ export type WorkspaceKind =
   | 'ai-writer'
   | 'seo-utility'
   | 'translator'
-  | 'site-audit';
+  | 'site-audit'
+  | 'webpage-converter'
+  | 'off-page-seo'
+  | 'technical-seo';
 
 export type ImageStudioMode = 'enhance' | 'upscale' | 'compress' | 'resize' | 'convert' | 'palette';
 

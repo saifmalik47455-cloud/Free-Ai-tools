@@ -8,9 +8,11 @@ import {
   ArrowRight,
   Bookmark,
   Check,
+  Code2,
   Globe,
   Image as ImageIcon,
   Languages,
+  Link2,
   Menu,
   Moon,
   Plus,
@@ -27,13 +29,16 @@ import { CommunityBlogPage, CommunityPreviewBand } from './components/CommunityH
 import { GoogleMapsPage } from './components/GoogleMapsPage';
 import { ImageGalleryPage, SingleImagePage } from './components/ImageGalleryPages';
 import { ImageStudio } from './components/ImageStudio';
+import { OffPageSeoToolkit } from './components/OffPageSeoToolkit';
 import { PublisherPageView } from './components/PublisherPages';
 import { SeoUtilityTools } from './components/SeoUtilityTools';
 import { StockMediaPage } from './components/StockMediaPage';
+import { TechnicalSeoSuite } from './components/TechnicalSeoSuite';
 import { ThemePicker } from './components/ThemePicker';
 import { ToolDetailPage } from './components/ToolDetailPage';
 import { TranslatorTool } from './components/TranslatorTool';
 import { TrustAndSeoSections } from './components/TrustAndSeoSections';
+import { WebPageImageConverter } from './components/WebPageImageConverter';
 import { WebsiteAuditTool } from './components/WebsiteAuditTool';
 import { WorkspaceHubPage } from './components/WorkspaceHubPage';
 import {
@@ -80,7 +85,7 @@ const STATIC_ROUTE_SEO: Record<StaticPageRoute, { title: string; description: st
   home: {
     title: 'Kinoform Tools — Free AI Image Enhancer, Translator, Site Audit & SEO Suite',
     description:
-      'Enhance photo clarity, upscale 2× HD, compress WebP, translate 20+ languages including Urdu, audit any website URL, and write Google-ready SEO content in 18 free browser tools.',
+      'Enhance photo clarity, convert images to WebP web cards, translate 20+ languages including Urdu, audit any website URL, and manage off-page & technical SEO in 21 free browser tools.',
   },
   gallery: {
     title: 'Image Showcase Gallery & Sample Photos — Kinoform Tools',
@@ -500,7 +505,14 @@ export default function App() {
 
   // Home inline hero workspace preview controls
   const [heroWorkspace, setHeroWorkspace] = useState<
-    'image-studio' | 'ai-writer' | 'seo-utility' | 'translator' | 'site-audit'
+    | 'image-studio'
+    | 'webpage-converter'
+    | 'ai-writer'
+    | 'seo-utility'
+    | 'translator'
+    | 'site-audit'
+    | 'off-page-seo'
+    | 'technical-seo'
   >('image-studio');
   const [heroImageMode, setHeroImageMode] = useState<ImageStudioMode>('enhance');
   const [heroSeoMode, setHeroSeoMode] = useState<SeoUtilityMode>('serp-builder');
@@ -1156,6 +1168,9 @@ export default function App() {
                 { label: 'Stock Photos & Videos', action: () => navigateToStatic('stock') },
                 { label: 'Language Translator', action: () => navigateToTool('ai-language-translator') },
                 { label: 'Website SEO Audit', action: () => navigateToTool('website-seo-audit') },
+                { label: 'Web Page Image Converter', action: () => navigateToTool('webpage-image-converter') },
+                { label: 'Off-Page SEO Toolkit', action: () => navigateToTool('off-page-seo-toolkit') },
+                { label: 'Technical SEO Suite', action: () => navigateToTool('technical-seo-suite') },
                 { label: 'Maps & Pins', action: () => navigateToStatic('maps') },
                 { label: 'Workspace Hub', action: () => navigateToStatic('workspace') },
                 { label: 'Community Blog', action: () => handleOpenBlog(undefined, false) },
@@ -1297,6 +1312,42 @@ export default function App() {
                       <ShieldCheck className="h-3.5 w-3.5" />
                       <span>Site Audit</span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setHeroWorkspace('webpage-converter')}
+                      className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        heroWorkspace === 'webpage-converter'
+                          ? 'bg-[#0B1F29] text-white dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                          : 'text-[#426273] hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]'
+                      }`}
+                    >
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>Web Image</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHeroWorkspace('off-page-seo')}
+                      className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        heroWorkspace === 'off-page-seo'
+                          ? 'bg-[#0B1F29] text-white dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                          : 'text-[#426273] hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]'
+                      }`}
+                    >
+                      <Link2 className="h-3.5 w-3.5" />
+                      <span>Off-Page SEO</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHeroWorkspace('technical-seo')}
+                      className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        heroWorkspace === 'technical-seo'
+                          ? 'bg-[#0B1F29] text-white dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                          : 'text-[#426273] hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]'
+                      }`}
+                    >
+                      <Code2 className="h-3.5 w-3.5" />
+                      <span>Tech SEO</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -1330,11 +1381,17 @@ export default function App() {
                 {heroWorkspace === 'translator' && <TranslatorTool />}
 
                 {heroWorkspace === 'site-audit' && <WebsiteAuditTool />}
+
+                {heroWorkspace === 'webpage-converter' && <WebPageImageConverter />}
+
+                {heroWorkspace === 'off-page-seo' && <OffPageSeoToolkit />}
+
+                {heroWorkspace === 'technical-seo' && <TechnicalSeoSuite />}
               </div>
               </div>
             </section>
 
-            {/* Complete 16-Tool Directory (Each Card Opens Its Own Dedicated SEO Page) */}
+            {/* Complete 21-Tool Directory (Each Card Opens Its Own Dedicated SEO Page) */}
             <section
               id="tools"
               aria-labelledby="tools-directory-heading"
