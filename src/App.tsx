@@ -10,10 +10,12 @@ import {
   Check,
   Globe,
   Image as ImageIcon,
+  Languages,
   Menu,
   Moon,
   Plus,
   Search,
+  ShieldCheck,
   Sparkles,
   Sun,
   Upload,
@@ -28,8 +30,11 @@ import { ImageStudio } from './components/ImageStudio';
 import { PublisherPageView } from './components/PublisherPages';
 import { SeoUtilityTools } from './components/SeoUtilityTools';
 import { StockMediaPage } from './components/StockMediaPage';
+import { ThemePicker } from './components/ThemePicker';
 import { ToolDetailPage } from './components/ToolDetailPage';
+import { TranslatorTool } from './components/TranslatorTool';
 import { TrustAndSeoSections } from './components/TrustAndSeoSections';
+import { WebsiteAuditTool } from './components/WebsiteAuditTool';
 import { WorkspaceHubPage } from './components/WorkspaceHubPage';
 import {
   GALLERY_IMAGES,
@@ -37,6 +42,7 @@ import {
   TOOL_CATEGORIES,
   TOOLS_CATALOG,
 } from './data/toolsCatalog';
+import { applyColorTheme, COLOR_THEMES, getSavedColorTheme, type ColorThemeId } from './lib/theme';
 import {
   googleSignIn,
   initAuth,
@@ -72,9 +78,9 @@ const STATIC_ROUTE_PATHS: Record<StaticPageRoute, string> = {
 
 const STATIC_ROUTE_SEO: Record<StaticPageRoute, { title: string; description: string }> = {
   home: {
-    title: 'Kinoform Tools — Free AI Image Enhancer, Photo & SEO Suite',
+    title: 'Kinoform Tools — Free AI Image Enhancer, Translator, Site Audit & SEO Suite',
     description:
-      'Enhance photo clarity, upscale 2× HD, compress WebP, add watermarks, inspect single-image SEO pages, and write Google-ready SEO content in 16 free browser tools.',
+      'Enhance photo clarity, upscale 2× HD, compress WebP, translate 20+ languages including Urdu, audit any website URL, and write Google-ready SEO content in 18 free browser tools.',
   },
   gallery: {
     title: 'Image Showcase Gallery & Sample Photos — Kinoform Tools',
@@ -493,9 +499,9 @@ export default function App() {
   );
 
   // Home inline hero workspace preview controls
-  const [heroWorkspace, setHeroWorkspace] = useState<'image-studio' | 'ai-writer' | 'seo-utility'>(
-    'image-studio'
-  );
+  const [heroWorkspace, setHeroWorkspace] = useState<
+    'image-studio' | 'ai-writer' | 'seo-utility' | 'translator' | 'site-audit'
+  >('image-studio');
   const [heroImageMode, setHeroImageMode] = useState<ImageStudioMode>('enhance');
   const [heroSeoMode, setHeroSeoMode] = useState<SeoUtilityMode>('serp-builder');
   const [heroAiToolId, setHeroAiToolId] = useState<string>('seo-article');
@@ -530,6 +536,7 @@ export default function App() {
       return false;
     }
   });
+  const [colorTheme, setColorTheme] = useState<ColorThemeId>(() => getSavedColorTheme());
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
 
@@ -576,7 +583,7 @@ export default function App() {
         void loadSavedToolsFromCloud(signedInUser.uid)
           .then((cloudSlugs) => {
             if (cloudSlugs.length > 0) {
-              const matchedIds = tools
+              const matchedIds = TOOLS_CATALOG
                 .filter((t) => cloudSlugs.includes(t.slug) || cloudSlugs.includes(t.id))
                 .map((t) => t.id);
               setSavedToolIds((prev) => Array.from(new Set([...prev, ...matchedIds])));
@@ -592,7 +599,7 @@ export default function App() {
       }
     );
     return unsubscribe;
-  }, [tools]);
+  }, []);
 
   const handleGoogleSignIn = async () => {
     setSigningIn(true);
@@ -665,6 +672,11 @@ export default function App() {
       // Ignore storage failures
     }
   }, [darkMode]);
+
+  // Apply chosen color palette across the whole website
+  useEffect(() => {
+    applyColorTheme(colorTheme);
+  }, [colorTheme]);
 
   // Dynamic SEO Title, Meta Description, OpenGraph, Twitter Card, Canonical & JSON-LD per route
   useEffect(() => {
@@ -920,7 +932,7 @@ export default function App() {
 
       {/* Responsive 3-Zone Top Navigation Header */}
       <header className="sticky top-0 z-40 border-b border-[#C8D6DE] bg-[#EAF0F3]/95 backdrop-blur-sm transition-colors duration-200 dark:border-[#18353F] dark:bg-[#061015]/95">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 xl:gap-8 lg:px-8">
           {/* Zone 1: Brand Mark + Single-line Wordmark */}
           <a
             href="/"
@@ -1069,6 +1081,12 @@ export default function App() {
             >
               Contact
             </a>
+            <ThemePicker
+              activeTheme={colorTheme}
+              onSelectTheme={setColorTheme}
+              darkMode={darkMode}
+              onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+            />
           </nav>
 
           {/* Zone 3: Global Day/Night Mode Switch + Primary Action + Mobile Menu Trigger */}
@@ -1128,7 +1146,7 @@ export default function App() {
               {[
                 { label: 'Home', action: () => navigateToStatic('home') },
                 {
-                  label: 'All 16 Tools',
+                  label: `All ${tools.length} Tools`,
                   action: () => {
                     setActiveCategory('All');
                     navigateToStatic('home', 'tools');
@@ -1136,6 +1154,8 @@ export default function App() {
                 },
                 { label: 'Image Gallery', action: () => navigateToStatic('gallery') },
                 { label: 'Stock Photos & Videos', action: () => navigateToStatic('stock') },
+                { label: 'Language Translator', action: () => navigateToTool('ai-language-translator') },
+                { label: 'Website SEO Audit', action: () => navigateToTool('website-seo-audit') },
                 { label: 'Maps & Pins', action: () => navigateToStatic('maps') },
                 { label: 'Workspace Hub', action: () => navigateToStatic('workspace') },
                 { label: 'Community Blog', action: () => handleOpenBlog(undefined, false) },
@@ -1157,26 +1177,15 @@ export default function App() {
                   {item.label}
                 </button>
               ))}
-              <button
-                type="button"
-                onClick={() => setDarkMode((prev) => !prev)}
-                className="mt-2 flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-lg border border-[#C8D6DE] bg-white px-3 text-sm font-semibold text-[#193A4A] dark:border-[#18353F] dark:bg-[#0C1C23] dark:text-[#ECFDF5]"
-              >
-                <span>Appearance Mode</span>
-                <span className="inline-flex items-center gap-1.5 text-xs">
-                  {darkMode ? (
-                    <>
-                      <Sun className="h-4 w-4 text-amber-400" />
-                      <span>Dark (Switch to Day)</span>
-                    </>
-                  ) : (
-                    <>
-                      <Moon className="h-4 w-4 text-[#426273]" />
-                      <span>Light (Switch to Night)</span>
-                    </>
-                  )}
-                </span>
-              </button>
+              <div className="mt-2 px-1">
+                <ThemePicker
+                  compact
+                  activeTheme={colorTheme}
+                  onSelectTheme={setColorTheme}
+                  darkMode={darkMode}
+                  onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+                />
+              </div>
               <div className="mt-3 border-t border-[#C8D6DE] pt-3 sm:hidden dark:border-[#18353F]">
                 <button
                   type="button"
@@ -1206,7 +1215,7 @@ export default function App() {
                 <div className="max-w-2xl">
                   <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#115E59] uppercase dark:text-[#5EEAD4]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]" aria-hidden="true" />
-                    Professional SaaS Creator &amp; SEO Studio · 16 Dedicated Tools
+                    Professional SaaS Creator &amp; SEO Studio · {tools.length} Dedicated Tools
                   </p>
                   <h1
                     id="hero-heading"
@@ -1226,7 +1235,7 @@ export default function App() {
                   <div
                     role="group"
                     aria-label="Quick workspace switcher"
-                    className="flex items-center gap-1 rounded-xl border border-[#C8D6DE] bg-white p-1 dark:border-[#18353F] dark:bg-[#0C1C23]"
+                    className="flex flex-wrap items-center gap-1 rounded-xl border border-[#C8D6DE] bg-white p-1 dark:border-[#18353F] dark:bg-[#0C1C23]"
                   >
                     <button
                       type="button"
@@ -1255,14 +1264,38 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setHeroWorkspace('seo-utility')}
-                      className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                         heroWorkspace === 'seo-utility'
                           ? 'bg-[#0B1F29] text-white dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
                           : 'text-[#426273] hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]'
                       }`}
                     >
                       <Globe className="h-3.5 w-3.5" />
-                      <span>SERP &amp; Sitemap</span>
+                      <span>SERP</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHeroWorkspace('translator')}
+                      className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        heroWorkspace === 'translator'
+                          ? 'bg-[#0B1F29] text-white dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                          : 'text-[#426273] hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]'
+                      }`}
+                    >
+                      <Languages className="h-3.5 w-3.5" />
+                      <span>Translator</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHeroWorkspace('site-audit')}
+                      className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        heroWorkspace === 'site-audit'
+                          ? 'bg-[#0B1F29] text-white dark:bg-[#DCE7EC] dark:text-[#0B1F29]'
+                          : 'text-[#426273] hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#E6F7F5]'
+                      }`}
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      <span>Site Audit</span>
                     </button>
                   </div>
                 </div>
@@ -1293,6 +1326,10 @@ export default function App() {
                     showModeTabs={true}
                   />
                 )}
+
+                {heroWorkspace === 'translator' && <TranslatorTool />}
+
+                {heroWorkspace === 'site-audit' && <WebsiteAuditTool />}
               </div>
               </div>
             </section>
@@ -1846,7 +1883,29 @@ export default function App() {
           </div>
 
           <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#C8D6DE] pt-6 text-xs text-[#5A7A8A] sm:flex-row sm:items-center dark:border-[#18353F] dark:text-[#84A5B4]">
-            <p>© {new Date().getFullYear()} Kinoform Tools. All rights reserved.</p>
+            <div className="flex flex-wrap items-center gap-4">
+              <p>© {new Date().getFullYear()} Kinoform Tools. All rights reserved.</p>
+              <div className="flex items-center gap-1.5" aria-label="Footer website color themes">
+                {COLOR_THEMES.map((theme) => (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => setColorTheme(theme.id)}
+                    title={`Switch color theme: ${theme.name}`}
+                    aria-label={`Switch website color theme to ${theme.name}`}
+                    aria-pressed={colorTheme === theme.id}
+                    className={`h-5 w-5 cursor-pointer rounded-full border transition-transform hover:scale-110 ${
+                      colorTheme === theme.id
+                        ? 'scale-110 border-[#0B1F29] ring-2 ring-[#0F766E]/40 dark:border-white'
+                        : 'border-black/15'
+                    }`}
+                    style={{
+                      background: `linear-gradient(135deg, ${theme.swatchPrimary}, ${theme.swatchSecondary})`,
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
             <div className="flex flex-wrap items-center gap-6">
               <a
                 href="/robots.txt"

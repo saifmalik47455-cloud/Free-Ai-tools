@@ -5,7 +5,9 @@ import { AiToolWorkspace } from './AiToolWorkspace';
 import { CommentSection } from './CommunityHub';
 import { ImageStudio } from './ImageStudio';
 import { SeoUtilityTools } from './SeoUtilityTools';
+import { TranslatorTool } from './TranslatorTool';
 import { WatermarkStudio } from './WatermarkStudio';
+import { WebsiteAuditTool } from './WebsiteAuditTool';
 
 interface ToolDetailPageProps {
   tool: ToolDefinition;
@@ -145,6 +147,10 @@ export function ToolDetailPage({
             showModeTabs={false}
           />
         )}
+
+        {tool.workspace === 'translator' && <TranslatorTool />}
+
+        {tool.workspace === 'site-audit' && <WebsiteAuditTool />}
       </section>
 
       {/* Tool-Specific How-To Guide (Rich Original SEO Content per Tool URL) */}

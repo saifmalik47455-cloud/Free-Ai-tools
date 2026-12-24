@@ -53,10 +53,26 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
             {EDITORIAL_GUIDES.map((guide) => (
               <article
                 key={guide.id}
-                className="flex flex-col justify-between rounded-2xl border border-[#C8D6DE] bg-white p-6 transition-colors hover:border-[#B0C4CF] dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#326270]"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white transition-colors hover:border-[#B0C4CF] dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#326270]"
               >
-                <div>
-                  <div className="flex items-center gap-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
+                {guide.coverImage && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedGuide(guide)}
+                    className="block aspect-[16/9] w-full cursor-pointer overflow-hidden bg-[#DCE7EC] text-left dark:bg-[#122933]"
+                    aria-label={`Read guide: ${guide.title}`}
+                  >
+                    <img
+                      src={guide.coverImage}
+                      alt={guide.coverAlt || guide.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                    />
+                  </button>
+                )}
+                <div className="flex flex-1 flex-col justify-between p-6">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
                     <span className="font-serif tabular-nums text-[#284C5E] dark:text-[#B5CCD6]">
                       {guide.index}
                     </span>
@@ -81,15 +97,16 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
                   </p>
                 </div>
 
-                <div className="mt-6 border-t border-[#DCE6EC] pt-4 dark:border-[#18353F]">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedGuide(guide)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0B1F29] transition-colors hover:text-[#0F766E] dark:text-[#ECFDF5] dark:hover:text-[#2DD4BF]"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Read full guide</span>
-                  </button>
+                  <div className="mt-6 border-t border-[#DCE6EC] pt-4 dark:border-[#18353F]">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedGuide(guide)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0B1F29] transition-colors hover:text-[#0F766E] dark:text-[#ECFDF5] dark:hover:text-[#2DD4BF]"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Read full guide</span>
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}
@@ -246,6 +263,15 @@ export function TrustAndSeoSections({ onNavigate }: TrustAndSeoSectionsProps) {
             </div>
 
             <div className="p-6 sm:p-8">
+              {selectedGuide.coverImage && (
+                <div className="mb-6 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#DCE7EC] dark:border-[#18353F] dark:bg-[#122933]">
+                  <img
+                    src={selectedGuide.coverImage}
+                    alt={selectedGuide.coverAlt || selectedGuide.title}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              )}
               <h2
                 id="guide-modal-title"
                 className="font-display text-balance text-2xl font-bold tracking-tight text-[#0B1F29] sm:text-3xl dark:text-white"

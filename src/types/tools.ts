@@ -18,7 +18,13 @@ export type ActiveRoute =
 
 export type ToolCategory = 'All' | 'Image Studio' | 'AI Writing' | 'SEO & Growth' | 'Utilities';
 
-export type WorkspaceKind = 'image-studio' | 'watermark' | 'ai-writer' | 'seo-utility';
+export type WorkspaceKind =
+  | 'image-studio'
+  | 'watermark'
+  | 'ai-writer'
+  | 'seo-utility'
+  | 'translator'
+  | 'site-audit';
 
 export type ImageStudioMode = 'enhance' | 'upscale' | 'compress' | 'resize' | 'convert' | 'palette';
 
@@ -137,6 +143,8 @@ export interface EditorialGuide {
   readTime: string;
   title: string;
   excerpt: string;
+  coverImage?: string;
+  coverAlt?: string;
   sections: {
     heading: string;
     body: string;
@@ -158,6 +166,7 @@ export interface CommunityBlogPost {
   excerpt: string;
   content: string;
   coverImage?: string;
+  coverAlt?: string;
   publishedAt: string;
   readTime: string;
 }

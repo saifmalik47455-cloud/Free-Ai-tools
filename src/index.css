@@ -8,6 +8,111 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* ================================================================
+   Multi-Color Theme System (Light & Dark Modes)
+   Users can switch instantly via the header Color Theme picker
+   ================================================================ */
+:root,
+html[data-color-theme="emerald"] {
+  --kf-bg: #eaf0f3;
+  --kf-bg-hero: #e4edf1;
+  --kf-accent: #0f766e;
+  --kf-accent-2: #0284c7;
+  --kf-accent-hover: #0d9488;
+  --kf-accent-2-hover: #0ea5e9;
+  --kf-accent-dark: #2dd4bf;
+  --kf-accent-2-dark: #38bdf8;
+  --kf-accent-soft: #e6f7f5;
+  --kf-accent-border: #99dfd7;
+  --kf-dark-bg: #061015;
+  --kf-hero-g1: rgba(13, 148, 136, 0.16);
+  --kf-hero-g2: rgba(2, 132, 199, 0.14);
+  --kf-dark-hero-g1: rgba(20, 184, 166, 0.22);
+  --kf-dark-hero-g2: rgba(14, 165, 233, 0.18);
+  --kf-scroll: rgba(15, 118, 110, 0.35);
+  --kf-scroll-hover: rgba(15, 118, 110, 0.65);
+}
+
+html[data-color-theme="sapphire"] {
+  --kf-bg: #eaf0f8;
+  --kf-bg-hero: #e1eaf6;
+  --kf-accent: #1d4ed8;
+  --kf-accent-2: #0284c7;
+  --kf-accent-hover: #2563eb;
+  --kf-accent-2-hover: #0ea5e9;
+  --kf-accent-dark: #60a5fa;
+  --kf-accent-2-dark: #38bdf8;
+  --kf-accent-soft: #e8f1ff;
+  --kf-accent-border: #a8c9fb;
+  --kf-dark-bg: #060d18;
+  --kf-hero-g1: rgba(29, 78, 216, 0.15);
+  --kf-hero-g2: rgba(2, 132, 199, 0.14);
+  --kf-dark-hero-g1: rgba(59, 130, 246, 0.24);
+  --kf-dark-hero-g2: rgba(14, 165, 233, 0.18);
+  --kf-scroll: rgba(29, 78, 216, 0.35);
+  --kf-scroll-hover: rgba(29, 78, 216, 0.65);
+}
+
+html[data-color-theme="violet"] {
+  --kf-bg: #f0edf7;
+  --kf-bg-hero: #eae5f5;
+  --kf-accent: #6d28d9;
+  --kf-accent-2: #c026d3;
+  --kf-accent-hover: #7c3aed;
+  --kf-accent-2-hover: #d946ef;
+  --kf-accent-dark: #a78bfa;
+  --kf-accent-2-dark: #e879f9;
+  --kf-accent-soft: #f3ecff;
+  --kf-accent-border: #cfb8fa;
+  --kf-dark-bg: #0d0816;
+  --kf-hero-g1: rgba(109, 40, 217, 0.15);
+  --kf-hero-g2: rgba(192, 38, 211, 0.12);
+  --kf-dark-hero-g1: rgba(139, 92, 246, 0.24);
+  --kf-dark-hero-g2: rgba(217, 70, 239, 0.16);
+  --kf-scroll: rgba(109, 40, 217, 0.35);
+  --kf-scroll-hover: rgba(109, 40, 217, 0.65);
+}
+
+html[data-color-theme="copper"] {
+  --kf-bg: #f3ece7;
+  --kf-bg-hero: #efe4dc;
+  --kf-accent: #b45309;
+  --kf-accent-2: #e11d48;
+  --kf-accent-hover: #d97706;
+  --kf-accent-2-hover: #f43f5e;
+  --kf-accent-dark: #fbbf24;
+  --kf-accent-2-dark: #fb7185;
+  --kf-accent-soft: #fef3e2;
+  --kf-accent-border: #f6c989;
+  --kf-dark-bg: #140c08;
+  --kf-hero-g1: rgba(180, 83, 9, 0.16);
+  --kf-hero-g2: rgba(225, 29, 72, 0.12);
+  --kf-dark-hero-g1: rgba(245, 158, 11, 0.2);
+  --kf-dark-hero-g2: rgba(244, 63, 94, 0.15);
+  --kf-scroll: rgba(180, 83, 9, 0.35);
+  --kf-scroll-hover: rgba(180, 83, 9, 0.65);
+}
+
+html[data-color-theme="forest"] {
+  --kf-bg: #eaf1ec;
+  --kf-bg-hero: #e2ede5;
+  --kf-accent: #15803d;
+  --kf-accent-2: #0f766e;
+  --kf-accent-hover: #16a34a;
+  --kf-accent-2-hover: #0d9488;
+  --kf-accent-dark: #4ade80;
+  --kf-accent-2-dark: #2dd4bf;
+  --kf-accent-soft: #e7f8ed;
+  --kf-accent-border: #9ae0b4;
+  --kf-dark-bg: #07120b;
+  --kf-hero-g1: rgba(21, 128, 61, 0.15);
+  --kf-hero-g2: rgba(15, 118, 110, 0.13);
+  --kf-dark-hero-g1: rgba(34, 197, 94, 0.2);
+  --kf-dark-hero-g2: rgba(20, 184, 166, 0.16);
+  --kf-scroll: rgba(21, 128, 61, 0.35);
+  --kf-scroll-hover: rgba(21, 128, 61, 0.65);
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
@@ -17,12 +122,12 @@
   }
 
   body {
-    background-color: #eaf0f3;
+    background-color: var(--kf-bg);
     color: #0b1f29;
   }
 
   .dark body {
-    background-color: #061015;
+    background-color: var(--kf-dark-bg);
     color: #ecfdf5;
   }
 
@@ -35,28 +140,94 @@
   }
 }
 
-/* Executive Emerald-Teal & Ocean Mist hero backdrop (distinctive, rich, non-cream) */
+/* Global accent theme overrides so every tool, button, badge, and link recolors instantly */
+html[data-color-theme] .bg-\[\#EAF0F3\] {
+  background-color: var(--kf-bg);
+}
+html[data-color-theme] .bg-\[\#EAF0F3\]\/95 {
+  background-color: color-mix(in srgb, var(--kf-bg) 95%, transparent);
+}
+html.dark[data-color-theme] .dark\:bg-\[\#061015\] {
+  background-color: var(--kf-dark-bg);
+}
+html.dark[data-color-theme] .dark\:bg-\[\#061015\]\/95 {
+  background-color: color-mix(in srgb, var(--kf-dark-bg) 95%, transparent);
+}
+html[data-color-theme] .bg-\[\#0F766E\] {
+  background-color: var(--kf-accent);
+}
+html[data-color-theme] .hover\:bg-\[\#0F766E\]:hover,
+html[data-color-theme] .hover\:bg-\[\#115E59\]:hover {
+  background-color: var(--kf-accent-hover);
+}
+html[data-color-theme] .text-\[\#0F766E\],
+html[data-color-theme] .text-\[\#115E59\] {
+  color: var(--kf-accent);
+}
+html[data-color-theme] .hover\:text-\[\#0F766E\]:hover,
+html[data-color-theme] .group:hover .group-hover\:text-\[\#0F766E\] {
+  color: var(--kf-accent-hover);
+}
+html.dark[data-color-theme] .dark\:text-\[\#2DD4BF\],
+html.dark[data-color-theme] .dark\:text-\[\#5EEAD4\] {
+  color: var(--kf-accent-dark);
+}
+html.dark[data-color-theme] .dark\:hover\:text-\[\#2DD4BF\]:hover,
+html.dark[data-color-theme] .group:hover .dark\:group-hover\:text-\[\#2DD4BF\] {
+  color: var(--kf-accent-dark);
+}
+html[data-color-theme] .bg-\[\#E6F7F5\] {
+  background-color: var(--kf-accent-soft);
+}
+html[data-color-theme] .border-\[\#0F766E\],
+html[data-color-theme] .focus\:border-\[\#0F766E\]:focus {
+  border-color: var(--kf-accent);
+}
+html[data-color-theme] .border-\[\#99DFD7\] {
+  border-color: var(--kf-accent-border);
+}
+html[data-color-theme] .from-\[\#0F766E\] {
+  --tw-gradient-from: var(--kf-accent);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+html[data-color-theme] .to-\[\#0284C7\] {
+  --tw-gradient-to: var(--kf-accent-2);
+}
+html[data-color-theme] .hover\:from-\[\#0D9488\]:hover {
+  --tw-gradient-from: var(--kf-accent-hover);
+}
+html[data-color-theme] .hover\:to-\[\#0EA5E9\]:hover {
+  --tw-gradient-to: var(--kf-accent-2-hover);
+}
+html[data-color-theme] .accent-\[\#0F766E\] {
+  accent-color: var(--kf-accent);
+}
+html[data-color-theme] .focus-visible\:outline-\[\#0F766E\]:focus-visible {
+  outline-color: var(--kf-accent);
+}
+
+/* Dynamic themed hero backdrop */
 .studio-hero-bg {
-  background-color: #e4edf1;
+  background-color: var(--kf-bg-hero);
   background-image:
-    radial-gradient(65% 58% at 15% 0%, rgba(13, 148, 136, 0.16) 0%, transparent 62%),
-    radial-gradient(58% 50% at 88% 8%, rgba(2, 132, 199, 0.14) 0%, transparent 60%),
+    radial-gradient(65% 58% at 15% 0%, var(--kf-hero-g1) 0%, transparent 62%),
+    radial-gradient(58% 50% at 88% 8%, var(--kf-hero-g2) 0%, transparent 60%),
     linear-gradient(to right, rgba(11, 31, 41, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(11, 31, 41, 0.045) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 42px 42px, 42px 42px;
 }
 
 .dark .studio-hero-bg {
-  background-color: #061015;
+  background-color: var(--kf-dark-bg);
   background-image:
-    radial-gradient(62% 55% at 18% 0%, rgba(20, 184, 166, 0.22) 0%, transparent 60%),
-    radial-gradient(55% 48% at 85% 6%, rgba(14, 165, 233, 0.18) 0%, transparent 58%),
-    linear-gradient(to right, rgba(45, 212, 191, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(45, 212, 191, 0.055) 1px, transparent 1px);
+    radial-gradient(62% 55% at 18% 0%, var(--kf-dark-hero-g1) 0%, transparent 60%),
+    radial-gradient(55% 48% at 85% 6%, var(--kf-dark-hero-g2) 0%, transparent 58%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 42px 42px, 42px 42px;
 }
 
-/* Elevated crisp teal-slate cards */
+/* Elevated crisp cards */
 .studio-card {
   box-shadow:
     0 1px 2px rgba(11, 31, 41, 0.05),
@@ -65,23 +236,23 @@
 
 .studio-card:hover {
   box-shadow:
-    0 2px 8px rgba(15, 118, 110, 0.12),
+    0 2px 8px color-mix(in srgb, var(--kf-accent) 16%, transparent),
     0 20px 38px -18px rgba(11, 31, 41, 0.24);
 }
 
 .dark .studio-card {
   box-shadow:
-    0 0 0 1px rgba(45, 212, 191, 0.07) inset,
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
     0 14px 32px -18px rgba(0, 0, 0, 0.88);
 }
 
 .dark .studio-card:hover {
   box-shadow:
-    0 0 0 1px rgba(45, 212, 191, 0.3) inset,
-    0 22px 42px -18px rgba(13, 148, 136, 0.28);
+    0 0 0 1px color-mix(in srgb, var(--kf-accent-dark) 35%, transparent) inset,
+    0 22px 42px -18px color-mix(in srgb, var(--kf-accent) 30%, transparent);
 }
 
-/* Polished teal-ocean scrollbar */
+/* Smooth themed scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -92,12 +263,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(15, 118, 110, 0.35);
+  background: var(--kf-scroll);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(15, 118, 110, 0.65);
+  background: var(--kf-scroll-hover);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,9 +1,11 @@
 import 'dotenv/config';
 import express from 'express';
+import dns from 'node:dns/promises';
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { GoogleGenAI } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -63,6 +65,7 @@ interface StoredBlogPost {
   excerpt: string;
   content: string;
   coverImage?: string;
+  coverAlt?: string;
   publishedAt: string;
   readTime: string;
 }
@@ -96,7 +99,8 @@ Using a simple three-step workflow made an immediate difference:
 3. Export as WebP at 82% quality with descriptive kebab-case filenames and factual alt text.
 
 Within two weeks of re-indexing, mobile LCP dropped to 1.4 seconds and organic impressions in Google Images increased steadily. You can run this exact pipeline inside Kinoform Tools without installing desktop software.`,
-    coverImage: '/src/assets/images/tool_sample_product_1798129503849.jpg',
+    coverImage: '/src/assets/images/blog_cwv_speed_1798130631353.jpg',
+    coverAlt: 'Laptop displaying a fast WebP image gallery webpage with a 98 page speed score indicator',
     publishedAt: '2026-11-18',
     readTime: '3 min read',
   },
@@ -115,7 +119,8 @@ Before submitting your domain to Google AdSense, Adsterra, or Monetag, verify th
 - Pair every interactive tool with human-readable tutorials, realistic benchmarks, and an FAQ section backed by valid Schema.org JSON-LD.
 - Ensure robots.txt and sitemap.xml are reachable and every route sets a distinct title tag and meta description.
 - Encourage genuine community engagement through moderated comments and guest tutorials with proper rel="ugc" attribution links.`,
-    coverImage: '/src/assets/images/tool_seo_workspace_1798129506288.jpg',
+    coverImage: '/src/assets/images/blog_adsense_layout_1798130634627.jpg',
+    coverAlt: 'Ultrawide monitor showing an AdSense-ready digital publisher magazine webpage layout',
     publishedAt: '2026-11-24',
     readTime: '4 min read',
   },
@@ -130,7 +135,8 @@ Before submitting your domain to Google AdSense, Adsterra, or Monetag, verify th
     content: `Heavy automatic filters often crush skin texture and push saturation too far. For creator portraits and LinkedIn or YouTube avatars, subtle calibration consistently outperforms aggressive presets.
 
 Start by nudging exposure slightly upward (+4 to +8) to brighten midtones, add gentle local contrast (+12 to +16) for depth, and keep warmth near +4 to avoid orange casts. Finally, drag the Before/After comparison slider back and forth to verify eyes and hair stay crisp without halos.`,
-    coverImage: '/src/assets/images/tool_sample_portrait_1798129504871.jpg',
+    coverImage: '/src/assets/images/blog_backlink_seo_1798130634046.jpg',
+    coverAlt: 'Two laptops and a tablet displaying interconnected webpage article layouts for photography and SEO blogs',
     publishedAt: '2026-12-01',
     readTime: '3 min read',
   },
@@ -171,7 +177,19 @@ function loadCommunityStore(): { blogs: StoredBlogPost[]; comments: StoredCommen
     if (fs.existsSync(COMMUNITY_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(COMMUNITY_FILE, 'utf-8'));
       if (Array.isArray(parsed.blogs) && Array.isArray(parsed.comments)) {
-        return parsed;
+        const seedById = new Map(SEED_BLOGS.map((b) => [b.id, b]));
+        const hydratedBlogs = parsed.blogs.map((blog: StoredBlogPost) => {
+          const seed = seedById.get(blog.id);
+          if (seed) {
+            return {
+              ...blog,
+              coverImage: seed.coverImage,
+              coverAlt: seed.coverAlt,
+            };
+          }
+          return blog;
+        });
+        return { blogs: hydratedBlogs, comments: parsed.comments };
       }
     }
   } catch {
@@ -253,6 +271,8 @@ async function createServer() {
       'youtube-seo-optimizer',
       'social-caption-generator',
       'keyword-density-analyzer',
+      'ai-language-translator',
+      'website-seo-audit',
     ];
     const imageSlugs = [
       'studio-headphones-watch-product',
@@ -317,7 +337,8 @@ ${routes
   });
 
   app.post('/api/community/blogs', (req, res) => {
-    const { title, category, authorName, authorWebsite, content, coverImage } = req.body ?? {};
+    const { title, category, authorName, authorWebsite, content, coverImage, coverAlt } =
+      req.body ?? {};
 
     if (typeof title !== 'string' || title.trim().length < 5) {
       res.status(400).json({ error: 'Blog title must be at least 5 characters long.' });
@@ -371,6 +392,10 @@ ${routes
       excerpt: cleanContent.replace(/\s+/g, ' ').slice(0, 175) + (cleanContent.length > 175 ? '...' : ''),
       content: cleanContent,
       coverImage: safeCover,
+      coverAlt:
+        typeof coverAlt === 'string' && coverAlt.trim()
+          ? coverAlt.trim().slice(0, 160)
+          : title.trim().slice(0, 140),
       publishedAt: new Date().toISOString().split('T')[0],
       readTime: `${Math.max(1, Math.ceil(words / 200))} min read`,
     };
@@ -488,16 +513,15 @@ ${routes
       ].join('\n');
 
       const ai = getGeminiClient();
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: composedPrompt,
-        config: {
-          systemInstruction,
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        },
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        input: composedPrompt,
+        system_instruction: systemInstruction,
+        generation_config: { thinking_level: 'low' },
+        store: false,
       });
 
-      const text = response.text?.trim();
+      const text = interaction.output_text?.trim();
       if (!text) {
         res.status(502).json({ error: 'No output was returned by the AI model. Please retry.' });
         return;
@@ -517,99 +541,670 @@ ${routes
     }
   });
 
-  // AI Image Vision Analyzer & Smart Auto-Enhance Advisor Endpoint
-  app.post('/api/ai/analyze-image', async (req, res) => {
+  // AI Language Translator Endpoint (20+ languages including Urdu, Roman Urdu, Arabic & Hindi)
+  app.post("/api/ai/translate", async (req, res) => {
     try {
-      const { imageBase64, mimeType, language } = req.body ?? {};
-
-      if (typeof imageBase64 !== 'string' || !imageBase64.trim()) {
-        res.status(400).json({ error: 'Please upload an image before running AI analysis.' });
+      const { text, sourceLang, targetLang, tone } = req.body ?? {};
+      if (typeof text !== "string" || text.trim().length < 1) {
+        res.status(400).json({ error: "Please enter text to translate." });
+        return;
+      }
+      if (text.length > 5000) {
+        res.status(400).json({ error: "Text exceeds the 5,000-character limit." });
+        return;
+      }
+      if (typeof targetLang !== "string" || !targetLang.trim()) {
+        res.status(400).json({ error: "Please select a target language." });
         return;
       }
 
-      const allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-      const safeMime =
-        typeof mimeType === 'string' && allowedMimes.includes(mimeType)
-          ? mimeType
-          : 'image/jpeg';
-
-      const safeLanguage =
-        typeof language === 'string' && language.trim() ? language.trim() : 'English';
+      const safeSource =
+        typeof sourceLang === "string" && sourceLang.trim() && sourceLang !== "auto"
+          ? sourceLang.trim()
+          : "Auto-detect";
+      const safeTarget = targetLang.trim().slice(0, 60);
+      const safeTone =
+        typeof tone === "string" && tone.trim() ? tone.trim().slice(0, 40) : "Natural";
 
       const ai = getGeminiClient();
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: {
-          parts: [
-            {
-              inlineData: {
-                mimeType: safeMime,
-                data: imageBase64,
-              },
+      const interaction = await ai.interactions.create({
+        model: "gemini-helium",
+        system_instruction:
+          "You are a professional multilingual translator. Translate accurately while preserving meaning, formatting, line breaks, and natural phrasing. For Urdu use proper Urdu script. For Roman Urdu use natural Latin-script Urdu. Return valid JSON only matching the schema.",
+        input: "Source language: " + safeSource + "\nTarget language: " + safeTarget + "\nTone: " + safeTone + "\n\nText to translate:\n" + text.trim(),
+        generation_config: { thinking_level: "low" },
+        store: false,
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: {
+            type: "object",
+            properties: {
+              detectedLanguage: { type: "string" },
+              translation: { type: "string" },
             },
-            {
-              text: `Inspect this photograph as a senior photo retoucher and technical SEO specialist.
-1. Recommend subtle, natural image enhancement adjustments (keep them balanced, never over-cooked):
-   - exposure: integer from -25 to 25 (0 is unchanged)
-   - contrast: integer from -20 to 35
-   - saturation: integer from -20 to 30
-   - sharpness: integer from 10 to 65
-   - warmth: integer from -20 to 20
-2. Write an accurate, descriptive SEO alt text (max 125 chars), a clean kebab-case SEO filename slug (no extension), a short lighting/quality assessment, a ready-to-post social caption in ${safeLanguage}, 8 relevant hashtags, and a detailed visual description prompt.`,
-            },
-          ],
+            required: ["detectedLanguage", "translation"],
+          },
         },
-        config: {
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
+      });
+
+      const raw = interaction.output_text?.trim();
+      if (!raw) {
+        res.status(502).json({ error: "No translation was returned. Please retry." });
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      res.json({
+        detectedLanguage: String(parsed.detectedLanguage || safeSource),
+        translation: String(parsed.translation || ""),
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Unable to translate text right now.";
+      const status = message.includes("429") || message.includes("RESOURCE_EXHAUSTED") ? 429 : 500;
+      res.status(status).json({ error: message });
+    }
+  });
+
+  // SSRF Guard Helpers for Website Audit
+  const isBlockedIp = (ip: string): boolean => {
+    const clean = ip.toLowerCase().trim();
+    if (net.isIPv4(clean)) {
+      const parts = clean.split(".").map(Number);
+      if (parts.length !== 4 || parts.some((n) => Number.isNaN(n))) return true;
+      const [a, b] = parts;
+      if (a === 0 || a === 10 || a === 127) return true;
+      if (a === 169 && b === 254) return true;
+      if (a === 172 && b >= 16 && b <= 31) return true;
+      if (a === 192 && b === 168) return true;
+      if (a === 100 && b >= 64 && b <= 127) return true;
+      if (a >= 224) return true;
+      return false;
+    }
+    if (net.isIPv6(clean)) {
+      if (clean === "::" || clean === "::1") return true;
+      if (clean.startsWith("fc") || clean.startsWith("fd")) return true;
+      if (
+        clean.startsWith("fe8") ||
+        clean.startsWith("fe9") ||
+        clean.startsWith("fea") ||
+        clean.startsWith("feb")
+      ) {
+        return true;
+      }
+      if (clean.startsWith("::ffff:")) return isBlockedIp(clean.slice(7));
+      return false;
+    }
+    return true;
+  };
+
+  const validatePublicUrl = async (raw: string): Promise<URL> => {
+    const trimmed = raw.trim();
+    const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : "https://" + trimmed;
+    const parsed = new URL(withProtocol);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      throw new Error("Only http:// and https:// public website URLs can be audited.");
+    }
+    const host = parsed.hostname.toLowerCase();
+    if (
+      !host ||
+      host === "localhost" ||
+      host.endsWith(".local") ||
+      host.endsWith(".internal") ||
+      host.endsWith(".localhost") ||
+      host === "metadata.google.internal"
+    ) {
+      throw new Error("Local or internal hostnames cannot be audited.");
+    }
+    if (net.isIP(host)) {
+      if (isBlockedIp(host)) {
+        throw new Error("Private or loopback IP addresses cannot be audited.");
+      }
+      return parsed;
+    }
+    const records = await dns.lookup(host, { all: true });
+    if (!records.length || records.some((r) => isBlockedIp(r.address))) {
+      throw new Error("This hostname does not resolve to a public internet address.");
+    }
+    return parsed;
+  };
+
+  const stripHtmlText = (html: string): string =>
+    html
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  const extractAttr = (tag: string, name: string): string => {
+    const regex = new RegExp(name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i");
+    const match = tag.match(regex);
+    return (match?.[1] ?? match?.[2] ?? match?.[3] ?? "").trim();
+  };
+
+  // Live Website SEO, Performance, Security & Accessibility Audit Endpoint
+  app.post("/api/audit", async (req, res) => {
+    try {
+      const rawUrl = req.body?.url;
+      if (typeof rawUrl !== "string" || rawUrl.trim().length < 3 || rawUrl.length > 2048) {
+        res.status(400).json({ error: "Please enter a valid website URL (e.g., https://example.com)." });
+        return;
+      }
+
+      let currentUrl = await validatePublicUrl(rawUrl);
+      const requestedUrl = currentUrl.toString();
+      const startTime = Date.now();
+      let redirects = 0;
+      let response: Response | null = null;
+
+      for (let hop = 0; hop <= 3; hop++) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        try {
+          const attempt = await fetch(currentUrl.toString(), {
+            method: "GET",
+            redirect: "manual",
+            signal: controller.signal,
+            headers: {
+              "User-Agent": "KinoformSiteAudit/1.0 (+https://web.dev)",
+              Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+            },
+          });
+          if ([301, 302, 303, 307, 308].includes(attempt.status)) {
+            const loc = attempt.headers.get("location");
+            if (!loc || hop === 3) {
+              response = attempt;
+              break;
+            }
+            const nextUrl = new URL(loc, currentUrl).toString();
+            currentUrl = await validatePublicUrl(nextUrl);
+            redirects++;
+            continue;
+          }
+          response = attempt;
+          break;
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
+      if (!response) {
+        res.status(502).json({ error: "Could not reach the target website." });
+        return;
+      }
+
+      const responseTimeMs = Math.max(1, Date.now() - startTime);
+      const rawBuffer = await response.arrayBuffer();
+      const maxBytes = 1_500_000;
+      const truncated = rawBuffer.byteLength > maxBytes;
+      const slice = truncated ? rawBuffer.slice(0, maxBytes) : rawBuffer;
+      const html = new TextDecoder("utf-8", { fatal: false }).decode(slice);
+      const htmlSizeKb = Number((rawBuffer.byteLength / 1024).toFixed(1));
+      const finalUrl = currentUrl.toString();
+      const isHttps = currentUrl.protocol === "https:";
+
+      const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      const title = titleMatch ? stripHtmlText(titleMatch[1]).slice(0, 200) : "";
+      const metaTags = html.match(/<meta\b[^>]*>/gi) ?? [];
+      let description = "";
+      let robots = "";
+      let viewport = "";
+      let hasOpenGraph = false;
+      let hasTwitterCard = false;
+
+      for (const tag of metaTags) {
+        const name = extractAttr(tag, "name").toLowerCase();
+        const prop = extractAttr(tag, "property").toLowerCase();
+        const content = extractAttr(tag, "content");
+        if (name === "description" && content && !description) description = content;
+        if (name === "robots" && content && !robots) robots = content;
+        if (name === "viewport" && content && !viewport) viewport = content;
+        if (prop.startsWith("og:")) hasOpenGraph = true;
+        if (name.startsWith("twitter:")) hasTwitterCard = true;
+      }
+
+      const linkTags = html.match(/<link\b[^>]*>/gi) ?? [];
+      let canonical = "";
+      for (const tag of linkTags) {
+        if (extractAttr(tag, "rel").toLowerCase() === "canonical") {
+          canonical = extractAttr(tag, "href");
+          break;
+        }
+      }
+      const stylesheetTags = linkTags.filter(
+        (tag) => extractAttr(tag, "rel").toLowerCase() === "stylesheet"
+      ).length;
+      const scriptTags = (html.match(/<script\b[^>]*>/gi) ?? []).length;
+      const hasSchemaJsonLd = /application\/ld\+json/i.test(html);
+      const htmlTagMatch = html.match(/<html\b[^>]*>/i);
+      const lang = htmlTagMatch ? extractAttr(htmlTagMatch[0], "lang") : "";
+
+      const h1Count = (html.match(/<h1\b[^>]*>/gi) ?? []).length;
+      const h2Count = (html.match(/<h2\b[^>]*>/gi) ?? []).length;
+      const imgTags = html.match(/<img\b[^>]*>/gi) ?? [];
+      const imagesMissingAlt = imgTags.filter(
+        (tag) => !/\balt\s*=/i.test(tag) || extractAttr(tag, "alt") === ""
+      ).length;
+
+      const anchorTags = html.match(/<a\b[^>]*>/gi) ?? [];
+      let internalLinks = 0;
+      let externalLinks = 0;
+      for (const tag of anchorTags) {
+        const href = extractAttr(tag, "href");
+        if (
+          !href ||
+          href.startsWith("#") ||
+          href.startsWith("mailto:") ||
+          href.startsWith("tel:") ||
+          href.startsWith("javascript:")
+        ) {
+          continue;
+        }
+        try {
+          const resolved = new URL(href, currentUrl);
+          if (resolved.hostname === currentUrl.hostname) internalLinks++;
+          else externalLinks++;
+        } catch {
+          // Ignore malformed href
+        }
+      }
+
+      const textBody = stripHtmlText(html);
+      const wordCount = textBody ? textBody.split(/\s+/).length : 0;
+
+      const hsts = Boolean(response.headers.get("strict-transport-security"));
+      const csp = Boolean(response.headers.get("content-security-policy"));
+      const xContentTypeOptions =
+        (response.headers.get("x-content-type-options") || "").toLowerCase() === "nosniff";
+      const frameProtection =
+        Boolean(response.headers.get("x-frame-options")) ||
+        /frame-ancestors/i.test(response.headers.get("content-security-policy") || "");
+      const referrerPolicy = Boolean(response.headers.get("referrer-policy"));
+
+      type AuditCheckItem = {
+        id: string;
+        category: "SEO" | "Performance" | "Security" | "Accessibility";
+        status: "pass" | "warn" | "fail";
+        label: string;
+        detail: string;
+      };
+      const checks: AuditCheckItem[] = [
+        {
+          id: "title",
+          category: "SEO",
+          status: !title ? "fail" : title.length >= 25 && title.length <= 68 ? "pass" : "warn",
+          label: "Page Title Tag",
+          detail: !title
+            ? "No <title> tag found. Add a descriptive 50-60 character title."
+            : "Found \"" + title.slice(0, 75) + "\" (" + title.length + " chars; ideal is 30-65 chars).",
+        },
+        {
+          id: "meta-desc",
+          category: "SEO",
+          status: !description
+            ? "fail"
+            : description.length >= 70 && description.length <= 165
+              ? "pass"
+              : "warn",
+          label: "Meta Description",
+          detail: !description
+            ? "Missing meta description. Add a 120-160 character summary for Google snippets."
+            : description.length + " characters found (ideal is 120-160 characters).",
+        },
+        {
+          id: "h1",
+          category: "SEO",
+          status: h1Count === 1 ? "pass" : h1Count === 0 ? "fail" : "warn",
+          label: "H1 Heading Structure",
+          detail:
+            h1Count === 1
+              ? "Exactly 1 primary <h1> heading detected."
+              : h1Count === 0
+                ? "No <h1> heading found on the page."
+                : h1Count + " <h1> headings found. Aim for a single clear main heading.",
+        },
+        {
+          id: "canonical",
+          category: "SEO",
+          status: canonical ? "pass" : "warn",
+          label: "Canonical URL Tag",
+          detail: canonical ? "Canonical set to " + canonical : "No canonical link tag found.",
+        },
+        {
+          id: "social",
+          category: "SEO",
+          status: hasOpenGraph && hasTwitterCard ? "pass" : "warn",
+          label: "OpenGraph & Social Cards",
+          detail:
+            hasOpenGraph && hasTwitterCard
+              ? "Both OpenGraph and Twitter Card metadata detected."
+              : hasOpenGraph
+                ? "OpenGraph present, Twitter Card tags missing."
+                : "Add og:title, og:description, og:image, and Twitter card meta tags.",
+        },
+        {
+          id: "schema",
+          category: "SEO",
+          status: hasSchemaJsonLd ? "pass" : "warn",
+          label: "Structured Data (JSON-LD)",
+          detail: hasSchemaJsonLd
+            ? "Schema.org JSON-LD markup detected."
+            : "No JSON-LD structured data detected.",
+        },
+        {
+          id: "robots-index",
+          category: "SEO",
+          status: /noindex/i.test(robots) ? "fail" : "pass",
+          label: "Search Indexing Directive",
+          detail: /noindex/i.test(robots)
+            ? "Page contains noindex directive (" + robots + ")."
+            : robots
+              ? "Robots directive: " + robots
+              : "No blocking noindex directive found.",
+        },
+        {
+          id: "ttfb",
+          category: "Performance",
+          status: responseTimeMs <= 900 ? "pass" : responseTimeMs <= 2200 ? "warn" : "fail",
+          label: "Server Response Speed",
+          detail: "Fetched in " + responseTimeMs + " ms (target under 900 ms).",
+        },
+        {
+          id: "html-size",
+          category: "Performance",
+          status: htmlSizeKb <= 150 ? "pass" : htmlSizeKb <= 400 ? "warn" : "fail",
+          label: "HTML Document Size",
+          detail: htmlSizeKb + " KB HTML payload" + (truncated ? " (capped at 1.5 MB)." : "."),
+        },
+        {
+          id: "redirects",
+          category: "Performance",
+          status: redirects <= 1 ? "pass" : "warn",
+          label: "Redirect Chain",
+          detail: redirects + " HTTP redirect(s) followed.",
+        },
+        {
+          id: "http-status",
+          category: "Performance",
+          status: response.status >= 200 && response.status < 300 ? "pass" : "fail",
+          label: "HTTP Status Code",
+          detail: "Server returned HTTP " + response.status + ".",
+        },
+        {
+          id: "https",
+          category: "Security",
+          status: isHttps ? "pass" : "fail",
+          label: "HTTPS Encryption",
+          detail: isHttps ? "Site loads securely over HTTPS." : "Site is not using HTTPS.",
+        },
+        {
+          id: "hsts",
+          category: "Security",
+          status: hsts ? "pass" : "warn",
+          label: "HSTS Header",
+          detail: hsts
+            ? "Strict-Transport-Security header present."
+            : "Consider enabling Strict-Transport-Security header.",
+        },
+        {
+          id: "csp",
+          category: "Security",
+          status: csp ? "pass" : "warn",
+          label: "Content-Security-Policy",
+          detail: csp ? "CSP header is configured." : "No Content-Security-Policy header detected.",
+        },
+        {
+          id: "nosniff",
+          category: "Security",
+          status: xContentTypeOptions ? "pass" : "warn",
+          label: "X-Content-Type-Options",
+          detail: xContentTypeOptions
+            ? "nosniff protection enabled."
+            : "Missing X-Content-Type-Options: nosniff header.",
+        },
+        {
+          id: "referrer",
+          category: "Security",
+          status: referrerPolicy ? "pass" : "warn",
+          label: "Referrer-Policy Header",
+          detail: referrerPolicy
+            ? "Referrer-Policy configured (" + response.headers.get("referrer-policy") + ")."
+            : "Consider adding a Referrer-Policy header.",
+        },
+        {
+          id: "viewport",
+          category: "Accessibility",
+          status: viewport ? "pass" : "fail",
+          label: "Mobile Viewport Meta",
+          detail: viewport
+            ? "Responsive viewport meta tag detected."
+            : "Missing <meta name=\"viewport\"> for mobile devices.",
+        },
+        {
+          id: "lang",
+          category: "Accessibility",
+          status: lang ? "pass" : "warn",
+          label: "HTML Language Attribute",
+          detail: lang
+            ? "<html lang=\"" + lang + "\"> attribute detected."
+            : "Add a lang attribute (e.g. lang=\"en\") on the <html> tag.",
+        },
+        {
+          id: "img-alt",
+          category: "Accessibility",
+          status: imagesMissingAlt === 0 ? "pass" : imagesMissingAlt <= 2 ? "warn" : "fail",
+          label: "Image ALT Text Coverage",
+          detail:
+            imgTags.length === 0
+              ? "No <img> tags found in raw HTML."
+              : imagesMissingAlt === 0
+                ? "All " + imgTags.length + " image(s) include ALT attributes."
+                : imagesMissingAlt + " of " + imgTags.length + " image(s) are missing descriptive ALT text.",
+        },
+      ];
+
+      const scoreCategory = (cat: AuditCheckItem["category"]): number => {
+        const items = checks.filter((c) => c.category === cat);
+        if (!items.length) return 100;
+        const total = items.reduce(
+          (sum, c) => sum + (c.status === "pass" ? 100 : c.status === "warn" ? 60 : 15),
+          0
+        );
+        return Math.round(total / items.length);
+      };
+
+      const scores = {
+        seo: scoreCategory("SEO"),
+        performance: scoreCategory("Performance"),
+        security: scoreCategory("Security"),
+        accessibility: scoreCategory("Accessibility"),
+      };
+      const overallScore = Math.round(
+        scores.seo * 0.35 + scores.performance * 0.25 + scores.security * 0.2 + scores.accessibility * 0.2
+      );
+
+      res.json({
+        requestedUrl,
+        finalUrl,
+        statusCode: response.status,
+        redirects,
+        responseTimeMs,
+        htmlSizeKb,
+        isHttps,
+        overallScore,
+        scores,
+        metadata: {
+          title,
+          titleLength: title.length,
+          description,
+          descriptionLength: description.length,
+          canonical,
+          robots,
+          viewport,
+          lang,
+          hasOpenGraph,
+          hasTwitterCard,
+          hasSchemaJsonLd,
+        },
+        content: {
+          h1Count,
+          h2Count,
+          wordCount,
+          totalImages: imgTags.length,
+          imagesMissingAlt,
+          internalLinks,
+          externalLinks,
+          scriptTags,
+          stylesheetTags,
+        },
+        securityHeaders: {
+          hsts,
+          csp,
+          xContentTypeOptions,
+          frameProtection,
+          referrerPolicy,
+        },
+        checks,
+        auditedAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : "Unable to audit this website.";
+      const isAbort = error instanceof Error && error.name === "AbortError";
+      const isClientErr =
+        msg.includes("http://") ||
+        msg.includes("Local or internal") ||
+        msg.includes("Private or loopback") ||
+        msg.includes("public internet") ||
+        msg.includes("Invalid URL");
+      res.status(isClientErr ? 400 : isAbort ? 504 : 502).json({
+        error: isAbort ? "The website took too long to respond (10s timeout)." : msg,
+      });
+    }
+  });
+
+  // AI Prioritized Fix Plan for Website Audit
+  app.post("/api/audit/ai-tips", async (req, res) => {
+    try {
+      const { url, overallScore, scores, responseTimeMs, htmlSizeKb, issues } = req.body ?? {};
+      if (typeof url !== "string" || !url.trim()) {
+        res.status(400).json({ error: "Missing audit URL context." });
+        return;
+      }
+      const ai = getGeminiClient();
+      const interaction = await ai.interactions.create({
+        model: "gemini-helium",
+        system_instruction:
+          "You are a senior technical SEO and web performance engineer. Produce a crisp, practical, prioritized action plan (5-7 numbered steps) tailored specifically to the reported audit issues. No fluff.",
+        input:
+          "Website: " + url.slice(0, 300) +
+          "\nOverall Score: " + (Number(overallScore) || 0) + "/100" +
+          "\nCategory Scores: " + JSON.stringify(scores ?? {}) +
+          "\nResponse Time: " + (Number(responseTimeMs) || 0) + " ms" +
+          "\nHTML Size: " + (Number(htmlSizeKb) || 0) + " KB" +
+          "\nIssues Found:\n" + (Array.isArray(issues) ? issues.slice(0, 15).join("\n") : "None reported"),
+        generation_config: { thinking_level: "low" },
+        store: false,
+      });
+      const tips = interaction.output_text?.trim();
+      if (!tips) {
+        res.status(502).json({ error: "No AI recommendations were returned." });
+        return;
+      }
+      res.json({ tips });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Unable to generate AI audit recommendations.";
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // AI Image Vision Analyzer & Smart Auto-Enhance Advisor Endpoint
+  app.post("/api/ai/analyze-image", async (req, res) => {
+    try {
+      const { imageBase64, mimeType, language } = req.body ?? {};
+      if (typeof imageBase64 !== "string" || !imageBase64.trim()) {
+        res.status(400).json({ error: "Please upload an image before running AI analysis." });
+        return;
+      }
+      const allowedMimes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+      const safeMime =
+        typeof mimeType === "string" && allowedMimes.includes(mimeType)
+          ? mimeType
+          : "image/jpeg";
+      const safeLanguage =
+        typeof language === "string" && language.trim() ? language.trim() : "English";
+
+      const ai = getGeminiClient();
+      const interaction = await ai.interactions.create({
+        model: "gemini-helium",
+        input: [
+          {
+            type: "image",
+            mime_type: safeMime,
+            data: imageBase64,
+          },
+          {
+            type: "text",
+            text:
+              "Inspect this photograph as a senior photo retoucher and technical SEO specialist.\n" +
+              "1. Recommend subtle, natural image enhancement adjustments (exposure -25..25, contrast -20..35, saturation -20..30, sharpness 10..65, warmth -20..20).\n" +
+              "2. Write an accurate, descriptive SEO alt text (max 125 chars), kebab-case SEO filename slug (no extension), short lighting assessment, social caption in " + safeLanguage + ", 8 relevant hashtags, and a visual description prompt.",
+          },
+        ],
+        generation_config: { thinking_level: "low" },
+        store: false,
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: {
+            type: "object",
             properties: {
               adjustments: {
-                type: Type.OBJECT,
+                type: "object",
                 properties: {
-                  exposure: { type: Type.INTEGER },
-                  contrast: { type: Type.INTEGER },
-                  saturation: { type: Type.INTEGER },
-                  sharpness: { type: Type.INTEGER },
-                  warmth: { type: Type.INTEGER },
+                  exposure: { type: "integer" },
+                  contrast: { type: "integer" },
+                  saturation: { type: "integer" },
+                  sharpness: { type: "integer" },
+                  warmth: { type: "integer" },
                 },
-                required: ['exposure', 'contrast', 'saturation', 'sharpness', 'warmth'],
+                required: ["exposure", "contrast", "saturation", "sharpness", "warmth"],
               },
-              assessment: { type: Type.STRING },
-              seoAltText: { type: Type.STRING },
-              seoFilename: { type: Type.STRING },
-              caption: { type: Type.STRING },
+              assessment: { type: "string" },
+              seoAltText: { type: "string" },
+              seoFilename: { type: "string" },
+              caption: { type: "string" },
               hashtags: {
-                type: Type.ARRAY,
-                items: { type: Type.STRING },
+                type: "array",
+                items: { type: "string" },
               },
-              visualPrompt: { type: Type.STRING },
+              visualPrompt: { type: "string" },
             },
             required: [
-              'adjustments',
-              'assessment',
-              'seoAltText',
-              'seoFilename',
-              'caption',
-              'hashtags',
-              'visualPrompt',
+              "adjustments",
+              "assessment",
+              "seoAltText",
+              "seoFilename",
+              "caption",
+              "hashtags",
+              "visualPrompt",
             ],
           },
         },
       });
 
-      const raw = response.text?.trim();
+      const raw = interaction.output_text?.trim();
       if (!raw) {
-        res.status(502).json({ error: 'The AI vision model returned an empty response.' });
+        res.status(502).json({ error: "The AI vision model returned an empty response." });
         return;
       }
-
-      const parsed = JSON.parse(raw);
-      res.json(parsed);
+      res.json(JSON.parse(raw));
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : 'Unable to analyze the image right now.';
+        error instanceof Error ? error.message : "Unable to analyze the image right now.";
       res.status(500).json({ error: message });
     }
   });

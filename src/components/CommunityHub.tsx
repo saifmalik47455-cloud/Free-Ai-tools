@@ -360,7 +360,7 @@ export function CommunityPreviewBand({
                 <div className="aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
                   <img
                     src={post.coverImage}
-                    alt={post.title}
+                    alt={post.coverAlt || post.title}
                     referrerPolicy="no-referrer"
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
@@ -444,6 +444,7 @@ export function CommunityBlogPage({
   const [authorWebsite, setAuthorWebsite] = useState('');
   const [content, setContent] = useState('');
   const [coverImage, setCoverImage] = useState('');
+  const [coverAlt, setCoverAlt] = useState('');
   const [coverFileName, setCoverFileName] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [polishing, setPolishing] = useState(false);
@@ -562,6 +563,7 @@ export function CommunityBlogPage({
           authorWebsite: authorWebsite.trim(),
           content: content.trim(),
           coverImage: coverImage || undefined,
+          coverAlt: coverAlt.trim() || undefined,
         }),
       });
       const data = await response.json();
@@ -576,6 +578,7 @@ export function CommunityBlogPage({
       setAuthorWebsite('');
       setContent('');
       setCoverImage('');
+      setCoverAlt('');
       setCoverFileName('');
       setComposerOpen(false);
       setSelectedPostId(created.id);
@@ -667,7 +670,7 @@ export function CommunityBlogPage({
             <div className="mt-8 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#DCE7EC] dark:border-[#18353F] dark:bg-[#122933]">
               <img
                 src={selectedPost.coverImage}
-                alt={selectedPost.title}
+                alt={selectedPost.coverAlt || selectedPost.title}
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover"
               />
@@ -866,6 +869,17 @@ export function CommunityBlogPage({
                   <span className="truncate text-xs text-[#5A7A8A]">{coverFileName}</span>
                 )}
               </div>
+              {coverImage && (
+                <input
+                  type="text"
+                  value={coverAlt}
+                  onChange={(e) => setCoverAlt(e.target.value)}
+                  maxLength={140}
+                  placeholder="Describe this image for SEO ALT text (optional)"
+                  aria-label="Cover image ALT text"
+                  className="mt-2 w-full rounded-lg border border-[#B0C4CF] bg-white px-3 py-2 text-xs text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#0B1F29] dark:text-[#ECFDF5]"
+                />
+              )}
             </div>
 
             <div className="sm:col-span-2">
@@ -970,7 +984,7 @@ export function CommunityBlogPage({
                 <div className="aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
                   <img
                     src={post.coverImage}
-                    alt={post.title}
+                    alt={post.coverAlt || post.title}
                     referrerPolicy="no-referrer"
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"

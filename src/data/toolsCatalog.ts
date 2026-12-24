@@ -536,6 +536,64 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'robots-sitemap-generator',
     ],
   },
+  {
+    id: 'ai-translator',
+    slug: 'ai-language-translator',
+    index: '17',
+    name: 'AI Language Translator',
+    category: 'AI Writing',
+    workspace: 'translator',
+    shortDescription:
+      'Translate text accurately across 20+ languages including Urdu, Roman Urdu, Arabic, Hindi, English, and Spanish with RTL display and voice listen.',
+    longDescription:
+      'Translate articles, product descriptions, messages, and website copy across 20+ global and regional languages with natural tone preservation, automatic language detection, proper right-to-left (RTL) Urdu/Arabic formatting, speech playback, and one-click copy or download.',
+    howToSteps: [
+      'Choose your source language (or Auto Detect) and target language such as Urdu, English, or Arabic.',
+      'Paste or type your text and select a Natural, Formal, Casual, or SEO-Friendly tone.',
+      'Click Translate Now, then listen, copy, swap languages, or download the translated file.',
+    ],
+    seoTitle: 'Free AI Language Translator — Urdu, English, Roman Urdu & 20+ Languages',
+    seoDescription:
+      'Translate accurately between English, Urdu, Roman Urdu, Arabic, Hindi, Spanish, French, and 20+ languages with RTL support and instant voice playback.',
+    processingLabel: 'Multilingual AI',
+    coverImage: '/src/assets/images/tool_language_translator_1798130685257.jpg',
+    coverAlt: 'Modern laptop showing dual-column multilingual language translator interface on a bright desk',
+    relatedSlugs: [
+      'seo-blog-writer',
+      'social-caption-generator',
+      'website-seo-audit',
+      'keyword-density-analyzer',
+    ],
+  },
+  {
+    id: 'website-audit',
+    slug: 'website-seo-audit',
+    index: '18',
+    name: 'Website SEO & Speed Audit',
+    category: 'SEO & Growth',
+    workspace: 'site-audit',
+    shortDescription:
+      'Paste any public website URL to run a live SEO, response speed, HTTPS security headers, meta tag, and image ALT accessibility audit.',
+    longDescription:
+      'Check how healthy any website really is. Enter a public URL to measure live response time, HTML payload weight, HTTPS and security headers, title and meta description length, H1/H2 hierarchy, missing image ALT attributes, OpenGraph tags, and JSON-LD schema—plus an optional AI-generated prioritized fix plan.',
+    howToSteps: [
+      'Paste any public website URL starting with https:// or a domain name.',
+      'Review your live 0–100 score across SEO, Speed & Weight, Security Headers, and Accessibility.',
+      'Filter critical warnings, download the full report, or generate a step-by-step AI Fix Plan.',
+    ],
+    seoTitle: 'Free Website SEO, Speed & Security Audit Tool — Kinoform Tools',
+    seoDescription:
+      'Run an instant website audit checking SEO meta tags, response speed, HTTPS security headers, H1 structure, image ALT tags, OpenGraph, and schema markup.',
+    processingLabel: 'Live Site Scanner',
+    coverImage: '/src/assets/images/blog_audit_translate_1798130635243.jpg',
+    coverAlt: 'Desktop monitor displaying live website SEO audit score ring and technical checklist bars',
+    relatedSlugs: [
+      'google-serp-preview',
+      'robots-sitemap-generator',
+      'ai-meta-schema-generator',
+      'keyword-density-analyzer',
+    ],
+  },
 ];
 
 export const GALLERY_IMAGES: GalleryImageItem[] = [
@@ -897,6 +955,8 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
     title: 'How Image Enhancement & WebP Compression Directly Improve Google Rankings',
     excerpt:
       'Uncompressed hero images are the number-one cause of slow Largest Contentful Paint (LCP). Learn the exact resolution, sharpening, and WebP budget that keeps pages crisp and fast.',
+    coverImage: '/src/assets/images/blog_cwv_speed_1798130631353.jpg',
+    coverAlt: 'Modern laptop displaying a fast-loading WebP image gallery webpage with a 98 page speed score gauge',
     sections: [
       {
         heading: 'Why Core Web Vitals Reward Properly Sized Visuals',
@@ -925,6 +985,8 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
     title: 'Building a Tool Website That Passes Google AdSense, Adsterra & Monetag Review',
     excerpt:
       'Thin single-button utility pages routinely get rejected for "Low Value Content." Here is the architectural blueprint for turning a multi-tool site into an approvable publisher.',
+    coverImage: '/src/assets/images/blog_adsense_layout_1798130634627.jpg',
+    coverAlt: 'Ultrawide monitor displaying a structured digital publisher magazine webpage layout on a tidy studio desk',
     sections: [
       {
         heading: 'Give Every Tool Its Own Dedicated SEO Page',
@@ -953,6 +1015,8 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
     title: 'White-Hat Backlink Strategy: Earning Natural Links to Free Online Tools',
     excerpt:
       'Free browser tools and community guest blogs are reliable link magnets. Discover how creators earn editorial links from tutorials, newsletters, and resource directories.',
+    coverImage: '/src/assets/images/blog_backlink_seo_1798130634046.jpg',
+    coverAlt: 'Two open laptops and a tablet displaying interconnected webpage article layouts for white-hat SEO link building',
     sections: [
       {
         heading: 'Why Resource Pages Link to No-Signup Utilities',
