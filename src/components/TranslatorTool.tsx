@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Volume2,
 } from 'lucide-react';
+import { loadAppSettings, type AppSettings } from '../lib/settings';
 
 interface TranslationHistoryItem {
   id: string;
@@ -68,6 +69,12 @@ const SPEECH_LANG_MAP: Record<string, string> = {
 
 const QUICK_SAMPLES = [
   {
+    label: 'EN → Arabic',
+    source: 'English',
+    target: 'Arabic',
+    text: 'Fast, secure websites earn higher rankings and build instant trust with every customer across Saudi Arabia and the Gulf.',
+  },
+  {
     label: 'EN → Urdu',
     source: 'English',
     target: 'Urdu',
@@ -85,21 +92,18 @@ const QUICK_SAMPLES = [
     target: 'English',
     text: 'Meri website ki speed tez karni hai aur Google search ranking behtar banani hai.',
   },
-  {
-    label: 'EN → Arabic',
-    source: 'English',
-    target: 'Arabic',
-    text: 'Fast websites rank higher and deliver a better experience on every mobile device.',
-  },
 ];
 
 const HISTORY_KEY = 'kinoform_translator_history';
 
 export function TranslatorTool() {
   const [sourceLang, setSourceLang] = useState('English');
-  const [targetLang, setTargetLang] = useState('Urdu');
+  const [targetLang, setTargetLang] = useState(() => loadAppSettings().defaultLanguage || 'Urdu');
   const [tone, setTone] = useState('Natural');
-  const [sourceText, setSourceText] = useState(QUICK_SAMPLES[0].text);
+  const [sourceText, setSourceText] = useState(() => {
+    const initialTarget = loadAppSettings().defaultLanguage || 'Urdu';
+    return initialTarget === 'Arabic' ? QUICK_SAMPLES[0].text : QUICK_SAMPLES[1].text;
+  });
   const [translatedText, setTranslatedText] = useState('');
   const [detectedLanguage, setDetectedLanguage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -117,6 +121,17 @@ export function TranslatorTool() {
     }
     return [];
   });
+
+  useEffect(() => {
+    const handleSettingsChange = (event: Event) => {
+      const detail = (event as CustomEvent<AppSettings>).detail;
+      if (detail?.defaultLanguage && LANGUAGES.some((l) => l.code === detail.defaultLanguage)) {
+        setTargetLang(detail.defaultLanguage);
+      }
+    };
+    window.addEventListener('kinoform-settings-changed', handleSettingsChange);
+    return () => window.removeEventListener('kinoform-settings-changed', handleSettingsChange);
+  }, []);
 
   useEffect(() => {
     try {
@@ -152,10 +167,14 @@ export function TranslatorTool() {
     setError('');
     setDetectedLanguage('');
 
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 18000);
+
     try {
       const response = await fetch('/api/ai/translate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           text: cleaned,
           sourceLang,
@@ -188,8 +207,13 @@ export function TranslatorTool() {
         ...prev.slice(0, 5),
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to reach translation service.');
+      if (err instanceof Error && err.name === 'AbortError') {
+        setError('Translation timed out after 18 seconds. Please click Translate Now to retry.');
+      } else {
+        setError(err instanceof Error ? err.message : 'Unable to reach translation service.');
+      }
     } finally {
+      window.clearTimeout(timer);
       setIsLoading(false);
     }
   };

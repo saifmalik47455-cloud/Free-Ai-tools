@@ -115,12 +115,15 @@ export function ThemePicker({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Colors menu (${current.name})`}
-        className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap py-1 text-[13px] font-medium transition-colors xl:text-sm hover:text-[#0B1F29] dark:hover:text-[#ECFDF5] ${
-          open ? 'text-[#0B1F29] dark:text-white' : 'text-[#426273] dark:text-[#84A5B4]'
+        title={`Theme color: ${current.name}`}
+        className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border px-2.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
+          open
+            ? 'border-[#0F766E]/50 bg-white text-[#0B1F29] dark:border-[#2DD4BF]/50 dark:bg-[#122933] dark:text-white'
+            : 'border-[#C4D4DC] bg-white/80 text-[#284C5E] hover:border-[#9EB5C1] hover:bg-white hover:text-[#0B1F29] dark:border-[#1E414E] dark:bg-[#0C1C23] dark:text-[#D4E6EB] dark:hover:border-[#326270] dark:hover:text-white'
         }`}
       >
         <span
-          className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-black/15 shadow-xs"
+          className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-black/15"
           style={{
             background: `linear-gradient(135deg, ${current.swatchPrimary}, ${current.swatchSecondary})`,
           }}
@@ -128,7 +131,7 @@ export function ThemePicker({
         />
         <span>Colors</span>
         <ChevronDown
-          className={`h-3.5 w-3.5 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+          className={`h-3.5 w-3.5 opacity-70 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -137,11 +140,11 @@ export function ThemePicker({
         <div
           role="menu"
           aria-label="Website colors and background themes"
-          className="absolute right-0 z-50 mt-3 w-64 overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white p-2.5 shadow-xl shadow-[#0B1F29]/15 dark:border-[#18353F] dark:bg-[#0C1C23] dark:shadow-black/60"
+          className="absolute right-0 z-50 mt-3 w-64 overflow-hidden rounded-2xl border border-[#C4D4DC] bg-white p-2.5 shadow-xl shadow-[#0B1F29]/15 dark:border-[#1E414E] dark:bg-[#0B1A21] dark:shadow-black/60"
         >
           <div className="flex items-center justify-between px-2 pt-1 pb-2">
-            <p className="text-[11px] font-bold tracking-wide text-[#0B1F29] uppercase dark:text-white">
-              Background &amp; Theme Colors
+            <p className="text-xs font-semibold text-[#0B1F29] dark:text-white">
+              Website &amp; Background Colors
             </p>
           </div>
           <div className="space-y-1">

@@ -10,6 +10,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { SAMPLE_PHOTOS } from '../data/toolsCatalog';
+import { loadAppSettings, type AppSettings } from '../lib/settings';
 import type {
   AiVisionAnalysis,
   ColorSwatch,
@@ -40,14 +41,14 @@ const PRESETS: { id: string; label: string; values: ImageAdjustments }[] = [
     label: 'HDR Clarity Pro',
     values: {
       autoLevels: true,
-      exposure: 6,
-      shadows: 24,
-      contrast: 26,
-      clarity: 58,
-      sharpness: 52,
-      vibrance: 24,
-      warmth: 4,
-      vignette: 10,
+      exposure: 10,
+      shadows: 30,
+      contrast: 32,
+      clarity: 66,
+      sharpness: 60,
+      vibrance: 30,
+      warmth: 6,
+      vignette: 12,
       grayscale: false,
     },
   },
@@ -134,8 +135,8 @@ export function ImageStudio({
   initialImageName,
   showModeTabs = false,
 }: ImageStudioProps) {
-  const defaultSample =
-    activeMode === 'enhance' ? SAMPLE_PHOTOS[3] : SAMPLE_PHOTOS[0];
+  const initialSettings = loadAppSettings();
+  const defaultSample = SAMPLE_PHOTOS[0];
 
   const [sourceUrl, setSourceUrl] = useState<string>(
     initialImageUrl || defaultSample.url
@@ -159,9 +160,11 @@ export function ImageStudio({
         : 'original'
   );
   const [outputFormat, setOutputFormat] = useState<OutputFormat>(
-    activeMode === 'compress' || activeMode === 'convert' ? 'image/webp' : 'image/webp'
+    activeMode === 'compress' ? 'image/webp' : initialSettings.defaultOutputFormat
   );
-  const [quality, setQuality] = useState<number>(activeMode === 'compress' ? 76 : 88);
+  const [quality, setQuality] = useState<number>(
+    activeMode === 'compress' ? 74 : initialSettings.defaultImageQuality
+  );
   const [jpgBgHex, setJpgBgHex] = useState<string>('#ffffff');
 
   const [beforeUrl, setBeforeUrl] = useState<string>('');
@@ -213,6 +216,20 @@ export function ImageStudio({
     } else if (activeMode === 'enhance') {
       setResizePreset('original');
     }
+  }, [activeMode]);
+
+  // Listen to live Settings updates (format & quality)
+  useEffect(() => {
+    const onSettings = (event: Event) => {
+      const next = (event as CustomEvent<AppSettings>).detail;
+      if (!next) return;
+      if (activeMode !== 'compress') {
+        setOutputFormat(next.defaultOutputFormat);
+        setQuality(next.defaultImageQuality);
+      }
+    };
+    window.addEventListener('kinoform-settings-changed', onSettings);
+    return () => window.removeEventListener('kinoform-settings-changed', onSettings);
   }, [activeMode]);
 
   const runProcessing = useCallback(
@@ -339,11 +356,14 @@ export function ImageStudio({
 
     setIsAnalyzingAi(true);
     setAiError('');
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 15000);
     try {
       const { base64, mimeType } = prepareImageForAiVision(img);
       const response = await fetch('/api/ai/analyze-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           imageBase64: base64,
           mimeType,
@@ -372,9 +392,14 @@ export function ImageStudio({
       }));
     } catch (err) {
       setAiError(
-        err instanceof Error ? err.message : 'Unable to reach the AI vision service.'
+        err instanceof Error && err.name === 'AbortError'
+          ? 'AI Vision request timed out. Please retry or use one of the instant presets.'
+          : err instanceof Error
+            ? err.message
+            : 'Unable to reach the AI vision service.'
       );
     } finally {
+      window.clearTimeout(timer);
       setIsAnalyzingAi(false);
     }
   };
@@ -567,8 +592,9 @@ export function ImageStudio({
                     max={100}
                     value={splitPercent}
                     aria-label="Drag to compare original before and enhanced after image"
+                    onInput={(e) => setSplitPercent(Number((e.target as HTMLInputElement).value))}
                     onChange={(e) => setSplitPercent(Number(e.target.value))}
-                    className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+                    className="absolute inset-0 h-full w-full cursor-ew-resize touch-none opacity-0"
                   />
                 </>
               ) : (

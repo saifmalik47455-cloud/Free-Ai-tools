@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Code2, Copy, Download, Image as ImageIcon, Loader2, Sparkles, Upload } from 'lucide-react';
 import { SAMPLE_PHOTOS } from '../data/toolsCatalog';
+import { loadAppSettings, type AppSettings } from '../lib/settings';
 
 type FrameStyle = 'plain' | 'web-card' | 'browser';
 type TargetFormat = 'image/webp' | 'image/jpeg' | 'image/png';
@@ -15,11 +16,11 @@ interface WebPreset {
 
 const WEB_PRESETS: WebPreset[] = [
   { id: 'og', label: 'Hero / OG Banner', width: 1200, height: 630, hint: '1200×630 (1.91:1)' },
-  { id: 'blog', label: 'Blog Cover 16:9', width: 1280, height: 720, hint: '1280×720 (HD)' },
-  { id: 'card', label: 'Web Card 16:10', width: 800, height: 500, hint: '800×500 (Fast)' },
+  { id: 'blog', label: 'Blog Cover 16:9', width: 1200, height: 675, hint: '1200×675 (16:9)' },
+  { id: 'card', label: 'Web Card 16:9', width: 800, height: 450, hint: '800×450 (Fast)' },
   { id: 'square', label: 'Square Feed', width: 1080, height: 1080, hint: '1080×1080 (1:1)' },
   { id: 'portrait', label: 'Mobile / Pin', width: 1080, height: 1350, hint: '1080×1350 (4:5)' },
-  { id: 'icon', label: 'Site Icon / Logo', width: 512, height: 512, hint: '512×512 (PWA)' },
+  { id: 'custom', label: 'Custom Size', width: 1200, height: 675, hint: 'Enter W × H px' },
 ];
 
 function slugifyName(name: string): string {
@@ -58,13 +59,16 @@ function drawRoundedRect(
 }
 
 export function WebPageImageConverter() {
+  const initialSettings = loadAppSettings();
   const [sourceUrl, setSourceUrl] = useState<string>(SAMPLE_PHOTOS[0].url);
   const [originalName, setOriginalName] = useState<string>('studio-headphones-showcase.jpg');
   const [originalBytes, setOriginalBytes] = useState<number>(0);
   const [presetId, setPresetId] = useState<string>('blog');
+  const [customWidth, setCustomWidth] = useState<number>(1200);
+  const [customHeight, setCustomHeight] = useState<number>(675);
   const [frameStyle, setFrameStyle] = useState<FrameStyle>('browser');
-  const [format, setFormat] = useState<TargetFormat>('image/webp');
-  const [quality, setQuality] = useState<number>(84);
+  const [format, setFormat] = useState<TargetFormat>(initialSettings.defaultOutputFormat);
+  const [quality, setQuality] = useState<number>(initialSettings.defaultImageQuality);
   const [seoFilename, setSeoFilename] = useState<string>('studio-headphones-webpage-cover');
   const [altText, setAltText] = useState<string>(
     'Optimized webpage hero banner displaying matte wireless headphones on a minimalist studio desk'
@@ -83,7 +87,26 @@ export function WebPageImageConverter() {
   const loadedImageRef = useRef<HTMLImageElement | null>(null);
   const blobUrlRef = useRef<string>('');
 
-  const activePreset = WEB_PRESETS.find((p) => p.id === presetId) || WEB_PRESETS[1];
+  useEffect(() => {
+    const onSettings = (event: Event) => {
+      const next = (event as CustomEvent<AppSettings>).detail;
+      if (!next) return;
+      setFormat(next.defaultOutputFormat);
+      setQuality(next.defaultImageQuality);
+    };
+    window.addEventListener('kinoform-settings-changed', onSettings);
+    return () => window.removeEventListener('kinoform-settings-changed', onSettings);
+  }, []);
+
+  const basePreset = WEB_PRESETS.find((p) => p.id === presetId) || WEB_PRESETS[1];
+  const activePreset =
+    presetId === 'custom'
+      ? {
+          ...basePreset,
+          width: Math.min(2400, Math.max(200, Math.round(customWidth || 1200))),
+          height: Math.min(2400, Math.max(200, Math.round(customHeight || 675))),
+        }
+      : basePreset;
   const ext = format === 'image/webp' ? 'webp' : format === 'image/jpeg' ? 'jpg' : 'png';
 
   const renderCanvas = useCallback(() => {
@@ -302,12 +325,15 @@ export function WebPageImageConverter() {
     if (!canvas) return;
     setAiLoading(true);
     setAiError('');
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 15000);
     try {
       const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
       const base64 = dataUrl.split(',')[1];
       const response = await fetch('/api/ai/analyze-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           imageBase64: base64,
           mimeType: 'image/jpeg',
@@ -319,8 +345,15 @@ export function WebPageImageConverter() {
       if (data.seoAltText) setAltText(String(data.seoAltText));
       if (data.seoFilename) setSeoFilename(slugifyName(String(data.seoFilename)));
     } catch (err) {
-      setAiError(err instanceof Error ? err.message : 'Unable to reach AI analyzer.');
+      setAiError(
+        err instanceof Error && err.name === 'AbortError'
+          ? 'AI ALT text timed out. Please try again or type your ALT text manually.'
+          : err instanceof Error
+            ? err.message
+            : 'Unable to reach AI analyzer.'
+      );
     } finally {
+      window.clearTimeout(timer);
       setAiLoading(false);
     }
   };
@@ -448,6 +481,38 @@ export function WebPageImageConverter() {
               </button>
             ))}
           </div>
+          {presetId === 'custom' && (
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+              <div>
+                <label htmlFor="wp-custom-w" className="block text-[11px] font-medium text-[#5A7A8A]">
+                  Width (px)
+                </label>
+                <input
+                  id="wp-custom-w"
+                  type="number"
+                  min={200}
+                  max={2400}
+                  value={customWidth}
+                  onChange={(e) => setCustomWidth(Number(e.target.value))}
+                  className="mt-1 w-full rounded-xl border border-[#B0C4CF] bg-white px-3 py-1.5 font-mono text-xs text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#08141A] dark:text-[#ECFDF5]"
+                />
+              </div>
+              <div>
+                <label htmlFor="wp-custom-h" className="block text-[11px] font-medium text-[#5A7A8A]">
+                  Height (px)
+                </label>
+                <input
+                  id="wp-custom-h"
+                  type="number"
+                  min={200}
+                  max={2400}
+                  value={customHeight}
+                  onChange={(e) => setCustomHeight(Number(e.target.value))}
+                  className="mt-1 w-full rounded-xl border border-[#B0C4CF] bg-white px-3 py-1.5 font-mono text-xs text-[#0B1F29] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#08141A] dark:text-[#ECFDF5]"
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         <div>

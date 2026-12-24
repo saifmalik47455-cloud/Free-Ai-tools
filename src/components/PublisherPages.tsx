@@ -132,15 +132,18 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
               What You Can Use on Kinoform Tools
             </h2>
             <p>
-              Our platform brings together 16 dedicated tool pages across Image Studio (AI Photo
-              Enhancer with live Before/After split view, 2× HD Upscaler, WebP Compressor, Social
-              Media &amp; OpenGraph Resizer, Watermark Studio, Format Converter, and Color Palette
-              Extractor), AI Writing (SEO Blog Post Writer, YouTube SEO Pack, Social Caption Studio),
-              SEO &amp; Growth (Meta &amp; JSON-LD Architect, Google SERP Preview, Robots.txt &amp;
-              XML Sitemap Builder, Backlink Outreach Writer, Backlink Embed Widget), and Readability
-              Utilities—plus a 10-photo Image Gallery where every photograph has its own SEO page,
-              a Community Blog, an interactive Google Maps Location Explorer, and a connected Google
-              Workspace Hub.
+              Our platform brings together 21 dedicated tool pages across Image Studio (AI Photo
+              Enhancer with live Before/After split view, Web Page Image Converter, 2× HD Upscaler,
+              WebP Compressor, Social Media &amp; OpenGraph Resizer, Watermark Studio, Format
+              Converter, and Color Palette Extractor), AI Writing &amp; Translation (AI Language
+              Translator with 20+ languages including Arabic &amp; Urdu RTL, SEO Blog Post Writer,
+              YouTube SEO Pack, and Social Caption Studio), SEO &amp; Growth (Live Website SEO
+              &amp; Speed Audit, Off-Page SEO Toolkit, Technical SEO Suite, Meta &amp; JSON-LD
+              Architect, Google SERP Preview, Robots.txt &amp; XML Sitemap Builder, Backlink
+              Outreach Writer, and Backlink Embed Widget), and Readability Utilities—plus a
+              14-photo Image Gallery where every photograph has its own SEO page, a Free Stock
+              Photos &amp; Videos library, a Community Blog, an interactive Google Maps Location
+              Explorer, and a connected Google Workspace Hub.
             </p>
 
             <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">

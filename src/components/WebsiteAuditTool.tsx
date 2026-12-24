@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -10,6 +10,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Wrench,
   XCircle,
 } from 'lucide-react';
 
@@ -19,6 +20,7 @@ interface AuditCheck {
   status: 'pass' | 'warn' | 'fail';
   label: string;
   detail: string;
+  fix?: string;
 }
 
 interface WebsiteAuditReport {
@@ -71,6 +73,9 @@ interface WebsiteAuditReport {
   auditedAt: string;
 }
 
+const LAST_REPORT_KEY = 'kinoform_last_audit_report';
+const HISTORY_KEY = 'kinoform_audit_history';
+
 function getScoreTone(score: number): { ring: string; text: string; bg: string; label: string } {
   if (score >= 85) {
     return {
@@ -100,12 +105,39 @@ export function WebsiteAuditTool() {
   const [urlInput, setUrlInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const [report, setReport] = useState<WebsiteAuditReport | null>(null);
+  const [report, setReport] = useState<WebsiteAuditReport | null>(() => {
+    try {
+      const saved = window.localStorage.getItem(LAST_REPORT_KEY);
+      return saved ? (JSON.parse(saved) as WebsiteAuditReport) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [history, setHistory] = useState<string[]>(() => {
+    try {
+      const saved = window.localStorage.getItem(HISTORY_KEY);
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed.slice(0, 5) : [];
+    } catch {
+      return [];
+    }
+  });
   const [activeFilter, setActiveFilter] = useState<'all' | 'fail' | 'warn' | 'pass'>('all');
   const [aiTips, setAiTips] = useState('');
+  const [aiSource, setAiSource] = useState<'ai' | 'instant' | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copiedFixId, setCopiedFixId] = useState<string | null>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (report && !urlInput) {
+      setUrlInput(report.finalUrl);
+    }
+    // Only prefill once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const runAudit = async (rawUrl: string) => {
     const trimmed = rawUrl.trim();
@@ -117,6 +149,7 @@ export function WebsiteAuditTool() {
     setIsLoading(true);
     setError('');
     setAiTips('');
+    setAiSource(null);
     setAiError('');
 
     try {
@@ -125,22 +158,48 @@ export function WebsiteAuditTool() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: trimmed }),
       });
+
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('The audit endpoint returned an unexpected response. Please try again.');
+      }
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data.error || 'Could not audit this website right now.');
       }
-      setReport(data as WebsiteAuditReport);
+
+      const nextReport = data as WebsiteAuditReport;
+      setReport(nextReport);
       setActiveFilter('all');
+      setUrlInput(nextReport.finalUrl);
+
+      try {
+        window.localStorage.setItem(LAST_REPORT_KEY, JSON.stringify(nextReport));
+        setHistory((prev) => {
+          const updated = [
+            nextReport.finalUrl,
+            ...prev.filter((u) => u !== nextReport.finalUrl),
+          ].slice(0, 5);
+          window.localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
+          return updated;
+        });
+      } catch {
+        // Ignore storage quota issues
+      }
+
+      window.setTimeout(() => {
+        resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
     } catch (err) {
-      setReport(null);
       setError(err instanceof Error ? err.message : 'Unable to reach the audit service.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleFormSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    event.stopPropagation();
     void runAudit(urlInput);
   };
 
@@ -165,11 +224,12 @@ export function WebsiteAuditTool() {
       });
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || 'Could not generate AI fix recommendations.');
+        throw new Error(data.error || 'Could not generate fix recommendations.');
       }
       setAiTips(String(data.tips || ''));
+      setAiSource(data.source === 'ai' ? 'ai' : 'instant');
     } catch (err) {
-      setAiError(err instanceof Error ? err.message : 'Unable to generate AI recommendations.');
+      setAiError(err instanceof Error ? err.message : 'Unable to generate recommendations.');
     } finally {
       setAiLoading(false);
     }
@@ -186,11 +246,15 @@ export function WebsiteAuditTool() {
       `Description (${r.metadata.descriptionLength} chars): ${r.metadata.description || 'Missing'}`,
       `Images: ${r.content.totalImages} total, ${r.content.imagesMissingAlt} missing ALT`,
       '',
-      '--- Detailed Checks ---',
-      ...r.checks.map((c) => `[${c.status.toUpperCase()}] (${c.category}) ${c.label} — ${c.detail}`),
+      '--- Detailed Checks & Fixes ---',
+      ...r.checks.flatMap((c) =>
+        c.fix
+          ? [`[${c.status.toUpperCase()}] (${c.category}) ${c.label} — ${c.detail}`, `  FIX: ${c.fix.replace(/\n/g, ' ')}`]
+          : [`[${c.status.toUpperCase()}] (${c.category}) ${c.label} — ${c.detail}`]
+      ),
     ];
     if (aiTips) {
-      lines.push('', '--- AI Action Plan ---', aiTips);
+      lines.push('', '--- Prioritized Action Plan ---', aiTips);
     }
     return lines.join('\n');
   };
@@ -201,6 +265,16 @@ export function WebsiteAuditTool() {
       await navigator.clipboard.writeText(buildTextReport(report));
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Ignore clipboard failure
+    }
+  };
+
+  const handleCopyFix = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedFixId(id);
+      window.setTimeout(() => setCopiedFixId(null), 1800);
     } catch {
       // Ignore clipboard failure
     }
@@ -229,21 +303,25 @@ export function WebsiteAuditTool() {
   const warnCount = report?.checks.filter((c) => c.status === 'warn').length ?? 0;
   const passCount = report?.checks.filter((c) => c.status === 'pass').length ?? 0;
 
+  const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
+
   return (
     <div className="space-y-6">
       {/* URL Input Bar */}
       <form
-        onSubmit={handleSubmit}
+        action="javascript:void(0)"
+        noValidate
+        onSubmit={handleFormSubmit}
         className="rounded-2xl border border-[#C8D6DE] bg-white p-5 shadow-sm sm:p-6 dark:border-[#18353F] dark:bg-[#0C1C23]"
       >
         <label
           htmlFor="audit-url-input"
           className="block text-sm font-semibold text-[#0B1F29] dark:text-white"
         >
-          Enter Any Website URL to Run a Live Audit
+          Enter Any Website URL to Run a Live Audit &amp; Get Ready Fixes
         </label>
         <p className="mt-1 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
-          Inspects HTTPS &amp; security headers, response speed, HTML weight, meta tags, H1/H2 structure, image ALT coverage, OpenGraph, and JSON-LD schema.
+          Inspects HTTPS &amp; security headers, response speed, HTML weight, meta tags, H1/H2 structure, image ALT coverage, OpenGraph, and JSON-LD schema—with copy-paste fixes for every issue found.
         </p>
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
@@ -251,17 +329,27 @@ export function WebsiteAuditTool() {
             <Globe className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#84A5B4]" />
             <input
               id="audit-url-input"
+              name="auditUrl"
               type="text"
               inputMode="url"
+              autoComplete="url"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  void runAudit(urlInput);
+                }
+              }}
               placeholder="https://example.com"
               className="min-h-[46px] w-full rounded-xl border border-[#B0C4CF] bg-white pr-4 pl-10 text-sm text-[#0B1F29] placeholder:text-[#84A5B4] focus:border-[#0F766E] focus:outline-none dark:border-[#244B58] dark:bg-[#08141A] dark:text-[#ECFDF5]"
             />
           </div>
           <button
-            type="submit"
+            type="button"
             disabled={isLoading}
+            onClick={() => void runAudit(urlInput)}
             className="inline-flex min-h-[46px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F766E] to-[#0284C7] px-6 text-sm font-semibold text-white shadow-sm transition-all hover:from-[#0D9488] hover:to-[#0EA5E9] disabled:opacity-60"
           >
             {isLoading ? (
@@ -280,20 +368,43 @@ export function WebsiteAuditTool() {
 
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
           <span className="text-[#5A7A8A] dark:text-[#84A5B4]">Quick test:</span>
-          {['https://example.com', 'https://web.dev'].map((sample) => (
+          {[
+            ...(currentOrigin ? [{ label: 'This Website', url: currentOrigin }] : []),
+            { label: 'example.com', url: 'https://example.com' },
+            { label: 'web.dev', url: 'https://web.dev' },
+          ].map((sample) => (
             <button
-              key={sample}
+              key={sample.url}
               type="button"
               onClick={() => {
-                setUrlInput(sample);
-                void runAudit(sample);
+                setUrlInput(sample.url);
+                void runAudit(sample.url);
               }}
-              className="cursor-pointer rounded-full border border-[#C8D6DE] px-2.5 py-0.5 font-medium text-[#284C5E] hover:border-[#0F766E] hover:text-[#0F766E] dark:border-[#244B58] dark:text-[#B5CCD6] dark:hover:text-[#2DD4BF]"
+              className="cursor-pointer rounded-lg border border-[#C8D6DE] px-2.5 py-1 font-medium text-[#284C5E] transition-colors hover:border-[#0F766E] hover:text-[#0F766E] dark:border-[#244B58] dark:text-[#B5CCD6] dark:hover:text-[#2DD4BF]"
             >
-              {sample.replace('https://', '')}
+              {sample.label}
             </button>
           ))}
         </div>
+
+        {history.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#5A7A8A] dark:text-[#84A5B4]">
+            <span>Recent:</span>
+            {history.slice(0, 3).map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => {
+                  setUrlInput(item);
+                  void runAudit(item);
+                }}
+                className="max-w-[240px] cursor-pointer truncate font-medium underline-offset-4 hover:text-[#0F766E] hover:underline dark:hover:text-[#2DD4BF]"
+              >
+                {item.replace(/^https?:\/\//i, '')}
+              </button>
+            ))}
+          </div>
+        )}
 
         {error && (
           <div
@@ -307,7 +418,7 @@ export function WebsiteAuditTool() {
 
       {/* Audit Results Dashboard */}
       {report && (
-        <div className="space-y-6">
+        <div ref={resultsRef} className="scroll-mt-24 space-y-6">
           {/* Overall Score + 4 Pillars */}
           <div className="rounded-2xl border border-[#C8D6DE] bg-white p-6 shadow-sm dark:border-[#18353F] dark:bg-[#0C1C23]">
             <div className="flex flex-col justify-between gap-4 border-b border-[#DCE6EC] pb-5 md:flex-row md:items-center dark:border-[#18353F]">
@@ -371,7 +482,7 @@ export function WebsiteAuditTool() {
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="font-display text-3xl font-bold text-[#0B1F29] dark:text-white">
+                    <span className="font-display tabular-nums text-3xl font-bold text-[#0B1F29] dark:text-white">
                       {report.overallScore}
                     </span>
                     <span className="text-[10px] font-medium text-[#5A7A8A]">/ 100</span>
@@ -381,7 +492,7 @@ export function WebsiteAuditTool() {
                   <p className={`text-sm font-bold ${getScoreTone(report.overallScore).text}`}>
                     {getScoreTone(report.overallScore).label}
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#426273] dark:text-[#84A5B4]">
+                  <p className="mt-1 tabular-nums text-xs leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                     {passCount} passed · {warnCount} warnings · {failCount} critical
                   </p>
                 </div>
@@ -403,7 +514,7 @@ export function WebsiteAuditTool() {
                     >
                       <div className="flex items-center justify-between text-xs font-semibold">
                         <span className="text-[#284C5E] dark:text-[#B5CCD6]">{metric.label}</span>
-                        <span className={tone.text}>{metric.value}/100</span>
+                        <span className={`tabular-nums ${tone.text}`}>{metric.value}/100</span>
                       </div>
                       <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#D1DEE5] dark:bg-[#15303B]">
                         <div
@@ -437,23 +548,23 @@ export function WebsiteAuditTool() {
                 className="rounded-2xl border border-[#C8D6DE] bg-white p-4 dark:border-[#18353F] dark:bg-[#0C1C23]"
               >
                 <p className="text-xs text-[#5A7A8A] dark:text-[#84A5B4]">{stat.label}</p>
-                <p className="font-display mt-1 text-lg font-bold text-[#0B1F29] dark:text-white">
+                <p className="font-display mt-1 tabular-nums text-lg font-bold text-[#0B1F29] dark:text-white">
                   {stat.value}
                 </p>
               </div>
             ))}
           </div>
 
-          {/* AI Action Plan Box */}
+          {/* Prioritized Fix Plan Box */}
           <div className="rounded-2xl border border-[#99DFD7] bg-[#E6F7F5]/65 p-5 dark:border-[#155E58]/70 dark:bg-[#0B2D2B]/40">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
                 <h4 className="font-display flex items-center gap-2 text-sm font-bold text-[#0B1F29] dark:text-white">
                   <Sparkles className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />
-                  <span>AI Prioritized Fix Plan</span>
+                  <span>Prioritized Fix Plan</span>
                 </h4>
                 <p className="mt-0.5 text-xs text-[#426273] dark:text-[#B5CCD6]">
-                  Turn these audit findings into a clear step-by-step improvement checklist.
+                  Generate a step-by-step action checklist tailored to the issues found above.
                 </p>
               </div>
               <button
@@ -465,12 +576,12 @@ export function WebsiteAuditTool() {
                 {aiLoading ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    <span>Analyzing...</span>
+                    <span>Building Plan...</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="h-3.5 w-3.5" />
-                    <span>{aiTips ? 'Refresh AI Plan' : 'Generate AI Fix Plan'}</span>
+                    <span>{aiTips ? 'Refresh Fix Plan' : 'Generate Fix Plan'}</span>
                   </>
                 )}
               </button>
@@ -479,18 +590,25 @@ export function WebsiteAuditTool() {
               <p className="mt-3 text-xs font-medium text-rose-700 dark:text-rose-300">{aiError}</p>
             )}
             {aiTips && (
-              <div className="mt-4 whitespace-pre-wrap rounded-xl border border-[#C8D6DE] bg-white p-4 text-sm leading-relaxed text-[#193A4A] dark:border-[#18353F] dark:bg-[#0C1C23] dark:text-[#D4E6EB]">
-                {aiTips}
+              <div className="mt-4 rounded-xl border border-[#C8D6DE] bg-white p-4 dark:border-[#18353F] dark:bg-[#0C1C23]">
+                {aiSource === 'instant' && (
+                  <p className="mb-2 text-[11px] font-medium text-[#5A7A8A] dark:text-[#84A5B4]">
+                    Instant technical plan generated from live audit findings
+                  </p>
+                )}
+                <div className="whitespace-pre-wrap text-sm leading-relaxed text-[#193A4A] dark:text-[#D4E6EB]">
+                  {aiTips}
+                </div>
               </div>
             )}
           </div>
 
-          {/* Filterable Checklist */}
+          {/* Filterable Checklist with Instant Copyable Code Fixes */}
           <div className="overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white dark:border-[#18353F] dark:bg-[#0C1C23]">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C8D6DE] p-4 sm:px-6 dark:border-[#18353F]">
               <h4 className="font-display flex items-center gap-2 text-base font-bold text-[#0B1F29] dark:text-white">
                 <ShieldCheck className="h-4.5 w-4.5 text-[#0F766E] dark:text-[#2DD4BF]" />
-                <span>Detailed Audit Checks</span>
+                <span>Detailed Audit Checks &amp; Ready Fixes</span>
               </h4>
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
                 {[
@@ -526,17 +644,48 @@ export function WebsiteAuditTool() {
                     <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-500" />
                   )}
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                       <span className="text-sm font-semibold text-[#0B1F29] dark:text-white">
                         {check.label}
                       </span>
-                      <span className="rounded-md bg-[#E6EFF3] px-2 py-0.5 text-[10px] font-semibold text-[#426273] dark:bg-[#15303B] dark:text-[#84A5B4]">
-                        {check.category}
+                      <span className="text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
+                        · {check.category}
                       </span>
                     </div>
                     <p className="mt-0.5 text-xs leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                       {check.detail}
                     </p>
+
+                    {check.fix && (
+                      <div className="mt-2.5 overflow-hidden rounded-xl border border-[#DCE6EC] bg-[#F2F7F9] dark:border-[#1E414E] dark:bg-[#08141A]">
+                        <div className="flex items-center justify-between border-b border-[#DCE6EC] px-3 py-1.5 dark:border-[#18353F]">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                            <Wrench className="h-3 w-3" aria-hidden="true" />
+                            <span>Recommended Fix</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void handleCopyFix(check.id, check.fix!)}
+                            className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#284C5E] hover:text-[#0F766E] dark:text-[#B5CCD6] dark:hover:text-[#2DD4BF]"
+                          >
+                            {copiedFixId === check.id ? (
+                              <>
+                                <Check className="h-3 w-3 text-emerald-600" />
+                                <span>Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3 w-3" />
+                                <span>Copy Fix</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        <pre className="overflow-x-auto px-3 py-2 font-mono text-[11.5px] leading-relaxed text-[#0E2836] dark:text-[#D4E6EB]">
+                          {check.fix}
+                        </pre>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}

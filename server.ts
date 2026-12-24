@@ -231,6 +231,12 @@ const TOOL_SYSTEM_PROMPTS: Record<string, string> = {
 async function createServer() {
   const app = express();
   app.use(express.json({ limit: '12mb' }));
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'geolocation=(self), microphone=(), camera=()');
+    next();
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
@@ -516,13 +522,19 @@ ${routes
       ].join('\n');
 
       const ai = getGeminiClient();
-      const interaction = await ai.interactions.create({
-        model: 'gemini-helium',
-        input: composedPrompt,
-        system_instruction: systemInstruction,
-        generation_config: { thinking_level: 'low' },
-        store: false,
-      });
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('AI_TIMEOUT')), 18000)
+      );
+      const interaction = await Promise.race([
+        ai.interactions.create({
+          model: 'gemini-3.5-flash-lite',
+          input: composedPrompt,
+          system_instruction: systemInstruction,
+          generation_config: { thinking_level: 'low' },
+          store: false,
+        }),
+        timeoutPromise,
+      ]);
 
       const text = interaction.output_text?.trim();
       if (!text) {
@@ -534,6 +546,10 @@ ${routes
     } catch (error) {
       const message =
         error instanceof Error ? error.message : 'Unexpected server error while generating content.';
+      if (message === 'AI_TIMEOUT') {
+        res.status(504).json({ error: 'The AI service took too long to respond. Please click Generate Now to retry.' });
+        return;
+      }
       const status =
         message.includes('API_KEY') || message.includes('GEMINI_API_KEY')
           ? 500
@@ -570,26 +586,32 @@ ${routes
         typeof tone === "string" && tone.trim() ? tone.trim().slice(0, 40) : "Natural";
 
       const ai = getGeminiClient();
-      const interaction = await ai.interactions.create({
-        model: "gemini-helium",
-        system_instruction:
-          "You are a professional multilingual translator. Translate accurately while preserving meaning, formatting, line breaks, and natural phrasing. For Urdu use proper Urdu script. For Roman Urdu use natural Latin-script Urdu. Return valid JSON only matching the schema.",
-        input: "Source language: " + safeSource + "\nTarget language: " + safeTarget + "\nTone: " + safeTone + "\n\nText to translate:\n" + text.trim(),
-        generation_config: { thinking_level: "low" },
-        store: false,
-        response_format: {
-          type: "text",
-          mime_type: "application/json",
-          schema: {
-            type: "object",
-            properties: {
-              detectedLanguage: { type: "string" },
-              translation: { type: "string" },
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("AI_TIMEOUT")), 16000)
+      );
+      const interaction = await Promise.race([
+        ai.interactions.create({
+          model: "gemini-3.5-flash-lite",
+          system_instruction:
+            "You are a professional multilingual translator. Translate accurately while preserving meaning, formatting, line breaks, and natural phrasing. For Urdu use proper Urdu script. For Arabic use natural Modern Standard Arabic. For Roman Urdu use natural Latin-script Urdu. Return valid JSON only matching the schema.",
+          input: "Source language: " + safeSource + "\nTarget language: " + safeTarget + "\nTone: " + safeTone + "\n\nText to translate:\n" + text.trim(),
+          generation_config: { thinking_level: "low" },
+          store: false,
+          response_format: {
+            type: "text",
+            mime_type: "application/json",
+            schema: {
+              type: "object",
+              properties: {
+                detectedLanguage: { type: "string" },
+                translation: { type: "string" },
+              },
+              required: ["detectedLanguage", "translation"],
             },
-            required: ["detectedLanguage", "translation"],
           },
-        },
-      });
+        }),
+        timeoutPromise,
+      ]);
 
       const raw = interaction.output_text?.trim();
       if (!raw) {
@@ -604,6 +626,10 @@ ${routes
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Unable to translate text right now.";
+      if (message === "AI_TIMEOUT") {
+        res.status(504).json({ error: "Translation timed out. Please click Translate Now to retry." });
+        return;
+      }
       const status = message.includes("429") || message.includes("RESOURCE_EXHAUSTED") ? 429 : 500;
       res.status(status).json({ error: message });
     }
@@ -697,45 +723,97 @@ ${routes
         return;
       }
 
-      let currentUrl = await validatePublicUrl(rawUrl);
-      const requestedUrl = currentUrl.toString();
+      const rawReqHost = String(req.headers['x-forwarded-host'] || req.get('host') || '').toLowerCase();
+      const ownHost = rawReqHost.split(',')[0].trim().split(':')[0];
+      const ownAppBaseMatch = ownHost.match(/^ais-(?:dev|pre)-(.+)$/);
+      const isSelfUrl = (u: URL): boolean => {
+        const h = u.hostname.toLowerCase();
+        if (!h || h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal') || net.isIP(h)) return false;
+        if (ownHost && h === ownHost) return true;
+        if (ownAppBaseMatch) {
+          const suffix = ownAppBaseMatch[1];
+          if (h === `ais-dev-${suffix}` || h === `ais-pre-${suffix}`) return true;
+        }
+        return false;
+      };
+
+      const rawParsedInput = new URL(
+        /^https?:\/\//i.test(rawUrl.trim()) ? rawUrl.trim() : 'https://' + rawUrl.trim()
+      );
+      if (rawParsedInput.protocol !== 'http:' && rawParsedInput.protocol !== 'https:') {
+        res.status(400).json({ error: 'Only http:// and https:// public website URLs can be audited.' });
+        return;
+      }
+
+      const requestedUrl = rawParsedInput.toString();
       const startTime = Date.now();
+      let currentUrl: URL = rawParsedInput;
       let redirects = 0;
       let response: Response | null = null;
+      let usedSelfAudit = false;
 
-      for (let hop = 0; hop <= 3; hop++) {
+      if (isSelfUrl(rawParsedInput)) {
+        const safePath = `${rawParsedInput.pathname || '/'}${rawParsedInput.search || ''}`;
+        const localUrl = `http://127.0.0.1:${PORT}${safePath.startsWith('/') ? safePath : '/' + safePath}`;
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 10000);
+        const timeout = setTimeout(() => controller.abort(), 8000);
         try {
-          const attempt = await fetch(currentUrl.toString(), {
-            method: "GET",
-            redirect: "manual",
+          response = await fetch(localUrl, {
+            method: 'GET',
             signal: controller.signal,
-            headers: {
-              "User-Agent": "KinoformSiteAudit/1.0 (+https://web.dev)",
-              Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
-            },
+            headers: { Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8' },
           });
-          if ([301, 302, 303, 307, 308].includes(attempt.status)) {
-            const loc = attempt.headers.get("location");
-            if (!loc || hop === 3) {
-              response = attempt;
-              break;
-            }
-            const nextUrl = new URL(loc, currentUrl).toString();
-            currentUrl = await validatePublicUrl(nextUrl);
-            redirects++;
-            continue;
-          }
-          response = attempt;
-          break;
+          usedSelfAudit = true;
         } finally {
           clearTimeout(timeout);
+        }
+      } else {
+        currentUrl = await validatePublicUrl(rawUrl);
+        for (let hop = 0; hop <= 3; hop++) {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 10000);
+          try {
+            const attempt = await fetch(currentUrl.toString(), {
+              method: 'GET',
+              redirect: 'manual',
+              signal: controller.signal,
+              headers: {
+                'User-Agent':
+                  'Mozilla/5.0 (compatible; KinoformSiteAudit/2.0; +https://developers.google.com/search)',
+                Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language': 'en-US,en;q=0.9',
+              },
+            });
+            if ([301, 302, 303, 307, 308].includes(attempt.status)) {
+              const loc = attempt.headers.get('location');
+              if (!loc || hop === 3) {
+                response = attempt;
+                break;
+              }
+              const nextUrl = new URL(loc, currentUrl);
+              if (nextUrl.pathname === '/__cookie_check.html' && isSelfUrl(currentUrl)) {
+                const safePath = `${currentUrl.pathname || '/'}${currentUrl.search || ''}`;
+                response = await fetch(`http://127.0.0.1:${PORT}${safePath}`, {
+                  method: 'GET',
+                  headers: { Accept: 'text/html,application/xhtml+xml' },
+                });
+                usedSelfAudit = true;
+                break;
+              }
+              currentUrl = await validatePublicUrl(nextUrl.toString());
+              redirects++;
+              continue;
+            }
+            response = attempt;
+            break;
+          } finally {
+            clearTimeout(timeout);
+          }
         }
       }
 
       if (!response) {
-        res.status(502).json({ error: "Could not reach the target website." });
+        res.status(502).json({ error: 'Could not reach the target website.' });
         return;
       }
 
@@ -833,7 +911,10 @@ ${routes
         status: "pass" | "warn" | "fail";
         label: string;
         detail: string;
+        fix?: string;
       };
+      const safeTitle = title ? title.slice(0, 60) : "Your Brand — Main Keyword & Clear Value";
+      const safeOrigin = finalUrl.replace(/\/+$/, "");
       const checks: AuditCheckItem[] = [
         {
           id: "title",
@@ -843,6 +924,9 @@ ${routes
           detail: !title
             ? "No <title> tag found. Add a descriptive 50-60 character title."
             : "Found \"" + title.slice(0, 75) + "\" (" + title.length + " chars; ideal is 30-65 chars).",
+          fix: !title || title.length < 25 || title.length > 68
+            ? `<title>${safeTitle.slice(0, 58)} | Official Site</title>`
+            : undefined,
         },
         {
           id: "meta-desc",
@@ -856,6 +940,9 @@ ${routes
           detail: !description
             ? "Missing meta description. Add a 120-160 character summary for Google snippets."
             : description.length + " characters found (ideal is 120-160 characters).",
+          fix: !description || description.length < 70 || description.length > 165
+            ? `<meta name="description" content="Write a clear 140-155 character summary explaining what visitors get on this page and include your main keyword naturally." />`
+            : undefined,
         },
         {
           id: "h1",
@@ -866,8 +953,14 @@ ${routes
             h1Count === 1
               ? "Exactly 1 primary <h1> heading detected."
               : h1Count === 0
-                ? "No <h1> heading found on the page."
+                ? usedSelfAudit
+                  ? "No raw <h1> in initial HTML (client-rendered SPA renders <h1> after JavaScript mounts)."
+                  : "No <h1> heading found on the page."
                 : h1Count + " <h1> headings found. Aim for a single clear main heading.",
+          fix:
+            h1Count === 1
+              ? undefined
+              : `<h1>${safeTitle}</h1>\n<!-- Keep exactly 1 H1 per page and use H2/H3 for sub-sections -->`,
         },
         {
           id: "canonical",
@@ -875,6 +968,7 @@ ${routes
           status: canonical ? "pass" : "warn",
           label: "Canonical URL Tag",
           detail: canonical ? "Canonical set to " + canonical : "No canonical link tag found.",
+          fix: canonical ? undefined : `<link rel="canonical" href="${safeOrigin}/" />`,
         },
         {
           id: "social",
@@ -887,6 +981,10 @@ ${routes
               : hasOpenGraph
                 ? "OpenGraph present, Twitter Card tags missing."
                 : "Add og:title, og:description, og:image, and Twitter card meta tags.",
+          fix:
+            hasOpenGraph && hasTwitterCard
+              ? undefined
+              : `<meta property="og:title" content="${safeTitle}" />\n<meta property="og:description" content="Short engaging summary for social previews." />\n<meta property="og:image" content="${safeOrigin}/og-image.jpg" />\n<meta name="twitter:card" content="summary_large_image" />`,
         },
         {
           id: "schema",
@@ -896,6 +994,9 @@ ${routes
           detail: hasSchemaJsonLd
             ? "Schema.org JSON-LD markup detected."
             : "No JSON-LD structured data detected.",
+          fix: hasSchemaJsonLd
+            ? undefined
+            : `<script type="application/ld+json">\n${JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: safeTitle, url: safeOrigin }, null, 2)}\n</script>`,
         },
         {
           id: "robots-index",
@@ -907,6 +1008,9 @@ ${routes
             : robots
               ? "Robots directive: " + robots
               : "No blocking noindex directive found.",
+          fix: /noindex/i.test(robots)
+            ? `<meta name="robots" content="index, follow" />`
+            : undefined,
         },
         {
           id: "ttfb",
@@ -914,6 +1018,10 @@ ${routes
           status: responseTimeMs <= 900 ? "pass" : responseTimeMs <= 2200 ? "warn" : "fail",
           label: "Server Response Speed",
           detail: "Fetched in " + responseTimeMs + " ms (target under 900 ms).",
+          fix:
+            responseTimeMs <= 900
+              ? undefined
+              : `Enable CDN caching (Cloudflare / Cache-Control: public, max-age=3600), Gzip/Brotli compression, and optimize database queries to cut TTFB under 900 ms.`,
         },
         {
           id: "html-size",
@@ -921,6 +1029,10 @@ ${routes
           status: htmlSizeKb <= 150 ? "pass" : htmlSizeKb <= 400 ? "warn" : "fail",
           label: "HTML Document Size",
           detail: htmlSizeKb + " KB HTML payload" + (truncated ? " (capped at 1.5 MB)." : "."),
+          fix:
+            htmlSizeKb <= 150
+              ? undefined
+              : `Minify HTML, move large inline CSS/JS into cached external files, and convert oversized embedded images to WebP.`,
         },
         {
           id: "redirects",
@@ -928,6 +1040,10 @@ ${routes
           status: redirects <= 1 ? "pass" : "warn",
           label: "Redirect Chain",
           detail: redirects + " HTTP redirect(s) followed.",
+          fix:
+            redirects <= 1
+              ? undefined
+              : `Update internal links and canonical URLs to point directly to ${finalUrl} to eliminate extra redirect hops.`,
         },
         {
           id: "http-status",
@@ -935,6 +1051,12 @@ ${routes
           status: response.status >= 200 && response.status < 300 ? "pass" : "fail",
           label: "HTTP Status Code",
           detail: "Server returned HTTP " + response.status + ".",
+          fix:
+            response.status >= 200 && response.status < 300
+              ? undefined
+              : response.status === 403
+                ? `HTTP 403 usually means a firewall/CDN (like Cloudflare) blocked automated bots. Whitelist search crawler bots and verify the page loads normally in a browser.`
+                : `Check your server logs and routing rules so public pages return HTTP 200 OK instead of ${response.status}.`,
         },
         {
           id: "https",
@@ -942,6 +1064,9 @@ ${routes
           status: isHttps ? "pass" : "fail",
           label: "HTTPS Encryption",
           detail: isHttps ? "Site loads securely over HTTPS." : "Site is not using HTTPS.",
+          fix: isHttps
+            ? undefined
+            : `Install a free SSL certificate (Let's Encrypt / Cloudflare) and add a 301 redirect from http:// to https://.`,
         },
         {
           id: "hsts",
@@ -951,6 +1076,9 @@ ${routes
           detail: hsts
             ? "Strict-Transport-Security header present."
             : "Consider enabling Strict-Transport-Security header.",
+          fix: hsts
+            ? undefined
+            : `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`,
         },
         {
           id: "csp",
@@ -958,6 +1086,9 @@ ${routes
           status: csp ? "pass" : "warn",
           label: "Content-Security-Policy",
           detail: csp ? "CSP header is configured." : "No Content-Security-Policy header detected.",
+          fix: csp
+            ? undefined
+            : `Content-Security-Policy: default-src 'self' https: data: 'unsafe-inline'; img-src * data: blob:;`,
         },
         {
           id: "nosniff",
@@ -967,6 +1098,7 @@ ${routes
           detail: xContentTypeOptions
             ? "nosniff protection enabled."
             : "Missing X-Content-Type-Options: nosniff header.",
+          fix: xContentTypeOptions ? undefined : `X-Content-Type-Options: nosniff`,
         },
         {
           id: "referrer",
@@ -976,6 +1108,7 @@ ${routes
           detail: referrerPolicy
             ? "Referrer-Policy configured (" + response.headers.get("referrer-policy") + ")."
             : "Consider adding a Referrer-Policy header.",
+          fix: referrerPolicy ? undefined : `Referrer-Policy: strict-origin-when-cross-origin`,
         },
         {
           id: "viewport",
@@ -985,6 +1118,9 @@ ${routes
           detail: viewport
             ? "Responsive viewport meta tag detected."
             : "Missing <meta name=\"viewport\"> for mobile devices.",
+          fix: viewport
+            ? undefined
+            : `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`,
         },
         {
           id: "lang",
@@ -994,6 +1130,7 @@ ${routes
           detail: lang
             ? "<html lang=\"" + lang + "\"> attribute detected."
             : "Add a lang attribute (e.g. lang=\"en\") on the <html> tag.",
+          fix: lang ? undefined : `<html lang="en">`,
         },
         {
           id: "img-alt",
@@ -1006,6 +1143,10 @@ ${routes
               : imagesMissingAlt === 0
                 ? "All " + imgTags.length + " image(s) include ALT attributes."
                 : imagesMissingAlt + " of " + imgTags.length + " image(s) are missing descriptive ALT text.",
+          fix:
+            imagesMissingAlt === 0
+              ? undefined
+              : `<img src="your-image.webp" alt="Clear factual description of the image" width="1200" height="630" loading="lazy" />`,
         },
       ];
 
@@ -1088,39 +1229,67 @@ ${routes
     }
   });
 
-  // AI Prioritized Fix Plan for Website Audit
+  // AI Prioritized Fix Plan for Website Audit (with fast timeout + instant fallback)
   app.post("/api/audit/ai-tips", async (req, res) => {
+    const { url, overallScore, scores, responseTimeMs, htmlSizeKb, issues } = req.body ?? {};
+    if (typeof url !== "string" || !url.trim()) {
+      res.status(400).json({ error: "Missing audit URL context." });
+      return;
+    }
+
+    const issueList: string[] = Array.isArray(issues)
+      ? issues.slice(0, 12).map((item) => String(item))
+      : [];
+
+    const buildInstantFallbackPlan = () => {
+      const lines = [
+        `Prioritized Fix Plan for ${url.slice(0, 200)} (Score: ${Number(overallScore) || 0}/100)`,
+        "",
+      ];
+      if (issueList.length === 0) {
+        lines.push(
+          "1. Your core checks passed! Keep monitoring Core Web Vitals (LCP, INP, CLS) in Google Search Console.",
+          "2. Convert new hero and blog images to WebP under 150 KB before uploading.",
+          "3. Publish fresh topical guides and earn white-hat backlinks to raise domain authority."
+        );
+      } else {
+        issueList.slice(0, 7).forEach((issue, idx) => {
+          lines.push(`${idx + 1}. ${issue}`);
+        });
+        lines.push(
+          "",
+          `Next Step: Copy the ready-made HTML/header fixes shown inside each check below, redeploy, then re-run the audit to confirm your score rises (current response: ${Number(responseTimeMs) || 0} ms, HTML: ${Number(htmlSizeKb) || 0} KB).`
+        );
+      }
+      return lines.join("\n");
+    };
+
     try {
-      const { url, overallScore, scores, responseTimeMs, htmlSizeKb, issues } = req.body ?? {};
-      if (typeof url !== "string" || !url.trim()) {
-        res.status(400).json({ error: "Missing audit URL context." });
-        return;
-      }
       const ai = getGeminiClient();
-      const interaction = await ai.interactions.create({
-        model: "gemini-helium",
-        system_instruction:
-          "You are a senior technical SEO and web performance engineer. Produce a crisp, practical, prioritized action plan (5-7 numbered steps) tailored specifically to the reported audit issues. No fluff.",
-        input:
-          "Website: " + url.slice(0, 300) +
-          "\nOverall Score: " + (Number(overallScore) || 0) + "/100" +
-          "\nCategory Scores: " + JSON.stringify(scores ?? {}) +
-          "\nResponse Time: " + (Number(responseTimeMs) || 0) + " ms" +
-          "\nHTML Size: " + (Number(htmlSizeKb) || 0) + " KB" +
-          "\nIssues Found:\n" + (Array.isArray(issues) ? issues.slice(0, 15).join("\n") : "None reported"),
-        generation_config: { thinking_level: "low" },
-        store: false,
-      });
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("AI timeout")), 10000)
+      );
+      const interaction = await Promise.race([
+        ai.interactions.create({
+          model: "gemini-3.5-flash-lite",
+          system_instruction:
+            "You are a senior technical SEO and web performance engineer. Produce a crisp, practical, prioritized action plan (5-7 numbered steps) tailored specifically to the reported audit issues. Include exact HTML or HTTP header snippets where helpful. No fluff.",
+          input:
+            "Website: " + url.slice(0, 300) +
+            "\nOverall Score: " + (Number(overallScore) || 0) + "/100" +
+            "\nCategory Scores: " + JSON.stringify(scores ?? {}) +
+            "\nResponse Time: " + (Number(responseTimeMs) || 0) + " ms" +
+            "\nHTML Size: " + (Number(htmlSizeKb) || 0) + " KB" +
+            "\nIssues Found:\n" + (issueList.length ? issueList.join("\n") : "None reported"),
+          generation_config: { thinking_level: "low" },
+          store: false,
+        }),
+        timeoutPromise,
+      ]);
       const tips = interaction.output_text?.trim();
-      if (!tips) {
-        res.status(502).json({ error: "No AI recommendations were returned." });
-        return;
-      }
-      res.json({ tips });
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Unable to generate AI audit recommendations.";
-      res.status(500).json({ error: message });
+      res.json({ tips: tips || buildInstantFallbackPlan(), source: tips ? "ai" : "instant" });
+    } catch {
+      res.json({ tips: buildInstantFallbackPlan(), source: "instant" });
     }
   });
 
@@ -1141,63 +1310,69 @@ ${routes
         typeof language === "string" && language.trim() ? language.trim() : "English";
 
       const ai = getGeminiClient();
-      const interaction = await ai.interactions.create({
-        model: "gemini-helium",
-        input: [
-          {
-            type: "image",
-            mime_type: safeMime,
-            data: imageBase64,
-          },
-          {
-            type: "text",
-            text:
-              "Inspect this photograph as a senior photo retoucher and technical SEO specialist.\n" +
-              "1. Recommend subtle, natural image enhancement adjustments (exposure -25..25, contrast -20..35, saturation -20..30, sharpness 10..65, warmth -20..20).\n" +
-              "2. Write an accurate, descriptive SEO alt text (max 125 chars), kebab-case SEO filename slug (no extension), short lighting assessment, social caption in " + safeLanguage + ", 8 relevant hashtags, and a visual description prompt.",
-          },
-        ],
-        generation_config: { thinking_level: "low" },
-        store: false,
-        response_format: {
-          type: "text",
-          mime_type: "application/json",
-          schema: {
-            type: "object",
-            properties: {
-              adjustments: {
-                type: "object",
-                properties: {
-                  exposure: { type: "integer" },
-                  contrast: { type: "integer" },
-                  saturation: { type: "integer" },
-                  sharpness: { type: "integer" },
-                  warmth: { type: "integer" },
-                },
-                required: ["exposure", "contrast", "saturation", "sharpness", "warmth"],
-              },
-              assessment: { type: "string" },
-              seoAltText: { type: "string" },
-              seoFilename: { type: "string" },
-              caption: { type: "string" },
-              hashtags: {
-                type: "array",
-                items: { type: "string" },
-              },
-              visualPrompt: { type: "string" },
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("AI_TIMEOUT")), 15000)
+      );
+      const interaction = await Promise.race([
+        ai.interactions.create({
+          model: "gemini-3.5-flash-lite",
+          input: [
+            {
+              type: "image",
+              mime_type: safeMime,
+              data: imageBase64,
             },
-            required: [
-              "adjustments",
-              "assessment",
-              "seoAltText",
-              "seoFilename",
-              "caption",
-              "hashtags",
-              "visualPrompt",
-            ],
+            {
+              type: "text",
+              text:
+                "Inspect this photograph as a senior photo retoucher and technical SEO specialist.\n" +
+                "1. Recommend subtle, natural image enhancement adjustments (exposure -25..25, contrast -20..35, saturation -20..30, sharpness 10..65, warmth -20..20).\n" +
+                "2. Write an accurate, descriptive SEO alt text (max 125 chars), kebab-case SEO filename slug (no extension), short lighting assessment, social caption in " + safeLanguage + ", 8 relevant hashtags, and a visual description prompt.",
+            },
+          ],
+          generation_config: { thinking_level: "low" },
+          store: false,
+          response_format: {
+            type: "text",
+            mime_type: "application/json",
+            schema: {
+              type: "object",
+              properties: {
+                adjustments: {
+                  type: "object",
+                  properties: {
+                    exposure: { type: "integer" },
+                    contrast: { type: "integer" },
+                    saturation: { type: "integer" },
+                    sharpness: { type: "integer" },
+                    warmth: { type: "integer" },
+                  },
+                  required: ["exposure", "contrast", "saturation", "sharpness", "warmth"],
+                },
+                assessment: { type: "string" },
+                seoAltText: { type: "string" },
+                seoFilename: { type: "string" },
+                caption: { type: "string" },
+                hashtags: {
+                  type: "array",
+                  items: { type: "string" },
+                },
+                visualPrompt: { type: "string" },
+              },
+              required: [
+                "adjustments",
+                "assessment",
+                "seoAltText",
+                "seoFilename",
+                "caption",
+                "hashtags",
+                "visualPrompt",
+              ],
+            },
           },
-        },
-      });
+        }),
+        timeoutPromise,
+      ]);
 
       const raw = interaction.output_text?.trim();
       if (!raw) {
@@ -1208,6 +1383,10 @@ ${routes
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Unable to analyze the image right now.";
+      if (message === "AI_TIMEOUT") {
+        res.status(504).json({ error: "AI image analysis timed out. Please retry in a moment." });
+        return;
+      }
       res.status(500).json({ error: message });
     }
   });

@@ -13,15 +13,14 @@ import {
   Image as ImageIcon,
   Languages,
   Link2,
-  Menu,
-  Moon,
   Plus,
   Search,
+  Settings as SettingsIcon,
   ShieldCheck,
   Sparkles,
-  Sun,
   Upload,
   X,
+  Zap,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { AiToolWorkspace } from './components/AiToolWorkspace';
@@ -32,22 +31,31 @@ import { ImageStudio } from './components/ImageStudio';
 import { OffPageSeoToolkit } from './components/OffPageSeoToolkit';
 import { PublisherPageView } from './components/PublisherPages';
 import { SeoUtilityTools } from './components/SeoUtilityTools';
+import { SettingsModal } from './components/SettingsModal';
+import { SiteHeader } from './components/SiteHeader';
 import { StockMediaPage } from './components/StockMediaPage';
 import { TechnicalSeoSuite } from './components/TechnicalSeoSuite';
-import { ThemePicker } from './components/ThemePicker';
 import { ToolDetailPage } from './components/ToolDetailPage';
 import { TranslatorTool } from './components/TranslatorTool';
 import { TrustAndSeoSections } from './components/TrustAndSeoSections';
 import { WebPageImageConverter } from './components/WebPageImageConverter';
 import { WebsiteAuditTool } from './components/WebsiteAuditTool';
 import { WorkspaceHubPage } from './components/WorkspaceHubPage';
+import heroGulfStudioImg from './assets/images/hero_gulf_studio_1798132993186.jpg';
 import {
   GALLERY_IMAGES,
   STOCK_VIDEOS,
   TOOL_CATEGORIES,
   TOOLS_CATALOG,
 } from './data/toolsCatalog';
-import { applyColorTheme, COLOR_THEMES, getSavedColorTheme, type ColorThemeId } from './lib/theme';
+import { COLOR_THEMES, type ColorThemeId } from './lib/theme';
+import {
+  applyAppSettings,
+  DEFAULT_APP_SETTINGS,
+  dispatchSettingsChange,
+  loadAppSettings,
+  type AppSettings,
+} from './lib/settings';
 import {
   googleSignIn,
   initAuth,
@@ -537,20 +545,31 @@ export default function App() {
   const [selectedBlogId, setSelectedBlogId] = useState<string | null>(null);
   const [openBlogComposer, setOpenBlogComposer] = useState<boolean>(false);
 
-  const [darkMode, setDarkMode] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      const saved = window.localStorage.getItem('kinoform_theme');
-      if (saved === 'dark') return true;
-      if (saved === 'light') return false;
-      return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
-    } catch {
-      return false;
-    }
-  });
-  const [colorTheme, setColorTheme] = useState<ColorThemeId>(() => getSavedColorTheme());
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [appSettings, setAppSettings] = useState<AppSettings>(() => loadAppSettings());
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
+
+  const darkMode = appSettings.darkMode;
+  const colorTheme = appSettings.colorTheme;
+
+  const updateAppSettings = (patch: Partial<AppSettings>) => {
+    setAppSettings((prev) => {
+      const next = { ...prev, ...patch };
+      applyAppSettings(next);
+      dispatchSettingsChange(next);
+      return next;
+    });
+  };
+
+  const resetAppSettings = () => {
+    const next = { ...DEFAULT_APP_SETTINGS };
+    setAppSettings(next);
+    applyAppSettings(next);
+    dispatchSettingsChange(next);
+  };
+
+  const setColorTheme = (nextTheme: ColorThemeId) => updateAppSettings({ colorTheme: nextTheme });
+  const toggleDarkMode = () => updateAppSettings({ darkMode: !appSettings.darkMode });
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
@@ -670,25 +689,10 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, [tools]);
 
-  // Sync dark mode class on <html> and persist preference in localStorage
+  // Keep DOM theme attributes synchronized on mount and settings changes
   useEffect(() => {
-    const root = document.documentElement;
-    if (darkMode) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    try {
-      window.localStorage.setItem('kinoform_theme', darkMode ? 'dark' : 'light');
-    } catch {
-      // Ignore storage failures
-    }
-  }, [darkMode]);
-
-  // Apply chosen color palette across the whole website
-  useEffect(() => {
-    applyColorTheme(colorTheme);
-  }, [colorTheme]);
+    applyAppSettings(appSettings);
+  }, [appSettings]);
 
   // Dynamic SEO Title, Meta Description, OpenGraph, Twitter Card, Canonical & JSON-LD per route
   useEffect(() => {
@@ -829,7 +833,6 @@ export default function App() {
       window.history.pushState({}, '', targetPath);
     }
     setRoute(nextRoute);
-    setMobileNavOpen(false);
 
     if (scrollToSection) {
       window.setTimeout(() => {
@@ -942,315 +945,171 @@ export default function App() {
         </div>
       )}
 
-      {/* Responsive 3-Zone Top Navigation Header */}
-      <header className="sticky top-0 z-40 border-b border-[#C8D6DE] bg-[#EAF0F3]/95 backdrop-blur-sm transition-colors duration-200 dark:border-[#18353F] dark:bg-[#061015]/95">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 xl:gap-8 lg:px-8">
-          {/* Zone 1: Brand Mark + Single-line Wordmark */}
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              navigateToStatic('home');
-            }}
-            className="font-display inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap text-xl font-bold tracking-tight text-[#0B1F29] transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E] dark:text-white"
-          >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#0F766E] to-[#0284C7] text-white shadow-sm shadow-[#0F766E]/25">
-              <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="4" />
-                <circle cx="12" cy="12" r="3.5" />
-                <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
-              </svg>
-            </span>
-            <span>Kinoform</span>
-          </a>
-
-          {/* Zone 2: Single-line primary navigation links */}
-          <nav aria-label="Primary navigation" className="hidden items-center gap-3.5 lg:flex xl:gap-5">
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateToStatic('home');
-              }}
-              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
-                isHome
-                  ? 'text-[#0B1F29] underline dark:text-white'
-                  : 'text-[#426273] dark:text-[#84A5B4]'
-              }`}
-            >
-              Home
-            </a>
-            <a
-              href="/#tools"
-              onClick={(e) => {
-                e.preventDefault();
-                setActiveCategory('All');
-                navigateToStatic('home', 'tools');
-              }}
-              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
-                isToolsSection
-                  ? 'text-[#0B1F29] underline dark:text-white'
-                  : 'text-[#426273] dark:text-[#84A5B4]'
-              }`}
-            >
-              Tools
-            </a>
-            <a
-              href="/gallery"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateToStatic('gallery');
-              }}
-              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
-                isGallerySection
-                  ? 'text-[#0B1F29] underline dark:text-white'
-                  : 'text-[#426273] dark:text-[#84A5B4]'
-              }`}
-            >
-              Gallery
-            </a>
-            <a
-              href="/stock"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateToStatic('stock');
-              }}
-              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
-                route.kind === 'static' && route.page === 'stock'
-                  ? 'text-[#0B1F29] underline dark:text-white'
-                  : 'text-[#426273] dark:text-[#84A5B4]'
-              }`}
-            >
-              Stock
-            </a>
-            <a
-              href="/blog"
-              onClick={(e) => {
-                e.preventDefault();
-                handleOpenBlog(undefined, false);
-              }}
-              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
-                isBlog
-                  ? 'text-[#0B1F29] underline dark:text-white'
-                  : 'text-[#426273] dark:text-[#84A5B4]'
-              }`}
-            >
-              Blog
-            </a>
-            <a
-              href="/maps"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateToStatic('maps');
-              }}
-              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
-                isMaps
-                  ? 'text-[#0B1F29] underline dark:text-white'
-                  : 'text-[#426273] dark:text-[#84A5B4]'
-              }`}
-            >
-              Maps
-            </a>
-            <a
-              href="/workspace"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateToStatic('workspace');
-              }}
-              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
-                isWorkspace
-                  ? 'text-[#0B1F29] underline dark:text-white'
-                  : 'text-[#426273] dark:text-[#84A5B4]'
-              }`}
-            >
-              Workspace
-            </a>
-            <a
-              href="/about"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateToStatic('about');
-              }}
-              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
-                isAbout
-                  ? 'text-[#0B1F29] underline dark:text-white'
-                  : 'text-[#426273] dark:text-[#84A5B4]'
-              }`}
-            >
-              About
-            </a>
-            <a
-              href="/contact"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateToStatic('contact');
-              }}
-              className={`shrink-0 whitespace-nowrap py-1 text-[13px] font-medium underline-offset-8 xl:text-sm transition-colors hover:text-[#0B1F29] hover:underline dark:hover:text-[#ECFDF5] ${
-                isContact
-                  ? 'text-[#0B1F29] underline dark:text-white'
-                  : 'text-[#426273] dark:text-[#84A5B4]'
-              }`}
-            >
-              Contact
-            </a>
-            <ThemePicker
-              activeTheme={colorTheme}
-              onSelectTheme={setColorTheme}
-              darkMode={darkMode}
-              onToggleDarkMode={() => setDarkMode((prev) => !prev)}
-            />
-          </nav>
-
-          {/* Zone 3: Global Day/Night Mode Switch + Primary Action + Mobile Menu Trigger */}
-          <div className="flex shrink-0 items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setDarkMode((prev) => !prev)}
-              aria-pressed={darkMode}
-              aria-label={darkMode ? 'Switch to Light (Day) mode' : 'Switch to Dark (Night) mode'}
-              title={darkMode ? 'Switch to Day / Light Mode' : 'Switch to Night / Dark Mode'}
-              className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#C8D6DE] bg-white px-2.5 text-xs font-semibold text-[#284C5E] transition-colors hover:border-[#B0C4CF] hover:text-[#0B1F29] sm:px-3 dark:border-[#18353F] dark:bg-[#0C1C23] dark:text-[#D4E6EB] dark:hover:border-[#326270] dark:hover:text-[#ECFDF5]"
-            >
-              {darkMode ? (
-                <>
-                  <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
-                  <span className="hidden sm:inline">Day</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="h-4 w-4 text-[#426273]" aria-hidden="true" />
-                  <span className="hidden sm:inline">Night</span>
-                </>
-              )}
-            </button>
-
-            <a
-              href="/tools/ai-photo-enhancer"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateToTool('ai-photo-enhancer');
-              }}
-              className="hidden shrink-0 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#0F766E] to-[#0284C7] px-3.5 py-2 text-sm font-semibold text-white shadow-sm shadow-[#0F766E]/25 transition-all hover:from-[#0D9488] hover:to-[#0EA5E9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] sm:inline-flex"
-            >
-              Enhance Photo
-            </a>
-
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen((prev) => !prev)}
-              aria-expanded={mobileNavOpen}
-              aria-controls="mobile-nav-drawer"
-              aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#C8D6DE] text-[#284C5E] transition-colors hover:bg-[#DCE7EC] lg:hidden dark:border-[#18353F] dark:text-[#B5CCD6] dark:hover:bg-[#15303B]"
-            >
-              {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Drawer */}
-        {mobileNavOpen && (
-          <div
-            id="mobile-nav-drawer"
-            className="border-t border-[#C8D6DE] bg-[#EAF0F3] px-4 py-4 sm:px-6 lg:hidden dark:border-[#18353F] dark:bg-[#061015]"
-          >
-            <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-              {[
-                { label: 'Home', action: () => navigateToStatic('home') },
-                {
-                  label: `All ${tools.length} Tools`,
-                  action: () => {
-                    setActiveCategory('All');
-                    navigateToStatic('home', 'tools');
-                  },
-                },
-                { label: 'Image Gallery', action: () => navigateToStatic('gallery') },
-                { label: 'Stock Photos & Videos', action: () => navigateToStatic('stock') },
-                { label: 'Language Translator', action: () => navigateToTool('ai-language-translator') },
-                { label: 'Website SEO Audit', action: () => navigateToTool('website-seo-audit') },
-                { label: 'Web Page Image Converter', action: () => navigateToTool('webpage-image-converter') },
-                { label: 'Off-Page SEO Toolkit', action: () => navigateToTool('off-page-seo-toolkit') },
-                { label: 'Technical SEO Suite', action: () => navigateToTool('technical-seo-suite') },
-                { label: 'Maps & Pins', action: () => navigateToStatic('maps') },
-                { label: 'Workspace Hub', action: () => navigateToStatic('workspace') },
-                { label: 'Community Blog', action: () => handleOpenBlog(undefined, false) },
-                { label: 'About Us', action: () => navigateToStatic('about') },
-                { label: 'Privacy Policy', action: () => navigateToStatic('privacy-policy') },
-                { label: 'Disclaimer', action: () => navigateToStatic('disclaimer') },
-                {
-                  label: 'Terms & Conditions',
-                  action: () => navigateToStatic('terms-and-conditions'),
-                },
-                { label: 'Contact Us', action: () => navigateToStatic('contact') },
-              ].map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={item.action}
-                  className="flex min-h-[44px] w-full cursor-pointer items-center rounded-lg px-3 text-left text-base font-medium text-[#284C5E] hover:bg-[#C8D8E0]/70 hover:text-[#0B1F29] dark:text-[#B5CCD6] dark:hover:bg-[#15303B] dark:hover:text-[#ECFDF5]"
-                >
-                  {item.label}
-                </button>
-              ))}
-              <div className="mt-2 px-1">
-                <ThemePicker
-                  compact
-                  activeTheme={colorTheme}
-                  onSelectTheme={setColorTheme}
-                  darkMode={darkMode}
-                  onToggleDarkMode={() => setDarkMode((prev) => !prev)}
-                />
-              </div>
-              <div className="mt-3 border-t border-[#C8D6DE] pt-3 sm:hidden dark:border-[#18353F]">
-                <button
-                  type="button"
-                  onClick={() => navigateToTool('ai-photo-enhancer')}
-                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-lg bg-[#0B1F29] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0F766E] dark:bg-[#DCE7EC] dark:text-[#0B1F29]"
-                >
-                  Enhance Photo
-                </button>
-              </div>
-            </nav>
-          </div>
-        )}
-      </header>
+      {/* Responsive 3-Zone Header with Tools Mega Menu & Color Picker */}
+      <SiteHeader
+        tools={tools}
+        colorTheme={colorTheme}
+        onSelectTheme={setColorTheme}
+        darkMode={darkMode}
+        onToggleDarkMode={toggleDarkMode}
+        onOpenSettings={() => setSettingsOpen(true)}
+        activeNav={{
+          isHome,
+          isTools: isToolsSection,
+          isGallery: isGallerySection,
+          isStock: route.kind === 'static' && route.page === 'stock',
+          isBlog,
+          isMaps,
+          isWorkspace,
+          isAbout,
+          isContact,
+        }}
+        onNavigateStatic={navigateToStatic}
+        onNavigateTool={navigateToTool}
+        onOpenBlog={() => handleOpenBlog(undefined, false)}
+        onResetCategoryAll={() => setActiveCategory('All')}
+      />
 
       {/* Main Routed Content */}
       <main className="flex-1">
         {isHome && (
           <>
-            {/* Hero & Live Interactive Photo Enhancer / SEO Suite */}
+            {/* Executive Showcase Hero Banner */}
+            <section
+              aria-labelledby="hero-heading"
+              className="studio-hero-bg relative overflow-hidden border-b border-[#C8D6DE] dark:border-[#18353F]"
+            >
+              <div className="mx-auto max-w-7xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8 lg:pt-14 lg:pb-16">
+                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+                  {/* Left: High-Impact Headline, CTAs & Trust Signals */}
+                  <div className="lg:col-span-6">
+                    <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.06em] text-[#0F766E] uppercase dark:text-[#2DD4BF]">
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]"
+                        aria-hidden="true"
+                      />
+                      <span>All-in-One Creative &amp; SEO Studio · {tools.length} Live Tools</span>
+                    </p>
+
+                    <h1
+                      id="hero-heading"
+                      className="font-display mt-4 text-balance text-[34px] leading-[1.08] font-bold tracking-[-0.03em] text-[#0B1F29] sm:text-5xl lg:text-[54px] dark:text-white"
+                    >
+                      Sharper Visuals. Faster Websites. Global SEO.
+                    </h1>
+
+                    <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#3B5968] sm:text-[17px] dark:text-[#B5CCD6]">
+                      Enhance photos with real Before/After clarity, convert images to fast WebP
+                      cards, translate 20+ languages including Arabic &amp; Urdu (RTL), and run live
+                      website audits—instantly in your browser.
+                    </p>
+
+                    {/* Primary & Secondary Call-to-Action Buttons */}
+                    <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                      <a
+                        href="/tools/ai-photo-enhancer"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateToTool('ai-photo-enhancer');
+                        }}
+                        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F766E] to-[#0284C7] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#0F766E]/20 transition-all hover:from-[#0D9488] hover:to-[#0EA5E9] hover:shadow-xl sm:w-auto"
+                      >
+                        <span>Enhance Photo Now</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setHeroWorkspace('site-audit');
+                          const el = document.getElementById('workspace');
+                          el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }}
+                        className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#B0C4CF] bg-white/90 px-5 py-3 text-sm font-semibold text-[#0B1F29] shadow-xs transition-colors hover:border-[#0F766E] hover:bg-white sm:w-auto dark:border-[#244B58] dark:bg-[#0C1C23] dark:text-white dark:hover:border-[#2DD4BF]"
+                      >
+                        <ShieldCheck className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" aria-hidden="true" />
+                        <span>Run Live Site Audit</span>
+                      </button>
+                    </div>
+
+                    {/* Trust Signal Strip */}
+                    <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-[#C8D6DE]/90 pt-6 sm:grid-cols-4 dark:border-[#18353F]">
+                      {[
+                        { value: `${tools.length}`, label: 'Live Tools' },
+                        { value: '< 1s', label: 'Canvas Speed' },
+                        { value: 'Free', label: 'No Signup Needed' },
+                        { value: 'RTL', label: 'Arabic & Urdu Ready' },
+                      ].map((stat) => (
+                        <div key={stat.label}>
+                          <p className="font-display text-xl font-bold tracking-tight text-[#0B1F29] sm:text-2xl dark:text-white">
+                            {stat.value}
+                          </p>
+                          <p className="mt-0.5 text-[11.5px] font-medium text-[#4F6E7E] dark:text-[#84A5B4]">
+                            {stat.label}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right: Fresh Bespoke HD Architectural Studio Hero Image */}
+                  <div className="relative lg:col-span-6">
+                    <div className="relative overflow-hidden rounded-2xl border border-white/60 bg-[#0B1F29] shadow-2xl shadow-[#0B1F29]/20 dark:border-[#1E414E] dark:shadow-black/60">
+                      <img
+                        src={heroGulfStudioImg}
+                        alt="Luxury modern creative studio overlooking Riyadh skyline at golden blue hour with calibrated photo enhancement monitor"
+                        width={1600}
+                        height={900}
+                        fetchPriority="high"
+                        className="aspect-[16/10] w-full object-cover"
+                      />
+                      <div
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061015]/60 via-transparent to-transparent"
+                        aria-hidden="true"
+                      />
+                      <div className="absolute right-3 bottom-3 left-3 flex items-end justify-between gap-2 sm:right-4 sm:bottom-4 sm:left-4">
+                        <div className="rounded-xl border border-white/20 bg-[#061015]/75 px-3.5 py-2.5 text-white backdrop-blur-md">
+                          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#5EEAD4]">
+                            <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>Live HDR &amp; Technical SEO</span>
+                          </p>
+                          <p className="mt-0.5 text-xs font-medium text-white/90">
+                            Instant browser processing · Crisp WebP export · Zero watermarks
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Live Interactive Photo Enhancer, Translator, Audit & SEO Suite */}
             <section
               id="workspace"
-              aria-labelledby="hero-heading"
-              className="studio-hero-bg border-b border-[#C8D6DE] dark:border-[#18353F]"
+              aria-labelledby="workspace-heading"
+              className="border-b border-[#C8D6DE] bg-[#EAF0F3] dark:border-[#18353F] dark:bg-[#061015]"
             >
-              <div className="mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14 lg:px-8 lg:pb-20">
-              <div className="flex flex-col justify-between gap-6 border-b border-[#C8D6DE] pb-8 lg:flex-row lg:items-end dark:border-[#18353F]">
-                <div className="max-w-2xl">
-                  <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#115E59] uppercase dark:text-[#5EEAD4]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]" aria-hidden="true" />
-                    Professional SaaS Creator &amp; SEO Studio · {tools.length} Dedicated Tools
+              <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
+              <div className="flex flex-col justify-between gap-4 border-b border-[#C8D6DE] pb-6 lg:flex-row lg:items-end dark:border-[#18353F]">
+                <div>
+                  <p className="text-xs font-semibold tracking-wide text-[#0F766E] uppercase dark:text-[#2DD4BF]">
+                    Interactive Demo Workbench
                   </p>
-                  <h1
-                    id="hero-heading"
-                    className="font-display mt-3 text-balance text-3xl font-bold tracking-tight text-[#0B1F29] sm:text-5xl dark:text-white"
+                  <h2
+                    id="workspace-heading"
+                    className="font-display mt-1 text-2xl font-bold tracking-tight text-[#0B1F29] sm:text-3xl dark:text-white"
                   >
-                    AI Image Enhancer, Photo Studio &amp; Full SEO Suite
-                  </h1>
-                  <p className="mt-3.5 max-w-xl text-base leading-relaxed text-[#426273] dark:text-[#B5CCD6]">
-                    Real pixel-level Before/After photo enhancement with Auto-Levels, HDR clarity,
-                    2× HD upscaling, WebP compression, watermarks, dedicated single-image SEO pages,
-                    and AI writing tools—every tool linked on its own indexable page.
-                  </p>
+                    Try Our Core Tools Live Below
+                  </h2>
                 </div>
 
-                {/* Inline Workspace Pillar Switcher + Theme Toggle */}
-                <div className="flex flex-wrap items-center gap-2.5">
+                {/* Mobile-Friendly Horizontally Scrollable Workspace Pillar Switcher */}
+                <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
                   <div
                     role="group"
                     aria-label="Quick workspace switcher"
-                    className="flex flex-wrap items-center gap-1 rounded-xl border border-[#C8D6DE] bg-white p-1 dark:border-[#18353F] dark:bg-[#0C1C23]"
+                    className="inline-flex min-w-max items-center gap-1 rounded-xl border border-[#C8D6DE] bg-white p-1 sm:flex-wrap dark:border-[#18353F] dark:bg-[#0C1C23]"
                   >
                     <button
                       type="button"
@@ -1811,8 +1670,9 @@ export default function App() {
                 Kinoform Tools
               </a>
               <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
-                16 internally linked photo enhancement, WebP compression, watermark, and technical
-                SEO tools—plus dedicated single-image pages and a community guest blog.
+                {tools.length} internally linked photo enhancement, WebP compression, Arabic/Urdu
+                translation, live site audit, and technical SEO tools—plus dedicated single-image
+                pages and a community guest blog.
               </p>
             </div>
 
@@ -1962,6 +1822,14 @@ export default function App() {
                   />
                 ))}
               </div>
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(true)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#C8D6DE] bg-[#EAF0F3]/70 px-2.5 py-1 text-xs font-semibold text-[#284C5E] transition-colors hover:border-[#0F766E] hover:text-[#0F766E] dark:border-[#18353F] dark:bg-[#0C1C23] dark:text-[#B5CCD6] dark:hover:text-[#2DD4BF]"
+              >
+                <SettingsIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Settings</span>
+              </button>
             </div>
             <div className="flex flex-wrap items-center gap-6">
               <a
@@ -2024,6 +1892,14 @@ export default function App() {
           setTools((prev) => [newTool, ...prev]);
           navigateToTool(newTool.slug);
         }}
+      />
+
+      <SettingsModal
+        open={settingsOpen}
+        settings={appSettings}
+        onUpdate={updateAppSettings}
+        onReset={resetAppSettings}
+        onClose={() => setSettingsOpen(false)}
       />
     </div>
   );

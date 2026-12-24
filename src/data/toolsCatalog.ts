@@ -60,8 +60,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Enhance blurry, flat, or dark photos with instant pixel clarity, shadow recovery, sharpening, and live Before/After comparison free online.',
     processingLabel: 'Pixel Engine + AI Vision',
-    coverImage: '/src/assets/images/tool_sample_product_1798129503849.jpg',
-    coverAlt: 'Studio product photo enhanced with pixel clarity and crisp highlights',
+    coverImage: '/src/assets/images/tool_fresh_enhancer_1798132851322.jpg',
+    coverAlt: 'Silver mirrorless camera beside calibrated monitor showing before and after mountain photo HDR enhancement',
     relatedSlugs: [
       'image-upscaler-2x',
       'webp-image-compressor',
@@ -90,8 +90,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Upscale images 2x to high resolution with multi-pass sharpening and clarity boost directly in your browser without signup.',
     processingLabel: '2x Resampling Engine',
-    coverImage: '/src/assets/images/tool_sample_portrait_1798129504871.jpg',
-    coverAlt: 'Creator studio portrait upscaled 2x with crisp eye and hair detail',
+    coverImage: '/src/assets/images/tool_fresh_upscaler_1798132851092.jpg',
+    coverAlt: 'Optical magnifying loupe revealing fine high-resolution leaf texture detail on crisp print',
     relatedSlugs: [
       'ai-photo-enhancer',
       'webp-image-compressor',
@@ -120,8 +120,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Compress PNG, JPG, and WebP photos locally in your browser to slash file size and pass Google Core Web Vitals LCP checks.',
     processingLabel: 'Local Compression Engine',
-    coverImage: '/src/assets/images/tool_sample_lifestyle_1798129505390.jpg',
-    coverAlt: 'Editorial flat-lay photograph compressed to fast-loading WebP format',
+    coverImage: '/src/assets/images/tool_fresh_compressor_1798132850667.jpg',
+    coverAlt: 'Layered translucent frosted glass image frames floating above an aluminum laptop symbolizing lightweight WebP compression',
     relatedSlugs: [
       'image-format-converter',
       'social-image-resizer',
@@ -150,8 +150,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Crop and resize photos to OpenGraph 1200x630, YouTube 1280x720, Instagram 1080x1080, and X Header dimensions instantly online.',
     processingLabel: 'Exact Pixel Presets',
-    coverImage: '/src/assets/images/category_architecture_1796459127222.jpg',
-    coverAlt: 'Architectural photograph cleanly framed for OpenGraph and widescreen banners',
+    coverImage: '/src/assets/images/tool_fresh_resizer_1798132850121.jpg',
+    coverAlt: 'Widescreen 16:9, square 1:1, and vertical 4:5 photo crop ratio cards with brass ruler on cool stone desk',
     relatedSlugs: [
       'webp-image-compressor',
       'image-watermark-studio',
@@ -239,8 +239,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Extract dominant HEX and RGB color palettes from any uploaded photograph for web design, Tailwind themes, and branding.',
     processingLabel: 'Quantized Color Sampler',
-    coverImage: '/src/assets/images/tool_seo_workspace_1798129506288.jpg',
-    coverAlt: 'Creator desk with Pantone color swatch fan and layout proofs',
+    coverImage: '/src/assets/images/tool_fresh_palette_1798132852149.jpg',
+    coverAlt: 'Fanned matte color swatch decks in teal, sapphire, violet, amber, and forest sage on pale travertine stone',
     relatedSlugs: [
       'ai-photo-enhancer',
       'social-image-resizer',
@@ -643,8 +643,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     seoDescription:
       'Manage off-page SEO with a free backlink tracker, CSV export, anchor text ratio calculator, UTM campaign link builder, and AI white-hat outreach generator.',
     processingLabel: 'Authority & Links',
-    coverImage: '/src/assets/images/blog_backlink_seo_1798130634046.jpg',
-    coverAlt: 'Two open laptops and a tablet displaying interconnected webpage article layouts for off-page SEO link building',
+    coverImage: '/src/assets/images/tool_fresh_offpage_1798132853924.jpg',
+    coverAlt: 'Modern SEO strategist desk with two laptops and tablet showing interconnected backlink network wireframes',
     relatedSlugs: [
       'backlink-outreach-writer',
       'backlink-embed-generator',
@@ -1042,8 +1042,8 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
     title: 'How Image Enhancement & WebP Compression Directly Improve Google Rankings',
     excerpt:
       'Uncompressed hero images are the number-one cause of slow Largest Contentful Paint (LCP). Learn the exact resolution, sharpening, and WebP budget that keeps pages crisp and fast.',
-    coverImage: '/src/assets/images/blog_cwv_speed_1798130631353.jpg',
-    coverAlt: 'Modern laptop displaying a fast-loading WebP image gallery webpage with a 98 page speed score gauge',
+    coverImage: '/src/assets/images/guide_webp_speed_1798133202671.jpg',
+    coverAlt: 'Silver laptop on minimalist glass desk showing emerald-teal speed optimization waveforms beside crisp mountain photography',
     sections: [
       {
         heading: 'Why Core Web Vitals Reward Properly Sized Visuals',
@@ -1072,8 +1072,8 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
     title: 'Building a Tool Website That Passes Google AdSense, Adsterra & Monetag Review',
     excerpt:
       'Thin single-button utility pages routinely get rejected for "Low Value Content." Here is the architectural blueprint for turning a multi-tool site into an approvable publisher.',
-    coverImage: '/src/assets/images/blog_adsense_layout_1798130634627.jpg',
-    coverAlt: 'Ultrawide monitor displaying a structured digital publisher magazine webpage layout on a tidy studio desk',
+    coverImage: '/src/assets/images/guide_publisher_arch_1798133204085.jpg',
+    coverAlt: 'Editorial studio desk with strategy wireframe notebook beside a monitor displaying clean publisher grid layouts',
     sections: [
       {
         heading: 'Give Every Tool Its Own Dedicated SEO Page',
@@ -1102,8 +1102,8 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
     title: 'White-Hat Backlink Strategy: Earning Natural Links to Free Online Tools',
     excerpt:
       'Free browser tools and community guest blogs are reliable link magnets. Discover how creators earn editorial links from tutorials, newsletters, and resource directories.',
-    coverImage: '/src/assets/images/blog_backlink_seo_1798130634046.jpg',
-    coverAlt: 'Two open laptops and a tablet displaying interconnected webpage article layouts for white-hat SEO link building',
+    coverImage: '/src/assets/images/guide_link_authority_1798133202343.jpg',
+    coverAlt: 'Interconnected brushed brass nodes and frosted emerald spheres on dark slate representing trusted white-hat backlink authority',
     sections: [
       {
         heading: 'Why Resource Pages Link to No-Signup Utilities',

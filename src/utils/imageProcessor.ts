@@ -62,8 +62,15 @@ export function getTargetDimensions(
     case 'x-header-1500x500':
       return { width: 1500, height: 500, cropToFit: true };
     case 'original':
-    default:
-      return { width: sourceWidth, height: sourceHeight, cropToFit: false };
+    default: {
+      const maxEdge = 1800;
+      const scale = Math.min(1, maxEdge / Math.max(sourceWidth, sourceHeight));
+      return {
+        width: Math.max(1, Math.round(sourceWidth * scale)),
+        height: Math.max(1, Math.round(sourceHeight * scale)),
+        cropToFit: false,
+      };
+    }
   }
 }
 

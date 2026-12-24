@@ -47,10 +47,14 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
     setIsLoading(true);
     setError('');
 
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 20000);
+
     try {
       const response = await fetch('/api/ai/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           toolId: tool.id,
           prompt: prompt.trim(),
@@ -65,6 +69,9 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
       }
 
       const generatedText = String(data.output || '');
+      if (!generatedText.trim()) {
+        throw new Error('The AI returned an empty response. Please click Generate Now to retry.');
+      }
       setOutput(generatedText);
       setHistory((prev) => [
         {
@@ -77,10 +84,15 @@ export function AiToolWorkspace({ tool, aiTools, onSelectTool }: AiToolWorkspace
         ...prev.slice(0, 4),
       ]);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Unable to reach the generation service.'
-      );
+      if (err instanceof Error && err.name === 'AbortError') {
+        setError('Generation timed out after 20 seconds. Please click Generate Now to retry.');
+      } else {
+        setError(
+          err instanceof Error ? err.message : 'Unable to reach the generation service.'
+        );
+      }
     } finally {
+      window.clearTimeout(timer);
       setIsLoading(false);
     }
   };

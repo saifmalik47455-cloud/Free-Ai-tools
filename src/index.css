@@ -271,6 +271,59 @@ html[data-color-theme] .focus-visible\:outline-\[\#0F766E\]:focus-visible {
   background: var(--kf-scroll-hover);
 }
 
+/* Additional surface & tint overrides so all 5 themes recolor the entire site */
+html[data-color-theme] .bg-\[\#E6EFF3\],
+html[data-color-theme] .bg-\[\#E6EFF3\]\/70,
+html[data-color-theme] .bg-\[\#E6EFF3\]\/45,
+html[data-color-theme] .bg-\[\#F2F7F9\] {
+  background-color: color-mix(in srgb, var(--kf-bg) 82%, white);
+}
+html[data-color-theme] .bg-\[\#EAF0F3\]\/85 {
+  background-color: color-mix(in srgb, var(--kf-bg) 88%, transparent);
+}
+html[data-color-theme] .bg-\[\#DCE7EC\],
+html[data-color-theme] .bg-\[\#DCE7EC\]\/75,
+html[data-color-theme] .bg-\[\#DCE7EC\]\/80 {
+  background-color: color-mix(in srgb, var(--kf-bg) 88%, var(--kf-accent) 12%);
+}
+html[data-color-theme] .bg-\[\#0F766E\]\/10 {
+  background-color: color-mix(in srgb, var(--kf-accent) 12%, transparent);
+}
+html[data-color-theme] .bg-\[\#0F766E\]\/95 {
+  background-color: color-mix(in srgb, var(--kf-accent) 95%, transparent);
+}
+html.dark[data-color-theme] .dark\:bg-\[\#061015\]\/85 {
+  background-color: color-mix(in srgb, var(--kf-dark-bg) 88%, transparent);
+}
+html.dark[data-color-theme] .dark\:bg-\[\#0A181F\],
+html.dark[data-color-theme] .dark\:bg-\[\#08141A\] {
+  background-color: color-mix(in srgb, var(--kf-dark-bg) 92%, var(--kf-accent) 8%);
+}
+html.dark[data-color-theme] .dark\:bg-\[\#0C1C23\],
+html.dark[data-color-theme] .dark\:bg-\[\#0B1A21\] {
+  background-color: color-mix(in srgb, var(--kf-dark-bg) 86%, var(--kf-accent) 14%);
+}
+html.dark[data-color-theme] .dark\:border-\[\#18353F\],
+html.dark[data-color-theme] .dark\:border-\[\#1E414E\] {
+  border-color: color-mix(in srgb, var(--kf-dark-bg) 70%, var(--kf-accent-dark) 30%);
+}
+html[data-color-theme] .border-\[\#C8D6DE\],
+html[data-color-theme] .border-\[\#C4D4DC\] {
+  border-color: color-mix(in srgb, var(--kf-bg) 76%, var(--kf-accent) 24%);
+}
+
+html[data-reduce-motion="true"] {
+  scroll-behavior: auto;
+}
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
