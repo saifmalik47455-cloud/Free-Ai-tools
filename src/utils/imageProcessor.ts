@@ -24,6 +24,19 @@ export interface ProcessedImageResult {
   width: number;
   height: number;
   byteSize: number;
+  actualFormat?: OutputFormat;
+  actualQuality?: number;
+  keptOriginal?: boolean;
+  autoAdjusted?: boolean;
+  optimizationNote?: string;
+}
+
+export function measureDataUrlBytes(dataUrl: string): number {
+  const commaIdx = dataUrl.indexOf(',');
+  if (commaIdx === -1) return 0;
+  const base64 = dataUrl.slice(commaIdx + 1);
+  const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
+  return Math.max(0, Math.floor((base64.length * 3) / 4) - padding);
 }
 
 export function formatBytes(bytes: number): string {
@@ -422,16 +435,184 @@ export async function processImageOnCanvas(
       : canvas.toDataURL(format, normalizedQuality);
 
   const beforeUrl = beforeCanvas.toDataURL('image/jpeg', 0.92);
-
-  const base64Body = afterUrl.split(',')[1] || '';
-  const estimatedBytes = Math.round((base64Body.length * 3) / 4);
+  const byteSize = measureDataUrlBytes(afterUrl);
 
   return {
     beforeUrl,
     afterUrl,
     width,
     height,
-    byteSize: estimatedBytes,
+    byteSize,
+    actualFormat: format,
+    actualQuality: quality,
+    keptOriginal: false,
+    autoAdjusted: false,
+  };
+}
+
+/**
+ * Smart compression pipeline with a strict "never bigger than original" safety guard.
+ * 1) Encodes using the user's selected format/quality.
+ * 2) If output >= sourceBytes, steps quality down for lossy formats.
+ * 3) If still >= sourceBytes and format != WebP, converts to WebP stepping quality down.
+ * 4) If still >= sourceBytes and large (>960px edge), gently caps dimensions down to 1400/1200/960px.
+ * 5) If still >= sourceBytes, returns the untouched original bytes with keptOriginal=true.
+ */
+export async function compressImageWithGuard(
+  sourceImage: HTMLImageElement,
+  sourceUrl: string,
+  sourceBytes: number,
+  sourceMimeType: OutputFormat,
+  adjustments: ImageAdjustments,
+  preset: ResizePreset,
+  format: OutputFormat,
+  quality: number,
+  jpgBackgroundHex = '#ffffff'
+): Promise<ProcessedImageResult> {
+  const initial = await processImageOnCanvas(
+    sourceImage,
+    adjustments,
+    preset,
+    format,
+    quality,
+    jpgBackgroundHex
+  );
+
+  // Without known original byte size, return the encoded result as-is
+  if (!sourceBytes || sourceBytes <= 0 || initial.byteSize < sourceBytes) {
+    return initial;
+  }
+
+  const encodeScaled = (
+    maxEdge: number,
+    targetFormat: OutputFormat,
+    targetQuality: number
+  ): { afterUrl: string; width: number; height: number; byteSize: number } => {
+    const longest = Math.max(sourceImage.naturalWidth, sourceImage.naturalHeight);
+    const scale = Math.min(1, maxEdge / Math.max(1, longest));
+    const width = Math.max(1, Math.round(sourceImage.naturalWidth * scale));
+    const height = Math.max(1, Math.round(sourceImage.naturalHeight * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return { afterUrl: initial.afterUrl, width: initial.width, height: initial.height, byteSize: initial.byteSize };
+    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    if (targetFormat === 'image/jpeg') {
+      ctx.fillStyle = jpgBackgroundHex;
+      ctx.fillRect(0, 0, width, height);
+    }
+    ctx.drawImage(sourceImage, 0, 0, width, height);
+
+    const hasToneWork =
+      adjustments.autoLevels ||
+      adjustments.exposure !== 0 ||
+      adjustments.shadows !== 0 ||
+      adjustments.contrast !== 0 ||
+      adjustments.vibrance !== 0 ||
+      adjustments.warmth !== 0 ||
+      adjustments.vignette !== 0 ||
+      adjustments.grayscale;
+
+    if (hasToneWork || adjustments.clarity > 0 || adjustments.sharpness > 0) {
+      const imgData = ctx.getImageData(0, 0, width, height);
+      if (hasToneWork) applyPixelTonePipeline(imgData, adjustments);
+      if (adjustments.clarity > 0 || adjustments.sharpness > 0) {
+        applyClarityAndSharpen(imgData, adjustments.clarity, adjustments.sharpness);
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    const q = Math.min(1, Math.max(0.1, targetQuality / 100));
+    const afterUrl =
+      targetFormat === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL(targetFormat, q);
+    return { afterUrl, width, height, byteSize: measureDataUrlBytes(afterUrl) };
+  };
+
+  const baseMaxEdge = Math.max(initial.width, initial.height);
+
+  // Step 1: Lower quality in the requested lossy format
+  if (format !== 'image/png') {
+    const qSteps = [Math.min(quality - 8, 62), 52, 42, 32].filter(
+      (q, i, arr) => q >= 28 && q < quality && arr.indexOf(q) === i
+    );
+    for (const q of qSteps) {
+      const candidate = encodeScaled(baseMaxEdge, format, q);
+      if (candidate.byteSize < sourceBytes) {
+        return {
+          beforeUrl: initial.beforeUrl,
+          afterUrl: candidate.afterUrl,
+          width: candidate.width,
+          height: candidate.height,
+          byteSize: candidate.byteSize,
+          actualFormat: format,
+          actualQuality: q,
+          keptOriginal: false,
+          autoAdjusted: true,
+          optimizationNote: `Auto-adjusted quality to ${q}% so the file is smaller than the original.`,
+        };
+      }
+    }
+  }
+
+  // Step 2: Try more efficient WebP encoding if another format was chosen
+  if (format !== 'image/webp') {
+    for (const q of [65, 55, 45, 35]) {
+      const candidate = encodeScaled(baseMaxEdge, 'image/webp', q);
+      if (candidate.byteSize < sourceBytes) {
+        return {
+          beforeUrl: initial.beforeUrl,
+          afterUrl: candidate.afterUrl,
+          width: candidate.width,
+          height: candidate.height,
+          byteSize: candidate.byteSize,
+          actualFormat: 'image/webp',
+          actualQuality: q,
+          keptOriginal: false,
+          autoAdjusted: true,
+          optimizationNote: `Auto-converted to WebP (${q}%) so the output is smaller than the original.`,
+        };
+      }
+    }
+  }
+
+  // Step 3: Gentle downscale in WebP if source image is high-resolution
+  const edgeCandidates = [1400, 1200, 960].filter((edge) => edge < baseMaxEdge);
+  for (const edge of edgeCandidates) {
+    for (const q of [65, 55]) {
+      const candidate = encodeScaled(edge, 'image/webp', q);
+      if (candidate.byteSize < sourceBytes) {
+        return {
+          beforeUrl: initial.beforeUrl,
+          afterUrl: candidate.afterUrl,
+          width: candidate.width,
+          height: candidate.height,
+          byteSize: candidate.byteSize,
+          actualFormat: 'image/webp',
+          actualQuality: q,
+          keptOriginal: false,
+          autoAdjusted: true,
+          optimizationNote: `Resized to ${candidate.width}×${candidate.height} WebP (${q}%) to beat the original file size.`,
+        };
+      }
+    }
+  }
+
+  // Step 4: Cannot beat original — keep original untouched
+  return {
+    beforeUrl: sourceUrl,
+    afterUrl: sourceUrl,
+    width: sourceImage.naturalWidth,
+    height: sourceImage.naturalHeight,
+    byteSize: sourceBytes,
+    actualFormat: sourceMimeType,
+    actualQuality: 100,
+    keptOriginal: true,
+    autoAdjusted: false,
+    optimizationNote: 'Already optimized — original kept',
   };
 }
 

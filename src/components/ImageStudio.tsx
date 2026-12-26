@@ -20,6 +20,7 @@ import type {
   ResizePreset,
 } from '../types/tools';
 import {
+  compressImageWithGuard,
   DEFAULT_ADJUSTMENTS,
   extractDominantPalette,
   formatBytes,
@@ -145,13 +146,18 @@ export function ImageStudio({
     initialImageName || `${defaultSample.id}.jpg`
   );
   const [sourceBytes, setSourceBytes] = useState<number>(0);
+  const [sourceMime, setSourceMime] = useState<OutputFormat>('image/webp');
   const [sourceDims, setSourceDims] = useState<{ width: number; height: number }>({
     width: 0,
     height: 0,
   });
 
-  const [activePresetId, setActivePresetId] = useState<string>('hdr-pro');
-  const [adjustments, setAdjustments] = useState<ImageAdjustments>(PRESETS[0].values);
+  const [activePresetId, setActivePresetId] = useState<string>(
+    activeMode === 'compress' ? 'none' : 'hdr-pro'
+  );
+  const [adjustments, setAdjustments] = useState<ImageAdjustments>(
+    activeMode === 'compress' ? DEFAULT_ADJUSTMENTS : PRESETS[0].values
+  );
   const [resizePreset, setResizePreset] = useState<ResizePreset>(
     activeMode === 'upscale'
       ? 'upscale-2x'
@@ -163,7 +169,7 @@ export function ImageStudio({
     activeMode === 'compress' ? 'image/webp' : initialSettings.defaultOutputFormat
   );
   const [quality, setQuality] = useState<number>(
-    activeMode === 'compress' ? 74 : initialSettings.defaultImageQuality
+    activeMode === 'compress' ? 68 : initialSettings.defaultImageQuality
   );
   const [jpgBgHex, setJpgBgHex] = useState<string>('#ffffff');
 
@@ -174,6 +180,11 @@ export function ImageStudio({
     height: 0,
   });
   const [processedBytes, setProcessedBytes] = useState<number>(0);
+  const [actualFormat, setActualFormat] = useState<OutputFormat>(
+    activeMode === 'compress' ? 'image/webp' : initialSettings.defaultOutputFormat
+  );
+  const [keptOriginal, setKeptOriginal] = useState<boolean>(false);
+  const [optimizationNote, setOptimizationNote] = useState<string>('');
   const [palette, setPalette] = useState<ColorSwatch[]>([]);
 
   const [splitPercent, setSplitPercent] = useState<number>(50);
@@ -210,11 +221,17 @@ export function ImageStudio({
     } else if (activeMode === 'resize') {
       setResizePreset('og-1200x630');
     } else if (activeMode === 'compress') {
+      setActivePresetId('none');
+      setAdjustments(DEFAULT_ADJUSTMENTS);
       setOutputFormat('image/webp');
-      setQuality(74);
+      setQuality(68);
       setResizePreset('original');
     } else if (activeMode === 'enhance') {
       setResizePreset('original');
+      setActivePresetId((prev) => (prev === 'none' ? 'hdr-pro' : prev));
+      setAdjustments((prev) =>
+        prev === DEFAULT_ADJUSTMENTS ? PRESETS[0].values : prev
+      );
     }
   }, [activeMode]);
 
@@ -239,22 +256,41 @@ export function ImageStudio({
       nextPreset: ResizePreset,
       nextFormat: OutputFormat,
       nextQuality: number,
-      nextBg: string
+      nextBg: string,
+      knownSourceUrl?: string,
+      knownSourceBytes?: number,
+      knownSourceMime?: OutputFormat
     ) => {
       setIsProcessing(true);
       try {
-        const result = await processImageOnCanvas(
-          img,
-          nextAdj,
-          nextPreset,
-          nextFormat,
-          nextQuality,
-          nextBg
-        );
+        const useCompressGuard = activeMode === 'compress';
+        const result = useCompressGuard
+          ? await compressImageWithGuard(
+              img,
+              knownSourceUrl ?? sourceUrl,
+              knownSourceBytes ?? sourceBytes,
+              knownSourceMime ?? sourceMime,
+              nextAdj,
+              nextPreset,
+              nextFormat,
+              nextQuality,
+              nextBg
+            )
+          : await processImageOnCanvas(
+              img,
+              nextAdj,
+              nextPreset,
+              nextFormat,
+              nextQuality,
+              nextBg
+            );
         setBeforeUrl(result.beforeUrl);
         setAfterUrl(result.afterUrl);
         setProcessedDims({ width: result.width, height: result.height });
         setProcessedBytes(result.byteSize);
+        setActualFormat(result.actualFormat ?? nextFormat);
+        setKeptOriginal(Boolean(result.keptOriginal));
+        setOptimizationNote(result.optimizationNote ?? '');
       } catch (err) {
         setLoadError(
           err instanceof Error ? err.message : 'Unable to process image in this browser.'
@@ -263,7 +299,7 @@ export function ImageStudio({
         setIsProcessing(false);
       }
     },
-    []
+    [activeMode, sourceUrl, sourceBytes, sourceMime]
   );
 
   // Load source image when sourceUrl changes
@@ -272,29 +308,51 @@ export function ImageStudio({
     setLoadError('');
     setAiAnalysis(null);
     setAiError('');
+    setKeptOriginal(false);
+    setOptimizationNote('');
 
     const img = new Image();
     if (!sourceUrl.startsWith('data:') && !sourceUrl.startsWith('blob:')) {
       img.crossOrigin = 'anonymous';
     }
-    img.onload = () => {
+    img.onload = async () => {
       if (!active) return;
       loadedImgRef.current = img;
       setSourceDims({ width: img.naturalWidth, height: img.naturalHeight });
       setPalette(extractDominantPalette(img));
 
+      let resolvedBytes = sourceBytes;
+      let resolvedMime: OutputFormat = sourceMime;
+
       if (!sourceUrl.startsWith('data:') && !sourceUrl.startsWith('blob:')) {
-        fetch(sourceUrl)
-          .then((r) => r.blob())
-          .then((b) => {
-            if (active) setSourceBytes(b.size);
-          })
-          .catch(() => {
-            // Keep existing estimate
-          });
+        try {
+          const r = await fetch(sourceUrl);
+          const b = await r.blob();
+          resolvedBytes = b.size;
+          if (b.type === 'image/png' || b.type === 'image/jpeg' || b.type === 'image/webp') {
+            resolvedMime = b.type;
+          }
+          if (active) {
+            setSourceBytes(resolvedBytes);
+            setSourceMime(resolvedMime);
+          }
+        } catch {
+          // Keep existing byte estimate if fetch fails
+        }
       }
 
-      runProcessing(img, adjustments, resizePreset, outputFormat, quality, jpgBgHex);
+      if (!active) return;
+      void runProcessing(
+        img,
+        adjustments,
+        resizePreset,
+        outputFormat,
+        quality,
+        jpgBgHex,
+        sourceUrl,
+        resolvedBytes,
+        resolvedMime
+      );
     };
     img.onerror = () => {
       if (!active) return;
@@ -314,11 +372,21 @@ export function ImageStudio({
     if (!img || !img.complete || img.naturalWidth === 0) return;
 
     const timer = window.setTimeout(() => {
-      runProcessing(img, adjustments, resizePreset, outputFormat, quality, jpgBgHex);
+      void runProcessing(
+        img,
+        adjustments,
+        resizePreset,
+        outputFormat,
+        quality,
+        jpgBgHex,
+        sourceUrl,
+        sourceBytes,
+        sourceMime
+      );
     }, 45);
 
     return () => window.clearTimeout(timer);
-  }, [adjustments, resizePreset, outputFormat, quality, jpgBgHex, runProcessing]);
+  }, [adjustments, resizePreset, outputFormat, quality, jpgBgHex, sourceUrl, sourceBytes, sourceMime, runProcessing]);
 
   const handleFileSelected = (file: File | undefined) => {
     if (!file) return;
@@ -334,6 +402,9 @@ export function ImageStudio({
     setLoadError('');
     setSourceName(file.name);
     setSourceBytes(file.size);
+    if (file.type === 'image/png' || file.type === 'image/jpeg' || file.type === 'image/webp') {
+      setSourceMime(file.type);
+    }
 
     const reader = new FileReader();
     reader.onload = () => {
@@ -416,19 +487,21 @@ export function ImageStudio({
 
   const handleDownload = () => {
     if (!afterUrl) return;
+    const downloadMime = keptOriginal ? sourceMime : actualFormat;
     const ext =
-      outputFormat === 'image/webp'
+      downloadMime === 'image/webp'
         ? 'webp'
-        : outputFormat === 'image/png'
+        : downloadMime === 'image/png'
           ? 'png'
           : 'jpg';
     const baseName = aiAnalysis?.seoFilename
       ? aiAnalysis.seoFilename.replace(/[^a-z0-9-]+/gi, '-').toLowerCase()
       : sourceName.replace(/\.[^.]+$/, '').replace(/[^a-z0-9-]+/gi, '-').toLowerCase();
+    const suffix = activeMode === 'compress' ? (keptOriginal ? 'original' : 'compressed') : 'enhanced';
 
     const anchor = document.createElement('a');
     anchor.href = afterUrl;
-    anchor.download = `${baseName || 'kinoform-enhanced'}-enhanced.${ext}`;
+    anchor.download = `${baseName || 'kinoform-image'}-${suffix}.${ext}`;
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);
@@ -617,39 +690,76 @@ export function ImageStudio({
             {/* Technical Output Readout Bar */}
             <div className="grid grid-cols-2 gap-4 border-t border-[#18353F] bg-[#0B1F29] px-4 py-3 text-xs text-[#B5CCD6] sm:grid-cols-4">
               <div>
-                <span className="block text-[#5A7A8A]">Original</span>
+                <span className="block text-[#5A7A8A]">Original Size</span>
                 <span className="font-mono font-medium tabular-nums text-[#E6F7F5]">
-                  {sourceDims.width} × {sourceDims.height}
+                  {sourceBytes > 0 ? formatBytes(sourceBytes) : `${sourceDims.width} × ${sourceDims.height}`}
                 </span>
               </div>
               <div>
-                <span className="block text-[#5A7A8A]">Output</span>
-                <span className="font-mono font-medium tabular-nums text-[#E6F7F5]">
-                  {processedDims.width} × {processedDims.height}
-                </span>
-              </div>
-              <div>
-                <span className="block text-[#5A7A8A]">File Weight</span>
+                <span className="block text-[#5A7A8A]">Compressed Size</span>
                 <span className="font-mono font-medium tabular-nums text-[#E6F7F5]">
                   {formatBytes(processedBytes)}
                 </span>
               </div>
               <div>
-                <span className="block text-[#5A7A8A]">Size Change</span>
+                <span className="block text-[#5A7A8A]">Dimensions</span>
+                <span className="font-mono font-medium tabular-nums text-[#E6F7F5]">
+                  {processedDims.width} × {processedDims.height}
+                </span>
+              </div>
+              <div>
+                <span className="block text-[#5A7A8A]">Result</span>
                 <span
                   className={`font-mono font-medium tabular-nums ${
-                    savingsPct > 0 ? 'text-emerald-400' : 'text-[#D4E6EB]'
+                    keptOriginal
+                      ? 'text-teal-300'
+                      : savingsPct > 0
+                        ? 'text-emerald-400'
+                        : 'text-[#D4E6EB]'
                   }`}
                 >
-                  {sourceBytes > 0
-                    ? savingsPct >= 0
-                      ? `-${savingsPct}% smaller`
-                      : `+${Math.abs(savingsPct)}% larger`
-                    : 'Ready'}
+                  {keptOriginal
+                    ? 'Original kept (0%)'
+                    : sourceBytes > 0
+                      ? savingsPct > 0
+                        ? `-${savingsPct}% smaller`
+                        : savingsPct === 0
+                          ? 'Same size'
+                          : `+${Math.abs(savingsPct)}% larger`
+                      : 'Ready'}
                 </span>
               </div>
             </div>
           </div>
+
+          {/* Explicit Compression Safety-Guard Summary Banner */}
+          {activeMode === 'compress' && sourceBytes > 0 && processedBytes > 0 && (
+            <div
+              role="status"
+              className={`rounded-xl border px-4 py-3 text-xs leading-relaxed ${
+                keptOriginal
+                  ? 'border-teal-300 bg-teal-50 text-teal-950 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-200'
+                  : 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
+              }`}
+            >
+              {keptOriginal ? (
+                <p className="font-semibold">
+                  Already optimized — original kept ({formatBytes(sourceBytes)}). Re-encoding could
+                  not make this file any smaller, so your untouched original will download.
+                </p>
+              ) : (
+                <p>
+                  <strong className="font-semibold">
+                    Saved {formatBytes(Math.max(0, sourceBytes - processedBytes))} ({savingsPct}%
+                    smaller):
+                  </strong>{' '}
+                  {formatBytes(sourceBytes)} → {formatBytes(processedBytes)} (
+                  {actualFormat.replace('image/', '').toUpperCase()}).
+                  {optimizationNote ? ` ${optimizationNote}` : ''}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Sample Photo Strip + Split Quick Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-3">

@@ -24,7 +24,9 @@ import {
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { AiToolWorkspace } from './components/AiToolWorkspace';
+import { BlogArticleView } from './components/BlogArticleView';
 import { CommunityBlogPage, CommunityPreviewBand } from './components/CommunityHub';
+import { EDITORIAL_BLOG_ARTICLES } from './data/editorialBlogArticles';
 import { GoogleMapsPage } from './components/GoogleMapsPage';
 import { ImageGalleryPage, SingleImagePage } from './components/ImageGalleryPages';
 import { ImageStudio } from './components/ImageStudio';
@@ -178,6 +180,14 @@ function parseRouteFromLocation(tools: ToolDefinition[], images: GalleryImageIte
     return { kind: 'static', page: 'gallery' };
   }
 
+  if (pathname.startsWith('/blog/')) {
+    const slug = pathname.slice('/blog/'.length).split('/')[0].trim();
+    if (slug) {
+      return { kind: 'blog-post', slug };
+    }
+    return { kind: 'static', page: 'blog' };
+  }
+
   switch (pathname) {
     case '/gallery':
       return { kind: 'static', page: 'gallery' };
@@ -207,6 +217,7 @@ function parseRouteFromLocation(tools: ToolDefinition[], images: GalleryImageIte
 function getRoutePath(route: ActiveRoute): string {
   if (route.kind === 'tool') return `/tools/${route.slug}`;
   if (route.kind === 'image') return `/image/${route.slug}`;
+  if (route.kind === 'blog-post') return `/blog/${route.slug}`;
   return STATIC_ROUTE_PATHS[route.page];
 }
 
@@ -542,8 +553,8 @@ export default function App() {
   });
   const [showSavedOnly, setShowSavedOnly] = useState(false);
 
-  const [communityBlogs, setCommunityBlogs] = useState<CommunityBlogPost[]>([]);
-  const [selectedBlogId, setSelectedBlogId] = useState<string | null>(null);
+  const [communityBlogs, setCommunityBlogs] = useState<CommunityBlogPost[]>(EDITORIAL_BLOG_ARTICLES);
+  const [blogsLoaded, setBlogsLoaded] = useState<boolean>(false);
   const [openBlogComposer, setOpenBlogComposer] = useState<boolean>(false);
 
   const [appSettings, setAppSettings] = useState<AppSettings>(() => loadAppSettings());
@@ -598,6 +609,16 @@ export default function App() {
     if (route.kind !== 'image') return null;
     return GALLERY_IMAGES.find((img) => img.slug === route.slug) || GALLERY_IMAGES[0];
   }, [route]);
+
+  const activeBlogPost = useMemo(() => {
+    if (route.kind !== 'blog-post') return null;
+    const target = route.slug.toLowerCase();
+    return (
+      communityBlogs.find(
+        (b) => (b.slug || b.id).toLowerCase() === target || b.id.toLowerCase() === target
+      ) || null
+    );
+  }, [route, communityBlogs]);
 
   // Listen to global Google Maps quota/auth error events (Case A Demo Key)
   useEffect(() => {
@@ -674,7 +695,10 @@ export default function App() {
         }
       })
       .catch(() => {
-        // Keep graceful empty list if offline
+        // Keep seeded editorial articles available offline
+      })
+      .finally(() => {
+        if (active) setBlogsLoaded(true);
       });
     return () => {
       active = false;
@@ -702,6 +726,7 @@ export default function App() {
     let metaTitle = STATIC_ROUTE_SEO.home.title;
     let metaDesc = STATIC_ROUTE_SEO.home.description;
     let ogImage = `${origin}/src/assets/images/tool_seo_workspace_1798129506288.webp`;
+    let ogType = 'website';
     let jsonLd: Record<string, unknown> | null = null;
 
     if (route.kind === 'tool' && activeToolPage) {
@@ -737,6 +762,69 @@ export default function App() {
             ],
           },
         ],
+      };
+    } else if (route.kind === 'blog-post' && activeBlogPost) {
+      ogType = 'article';
+      metaTitle = activeBlogPost.seoTitle || `${activeBlogPost.title} | Kinoform Tools`;
+      metaDesc = (activeBlogPost.seoDescription || activeBlogPost.excerpt).slice(0, 160);
+      if (activeBlogPost.coverImage) {
+        ogImage =
+          activeBlogPost.coverImage.startsWith('http') ||
+          activeBlogPost.coverImage.startsWith('data:')
+            ? activeBlogPost.coverImage
+            : `${origin}${activeBlogPost.coverImage}`;
+      }
+      const graphNodes: Record<string, unknown>[] = [
+        {
+          '@type': 'Article',
+          headline: activeBlogPost.title,
+          description: metaDesc,
+          image: [ogImage],
+          datePublished: activeBlogPost.publishedAt,
+          dateModified: activeBlogPost.updatedAt || activeBlogPost.publishedAt,
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': currentUrl,
+          },
+          author: {
+            '@type': 'Person',
+            name: activeBlogPost.authorName,
+            ...(activeBlogPost.authorRole ? { jobTitle: activeBlogPost.authorRole } : {}),
+            ...(activeBlogPost.authorWebsite ? { url: activeBlogPost.authorWebsite } : {}),
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Kinoform Tools',
+            url: `${origin}/`,
+          },
+          wordCount: activeBlogPost.wordCount || undefined,
+          articleSection: activeBlogPost.category,
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+            { '@type': 'ListItem', position: 2, name: 'Blog', item: `${origin}/blog` },
+            { '@type': 'ListItem', position: 3, name: activeBlogPost.title, item: currentUrl },
+          ],
+        },
+      ];
+      if (activeBlogPost.faqs && activeBlogPost.faqs.length > 0) {
+        graphNodes.push({
+          '@type': 'FAQPage',
+          mainEntity: activeBlogPost.faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.answer,
+            },
+          })),
+        });
+      }
+      jsonLd = {
+        '@context': 'https://schema.org',
+        '@graph': graphNodes,
       };
     } else if (route.kind === 'image' && activeImagePage) {
       metaTitle = activeImagePage.seoTitle;
@@ -798,6 +886,7 @@ export default function App() {
 
     document.title = metaTitle;
     setMetaTag('meta[name="description"]', 'name', 'description', metaDesc);
+    setMetaTag('meta[property="og:type"]', 'property', 'og:type', ogType);
     setMetaTag('meta[property="og:title"]', 'property', 'og:title', metaTitle);
     setMetaTag('meta[property="og:description"]', 'property', 'og:description', metaDesc);
     setMetaTag('meta[property="og:url"]', 'property', 'og:url', currentUrl);
@@ -826,7 +915,7 @@ export default function App() {
     } else if (existingJsonLd) {
       existingJsonLd.remove();
     }
-  }, [route, activeToolPage, activeImagePage]);
+  }, [route, activeToolPage, activeImagePage, activeBlogPost]);
 
   const navigateRoute = (nextRoute: ActiveRoute, scrollToSection?: string) => {
     const targetPath = getRoutePath(nextRoute);
@@ -864,8 +953,17 @@ export default function App() {
     navigateRoute({ kind: 'image', slug });
   };
 
-  const handleOpenBlog = (postId?: string, composer = false) => {
-    setSelectedBlogId(postId ?? null);
+  const navigateToBlogPost = (slug: string) => {
+    setPendingImage(null);
+    setOpenBlogComposer(false);
+    navigateRoute({ kind: 'blog-post', slug });
+  };
+
+  const handleOpenBlog = (postSlug?: string, composer = false) => {
+    if (postSlug) {
+      navigateToBlogPost(postSlug);
+      return;
+    }
     setOpenBlogComposer(composer);
     navigateToStatic('blog');
   };
@@ -1609,15 +1707,52 @@ export default function App() {
           />
         )}
 
-        {/* Community Blog & Guest Publisher Page (/blog) */}
+        {/* Community Blog Index (/blog) */}
         {isBlog && (
           <CommunityBlogPage
             blogs={communityBlogs}
-            initialSelectedId={selectedBlogId}
             initialComposerOpen={openBlogComposer}
+            onOpenPost={(slug) => navigateToBlogPost(slug)}
             onBlogCreated={(created) => setCommunityBlogs((prev) => [created, ...prev])}
             onBackHome={() => navigateToStatic('home')}
           />
+        )}
+
+        {/* Dedicated Magazine Blog Article Page (/blog/<slug>) */}
+        {route.kind === 'blog-post' && activeBlogPost && (
+          <BlogArticleView
+            post={activeBlogPost}
+            allBlogs={communityBlogs}
+            onNavigateBlogIndex={() => navigateToStatic('blog')}
+            onNavigateBlogPost={(slug) => navigateToBlogPost(slug)}
+            onNavigateTool={(slug) => navigateToTool(slug)}
+            onNavigateStatic={(page) => navigateToStatic(page)}
+          />
+        )}
+
+        {route.kind === 'blog-post' && !activeBlogPost && (
+          <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+            {!blogsLoaded ? (
+              <p className="text-sm text-[#5A7A8A] dark:text-[#84A5B4]">Loading article...</p>
+            ) : (
+              <div className="rounded-2xl border border-[#C8D6DE] bg-white p-10 dark:border-[#18353F] dark:bg-[#0C1C23]">
+                <h1 className="font-display text-2xl font-bold text-[#0B1F29] dark:text-white">
+                  Article Not Found
+                </h1>
+                <p className="mt-2 text-sm text-[#426273] dark:text-[#84A5B4]">
+                  We couldn&apos;t find an article at this URL. Browse all published guides in the
+                  Kinoform Blog.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigateToStatic('blog')}
+                  className="mt-6 cursor-pointer rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59]"
+                >
+                  Back to All Articles
+                </button>
+              </div>
+            )}
+          </div>
         )}
 
         {/* Interactive Google Maps & Saved Pins Page (/maps) */}

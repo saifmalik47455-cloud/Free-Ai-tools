@@ -6,6 +6,12 @@ import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI } from '@google/genai';
+import {
+  buildArticleSlug,
+  countArticleWords,
+  EDITORIAL_BLOG_ARTICLES,
+} from './src/data/editorialBlogArticles.ts';
+import type { CommunityBlogPost as StoredBlogPost } from './src/types/tools.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -56,20 +62,6 @@ function sanitizeHttpUrl(rawUrl: unknown): string {
   }
 }
 
-interface StoredBlogPost {
-  id: string;
-  title: string;
-  category: string;
-  authorName: string;
-  authorWebsite: string;
-  excerpt: string;
-  content: string;
-  coverImage?: string;
-  coverAlt?: string;
-  publishedAt: string;
-  readTime: string;
-}
-
 interface StoredComment {
   id: string;
   targetId: string; // 'site-general' or blog post id
@@ -82,65 +74,7 @@ interface StoredComment {
 const DATA_DIR = path.resolve(__dirname, '.data');
 const COMMUNITY_FILE = path.join(DATA_DIR, 'community.json');
 
-const SEED_BLOGS: StoredBlogPost[] = [
-  {
-    id: 'webp-core-web-vitals-guide',
-    title: 'How Converting Product Photos to WebP Cut Our Page Load Time by 68%',
-    category: 'Image Optimization',
-    authorName: 'Hamza Tariq',
-    authorWebsite: 'https://web.dev/articles/vitals',
-    excerpt:
-      'A step-by-step walkthrough of sharpening e-commerce photos, resizing hero banners to 1200px, and compressing to 82% WebP for faster Google rankings.',
-    content: `Large, unoptimized product photos are one of the fastest ways to fail Google Core Web Vitals on mobile connections. When we audited our catalog, average hero images exceeded 1.8 MB in PNG format—pushing Largest Contentful Paint above 4.2 seconds.
-
-Using a simple three-step workflow made an immediate difference:
-1. Resize each image to match its actual container width (1200px for featured headers, 800px for category cards).
-2. Apply a light unsharp-mask pass (25%–35%) after resizing so product edges and watch dials remain crisp.
-3. Export as WebP at 82% quality with descriptive kebab-case filenames and factual alt text.
-
-Within two weeks of re-indexing, mobile LCP dropped to 1.4 seconds and organic impressions in Google Images increased steadily. You can run this exact pipeline inside Kinoform Tools without installing desktop software.`,
-    coverImage: '/src/assets/images/blog_cwv_speed_1798130631353.webp',
-    coverAlt: 'Laptop displaying a fast WebP image gallery webpage with a 98 page speed score indicator',
-    publishedAt: '2026-11-18',
-    readTime: '3 min read',
-  },
-  {
-    id: 'adsense-publisher-checklist',
-    title: 'Complete AdSense & Ad Network Readiness Checklist for New Tool Websites',
-    category: 'SEO & Monetization',
-    authorName: 'Amina Farooq',
-    authorWebsite: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content',
-    excerpt:
-      'Why utility websites need original tutorials, transparent Privacy Policy, Disclaimer, Terms, and clean internal architecture before applying for ad approval.',
-    content: `Many new online tool websites get rejected during AdSense review with a "Low Value Content" notice—even when their calculator or image tool works well. The reason is almost always insufficient editorial context and missing publisher pages.
-
-Before submitting your domain to Google AdSense, Adsterra, or Monetag, verify these essentials:
-- Publish dedicated, clearly linked About Us, Privacy Policy (with cookie & third-party vendor disclosure), Disclaimer, Terms & Conditions, and Contact Us pages.
-- Pair every interactive tool with human-readable tutorials, realistic benchmarks, and an FAQ section backed by valid Schema.org JSON-LD.
-- Ensure robots.txt and sitemap.xml are reachable and every route sets a distinct title tag and meta description.
-- Encourage genuine community engagement through moderated comments and guest tutorials with proper rel="ugc" attribution links.`,
-    coverImage: '/src/assets/images/blog_adsense_layout_1798130634627.webp',
-    coverAlt: 'Ultrawide monitor showing an AdSense-ready digital publisher magazine webpage layout',
-    publishedAt: '2026-11-24',
-    readTime: '4 min read',
-  },
-  {
-    id: 'natural-portrait-retouch-workflow',
-    title: 'Balanced Portrait Enhancement: Fixing Flat Window Light Without Over-Editing',
-    category: 'Photo Editing',
-    authorName: 'Daniela Ortiz',
-    authorWebsite: 'https://schema.org/WebApplication',
-    excerpt:
-      'How subtle +6 exposure, +14 contrast, and +28 sharpness preserve authentic skin tones while making creator headshots pop on social profiles.',
-    content: `Heavy automatic filters often crush skin texture and push saturation too far. For creator portraits and LinkedIn or YouTube avatars, subtle calibration consistently outperforms aggressive presets.
-
-Start by nudging exposure slightly upward (+4 to +8) to brighten midtones, add gentle local contrast (+12 to +16) for depth, and keep warmth near +4 to avoid orange casts. Finally, drag the Before/After comparison slider back and forth to verify eyes and hair stay crisp without halos.`,
-    coverImage: '/src/assets/images/blog_backlink_seo_1798130634046.webp',
-    coverAlt: 'Two laptops and a tablet displaying interconnected webpage article layouts for photography and SEO blogs',
-    publishedAt: '2026-12-01',
-    readTime: '3 min read',
-  },
-];
+const SEED_BLOGS: StoredBlogPost[] = EDITORIAL_BLOG_ARTICLES;
 
 const SEED_COMMENTS: StoredComment[] = [
   {
@@ -178,18 +112,21 @@ function loadCommunityStore(): { blogs: StoredBlogPost[]; comments: StoredCommen
       const parsed = JSON.parse(fs.readFileSync(COMMUNITY_FILE, 'utf-8'));
       if (Array.isArray(parsed.blogs) && Array.isArray(parsed.comments)) {
         const seedById = new Map(SEED_BLOGS.map((b) => [b.id, b]));
+        const hydratedIds = new Set<string>();
         const hydratedBlogs = parsed.blogs.map((blog: StoredBlogPost) => {
           const seed = seedById.get(blog.id);
           if (seed) {
-            return {
-              ...blog,
-              coverImage: seed.coverImage,
-              coverAlt: seed.coverAlt,
-            };
+            hydratedIds.add(seed.id);
+            return seed;
           }
-          return blog;
+          return {
+            ...blog,
+            slug: blog.slug || blog.id,
+            wordCount: blog.wordCount || countArticleWords(blog.content || ''),
+          };
         });
-        return { blogs: hydratedBlogs, comments: parsed.comments };
+        const missingSeeds = SEED_BLOGS.filter((seed) => !hydratedIds.has(seed.id));
+        return { blogs: [...hydratedBlogs, ...missingSeeds], comments: parsed.comments };
       }
     }
   } catch {
@@ -225,7 +162,7 @@ const TOOL_SYSTEM_PROMPTS: Record<string, string> = {
   'backlink-outreach':
     'You are a white-hat digital PR and SEO outreach specialist. Craft 2 personalized, value-first outreach email templates (Resource Page Inclusion & Guest Contribution / Broken Link Replacement), plus 5 linkable asset ideas and target anchor text guidelines that strictly comply with Google Search spam policies.',
   'guest-blog-polish':
-    'You are an editorial blog coach. Expand and polish the user notes into a clear, original, publication-ready community blog article (350-600 words) with concise paragraphs, helpful takeaways, and natural prose. Do not include HTML tags.',
+    'You are an experienced human magazine editor. Expand and polish the user notes into an engaging, original, practical 850-1000 word article with H2/H3 markdown headings, short conversational paragraphs, bullet lists, one markdown comparison table where relevant, and a natural voice. Avoid AI clichés like "in today\'s fast-paced world", "delve", "furthermore", "unleash", "seamless", or "game-changer". Do not output HTML tags.',
 };
 
 async function createServer() {
@@ -334,6 +271,11 @@ async function createServer() {
         priority: '0.8',
         changefreq: 'monthly',
       })),
+      ...communityStore.blogs.map((post) => ({
+        loc: `${baseUrl}/blog/${post.slug || post.id}`,
+        priority: '0.85',
+        changefreq: 'weekly',
+      })),
       { loc: `${baseUrl}/about`, priority: '0.7', changefreq: 'monthly' },
       { loc: `${baseUrl}/privacy-policy`, priority: '0.6', changefreq: 'monthly' },
       { loc: `${baseUrl}/disclaimer`, priority: '0.6', changefreq: 'monthly' },
@@ -358,9 +300,21 @@ ${routes
     res.type('application/xml').send(xml);
   });
 
-  // Community Blogs API (Read & Publish Guest Blogs with optional Backlink)
+  // Community Blogs API (Read Index, Read Single Article by Slug, & Publish Guest Blogs)
   app.get('/api/community/blogs', (_req, res) => {
     res.json({ blogs: communityStore.blogs });
+  });
+
+  app.get('/api/community/blogs/:slug', (req, res) => {
+    const slug = String(req.params.slug || '').trim().toLowerCase();
+    const post = communityStore.blogs.find(
+      (b) => (b.slug || b.id).toLowerCase() === slug || b.id.toLowerCase() === slug
+    );
+    if (!post) {
+      res.status(404).json({ error: 'Article not found.' });
+      return;
+    }
+    res.json({ blog: post });
   });
 
   app.post('/api/community/blogs', (req, res) => {
@@ -406,32 +360,47 @@ ${routes
         : autoCover;
 
     const cleanContent = content.trim();
-    const words = cleanContent.split(/\s+/).length;
-    const slugBase = title
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-      .slice(0, 48);
+    const words = countArticleWords(cleanContent);
+    const slugBase = buildArticleSlug(title);
+    const existingSlugs = new Set(communityStore.blogs.map((b) => (b.slug || b.id).toLowerCase()));
+    const uniqueSlug = existingSlugs.has(slugBase) ? `${slugBase}-${Date.now().toString().slice(-4)}` : slugBase;
+    const today = new Date().toISOString().split('T')[0];
+    const cleanTitle = title.trim().slice(0, 140);
+    const nameParts = authorName.trim().split(/\s+/).filter(Boolean);
+    const initials =
+      nameParts.length >= 2
+        ? `${nameParts[0][0]}${nameParts[1][0]}`.toUpperCase()
+        : (authorName.trim().slice(0, 2) || 'KT').toUpperCase();
+    const cleanExcerpt =
+      cleanContent.replace(/^#+\s+/gm, '').replace(/\s+/g, ' ').slice(0, 175) +
+      (cleanContent.length > 175 ? '...' : '');
 
     const newPost: StoredBlogPost = {
-      id: `${slugBase || 'community-post'}-${Date.now()}`,
-      title: title.trim().slice(0, 140),
+      id: uniqueSlug,
+      slug: uniqueSlug,
+      title: cleanTitle,
       category:
         typeof category === 'string' && category.trim()
           ? category.trim().slice(0, 40)
           : 'Creator Tips',
       authorName: authorName.trim().slice(0, 60),
+      authorRole: 'Community Contributor',
+      authorInitials: initials,
+      authorBio: `${authorName.trim().slice(0, 60)} contributes practical tutorials and workflows to the Kinoform Tools editorial blog.`,
       authorWebsite: safeWebsite,
-      excerpt: cleanContent.replace(/\s+/g, ' ').slice(0, 175) + (cleanContent.length > 175 ? '...' : ''),
+      excerpt: cleanExcerpt,
       content: cleanContent,
       coverImage: safeCover,
       coverAlt:
         typeof coverAlt === 'string' && coverAlt.trim()
           ? coverAlt.trim().slice(0, 160)
-          : title.trim().slice(0, 140),
-      publishedAt: new Date().toISOString().split('T')[0],
+          : cleanTitle,
+      publishedAt: today,
+      updatedAt: today,
       readTime: `${Math.max(1, Math.ceil(words / 200))} min read`,
+      seoTitle: `${cleanTitle.slice(0, 56)} | Kinoform`,
+      seoDescription: cleanExcerpt.slice(0, 158),
+      wordCount: words,
     };
 
     communityStore.blogs = [newPost, ...communityStore.blogs].slice(0, 60);
@@ -1436,13 +1405,76 @@ ${routes
         },
       })
     );
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
       const indexFile = path.join(distDir, 'index.html');
-      if (fs.existsSync(indexFile)) {
-        res.sendFile(indexFile);
-      } else {
+      if (!fs.existsSync(indexFile)) {
         res.status(404).send('Build output not found. Run npm run build first.');
+        return;
       }
+      if (req.path.startsWith('/blog/')) {
+        const slug = req.path.slice('/blog/'.length).split('/')[0].toLowerCase();
+        const post = communityStore.blogs.find(
+          (b) => (b.slug || b.id).toLowerCase() === slug || b.id.toLowerCase() === slug
+        );
+        if (post) {
+          const baseUrl = getBaseUrl(req);
+          const escapeHtml = (str: string) =>
+            str
+              .replace(/&/g, '&amp;')
+              .replace(/"/g, '&quot;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;');
+          const title = escapeHtml(post.seoTitle || `${post.title} | Kinoform Tools`);
+          const desc = escapeHtml((post.seoDescription || post.excerpt).slice(0, 160));
+          const canonicalUrl = `${baseUrl}/blog/${post.slug || post.id}`;
+          const imgUrl =
+            post.coverImage && post.coverImage.startsWith('http')
+              ? post.coverImage
+              : `${baseUrl}${post.coverImage || '/src/assets/images/tool_seo_workspace_1798129506288.webp'}`;
+          let html = fs.readFileSync(indexFile, 'utf-8');
+          html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
+          html = html.replace(
+            /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
+            `<meta name="description" content="${desc}" />`
+          );
+          html = html.replace(
+            /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/,
+            `<meta property="og:type" content="article" />`
+          );
+          html = html.replace(
+            /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/,
+            `<meta property="og:title" content="${title}" />`
+          );
+          html = html.replace(
+            /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/,
+            `<meta property="og:description" content="${desc}" />`
+          );
+          html = html.replace(
+            /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/,
+            `<meta property="og:image" content="${escapeHtml(imgUrl)}" />`
+          );
+          html = html.replace(
+            /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/,
+            `<meta name="twitter:title" content="${title}" />`
+          );
+          html = html.replace(
+            /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/,
+            `<meta name="twitter:description" content="${desc}" />`
+          );
+          html = html.replace(
+            /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/,
+            `<meta name="twitter:image" content="${escapeHtml(imgUrl)}" />`
+          );
+          html = html.replace(
+            '</head>',
+            `  <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />\n  </head>`
+          );
+          res.setHeader('Cache-Control', 'no-cache');
+          res.type('html').send(html);
+          return;
+        }
+      }
+      res.sendFile(indexFile);
     });
   }
 

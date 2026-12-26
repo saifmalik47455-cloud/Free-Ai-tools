@@ -14,7 +14,8 @@ export type StaticPageRoute =
 export type ActiveRoute =
   | { kind: 'static'; page: StaticPageRoute }
   | { kind: 'tool'; slug: string }
-  | { kind: 'image'; slug: string };
+  | { kind: 'image'; slug: string }
+  | { kind: 'blog-post'; slug: string };
 
 export type ToolCategory = 'All' | 'Image Studio' | 'AI Writing' | 'SEO & Growth' | 'Utilities';
 
@@ -162,16 +163,27 @@ export interface FaqItem {
 
 export interface CommunityBlogPost {
   id: string;
+  slug?: string;
   title: string;
   category: string;
   authorName: string;
   authorWebsite: string;
+  authorRole?: string;
+  authorBio?: string;
+  authorInitials?: string;
   excerpt: string;
   content: string;
   coverImage?: string;
   coverAlt?: string;
   publishedAt: string;
+  updatedAt?: string;
   readTime: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  faqs?: FaqItem[];
+  relatedPostIds?: string[];
+  relatedToolSlugs?: string[];
+  wordCount?: number;
 }
 
 export interface CommunityComment {

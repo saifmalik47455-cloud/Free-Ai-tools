@@ -349,53 +349,65 @@ export function CommunityPreviewBand({
           </div>
         </div>
 
-        {/* 3 Latest Community Blog Cards */}
+        {/* 3 Latest Editorial Blog Cards (Clean /blog/:slug URLs) */}
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {featured.map((post) => (
-            <article
-              key={post.id}
-              onClick={() => onOpenBlogPage(post.id, false)}
-              className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white transition-colors hover:border-[#8EA8B5] dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#2A6F72]"
-            >
-              {post.coverImage && (
-                <div className="aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
-                  <SmartImage
-                    src={post.coverImage}
-                    alt={post.coverAlt || post.title}
-                    width={800}
-                    height={500}
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
-                  />
+          {featured.map((post) => {
+            const slug = post.slug || post.id;
+            return (
+              <a
+                key={post.id}
+                href={`/blog/${slug}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenBlogPage(slug, false);
+                }}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0F766E]/60 dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#2DD4BF]/50"
+              >
+                {post.coverImage && (
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
+                    <SmartImage
+                      src={post.coverImage}
+                      alt={post.coverAlt || post.title}
+                      width={800}
+                      height={500}
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
+                    />
+                  </div>
+                )}
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
+                    <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                      {post.category}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{post.readTime}</span>
+                    <span aria-hidden="true">·</span>
+                    <time dateTime={post.publishedAt}>{formatShortDate(post.publishedAt)}</time>
+                  </div>
+                  <h3 className="font-display mt-2.5 text-lg font-semibold leading-snug text-[#0B1F29] transition-colors group-hover:text-[#0F766E] dark:text-white dark:group-hover:text-[#2DD4BF]">
+                    {post.title}
+                  </h3>
+                  <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
+                    {post.excerpt}
+                  </p>
+                  <div className="mt-4 flex items-center justify-between border-t border-[#DCE6EC] pt-3.5 text-xs dark:border-[#18353F]">
+                    <span className="truncate pr-2 text-[#426273] dark:text-[#84A5B4]">
+                      By{' '}
+                      <strong className="font-medium text-[#0E2836] dark:text-[#D4E6EB]">
+                        {post.authorName}
+                      </strong>
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
+                      <span>Read article</span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
                 </div>
-              )}
-              <div className="flex flex-1 flex-col p-5">
-                <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
-                  <span>{post.category}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{post.readTime}</span>
-                  <span aria-hidden="true">·</span>
-                  <time dateTime={post.publishedAt}>{formatShortDate(post.publishedAt)}</time>
-                </div>
-                <h3 className="font-display mt-2.5 text-lg font-semibold leading-snug text-[#0B1F29] transition-colors group-hover:text-[#0F766E] dark:text-white dark:group-hover:text-[#2DD4BF]">
-                  {post.title}
-                </h3>
-                <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
-                  {post.excerpt}
-                </p>
-                <div className="mt-4 flex items-center justify-between border-t border-[#DCE6EC] pt-3.5 text-xs dark:border-[#18353F]">
-                  <span className="truncate pr-2 text-[#426273] dark:text-[#84A5B4]">
-                    By <strong className="font-medium text-[#0E2836] dark:text-[#D4E6EB]">{post.authorName}</strong>
-                  </span>
-                  <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
-                    <span>Read</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-              </div>
-            </article>
-          ))}
+              </a>
+            );
+          })}
         </div>
 
         {/* Site-Wide Comment & Discussion Section */}
@@ -413,8 +425,8 @@ export function CommunityPreviewBand({
 
 interface CommunityBlogPageProps {
   blogs: CommunityBlogPost[];
-  initialSelectedId: string | null;
   initialComposerOpen: boolean;
+  onOpenPost: (slug: string) => void;
   onBlogCreated: (blog: CommunityBlogPost) => void;
   onBackHome: () => void;
 }
@@ -430,12 +442,11 @@ const BLOG_CATEGORIES = [
 
 export function CommunityBlogPage({
   blogs,
-  initialSelectedId,
   initialComposerOpen,
+  onOpenPost,
   onBlogCreated,
   onBackHome,
 }: CommunityBlogPageProps) {
-  const [selectedPostId, setSelectedPostId] = useState<string | null>(initialSelectedId);
   const [composerOpen, setComposerOpen] = useState<boolean>(initialComposerOpen);
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -455,17 +466,8 @@ export function CommunityBlogPage({
   const [publishedBanner, setPublishedBanner] = useState('');
 
   useEffect(() => {
-    setSelectedPostId(initialSelectedId);
-  }, [initialSelectedId]);
-
-  useEffect(() => {
     setComposerOpen(initialComposerOpen);
   }, [initialComposerOpen]);
-
-  const selectedPost = useMemo(
-    () => blogs.find((b) => b.id === selectedPostId) || null,
-    [blogs, selectedPostId]
-  );
 
   const filteredBlogs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -610,8 +612,8 @@ export function CommunityBlogPage({
       setCoverAlt('');
       setCoverFileName('');
       setComposerOpen(false);
-      setSelectedPostId(created.id);
-      setPublishedBanner('Your blog post is now live in the Community Blog!');
+      setPublishedBanner('Your blog post is now live!');
+      onOpenPost(created.slug || created.id);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Unable to publish blog right now.');
     } finally {
@@ -619,117 +621,9 @@ export function CommunityBlogPage({
     }
   };
 
-  // Single Blog Article Reader View + Per-Article Comments
-  if (selectedPost) {
-    return (
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedPostId(null);
-              setPublishedBanner('');
-            }}
-            className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-[#426273] transition-colors hover:text-[#0B1F29] dark:text-[#84A5B4] dark:hover:text-[#ECFDF5]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back to Community Blog</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedPostId(null);
-              setComposerOpen(true);
-            }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0B1F29] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] dark:bg-[#DCE7EC] dark:text-[#0B1F29]"
-          >
-            <PenSquare className="h-3.5 w-3.5" />
-            <span>Write Your Own Blog</span>
-          </button>
-        </div>
-
-        {publishedBanner && (
-          <div className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200">
-            <Check className="h-4 w-4 shrink-0" />
-            <span>{publishedBanner}</span>
-          </div>
-        )}
-
-        <article className="mt-8">
-          <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
-            <span className="font-medium text-[#0F766E] dark:text-[#2DD4BF]">
-              {selectedPost.category}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>{selectedPost.readTime}</span>
-            <span aria-hidden="true">·</span>
-            <time dateTime={selectedPost.publishedAt}>
-              Published {formatShortDate(selectedPost.publishedAt)}
-            </time>
-          </div>
-
-          <h1 className="font-display mt-3 text-balance text-3xl font-bold tracking-tight text-[#0B1F29] sm:text-4xl dark:text-white">
-            {selectedPost.title}
-          </h1>
-
-          {/* Author Attribution & Website Backlink Bar */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-[#C8D6DE] py-4 text-sm dark:border-[#18353F]">
-            <div>
-              <span className="text-[#5A7A8A] dark:text-[#84A5B4]">Written by </span>
-              <strong className="font-semibold text-[#0B1F29] dark:text-white">
-                {selectedPost.authorName}
-              </strong>
-            </div>
-
-            {selectedPost.authorWebsite && (
-              <a
-                href={selectedPost.authorWebsite}
-                target="_blank"
-                rel="ugc noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] hover:underline dark:text-[#2DD4BF]"
-              >
-                <span>Visit Author Website ({getHostnameLabel(selectedPost.authorWebsite)})</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            )}
-          </div>
-
-          {selectedPost.coverImage && (
-            <div className="mt-8 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#DCE7EC] dark:border-[#18353F] dark:bg-[#122933]">
-              <SmartImage
-                src={selectedPost.coverImage}
-                alt={selectedPost.coverAlt || selectedPost.title}
-                width={1120}
-                height={630}
-                sizes="(max-width: 896px) 100vw, 896px"
-                priority
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover"
-              />
-            </div>
-          )}
-
-          <div className="mt-8 space-y-5 text-base leading-8 text-[#284C5E] dark:text-[#B5CCD6]">
-            {selectedPost.content.split(/\n{2,}/).map((paragraph, idx) => (
-              <p key={idx} className="whitespace-pre-line">
-                {paragraph}
-              </p>
-            ))}
-          </div>
-        </article>
-
-        {/* Per-Article Comment Section */}
-        <div className="mt-14 border-t border-[#C8D6DE] pt-12 dark:border-[#18353F]">
-          <CommentSection
-            targetId={selectedPost.id}
-            heading="Comments on This Article"
-            subheading="Reply to the author, share additional insights, or link to a relevant resource."
-          />
-        </div>
-      </div>
-    );
-  }
+  const showFeatured = categoryFilter === 'All' && !searchQuery.trim() && filteredBlogs.length > 0;
+  const featuredPost = showFeatured ? filteredBlogs[0] : null;
+  const gridPosts = showFeatured ? filteredBlogs.slice(1) : filteredBlogs;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
@@ -1004,63 +898,135 @@ export function CommunityBlogPage({
         </div>
       </div>
 
+      {publishedBanner && (
+        <div className="mt-6 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200">
+          <Check className="h-4 w-4 shrink-0" />
+          <span>{publishedBanner}</span>
+        </div>
+      )}
+
+      {/* Magazine Featured Lead Article */}
+      {featuredPost && (
+        <a
+          href={`/blog/${featuredPost.slug || featuredPost.id}`}
+          onClick={(e) => {
+            e.preventDefault();
+            onOpenPost(featuredPost.slug || featuredPost.id);
+          }}
+          className="group mt-8 grid grid-cols-1 overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white transition-all duration-200 hover:border-[#0F766E]/60 lg:grid-cols-12 dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#2DD4BF]/50"
+        >
+          {featuredPost.coverImage && (
+            <div className="aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] lg:col-span-7 lg:aspect-auto lg:min-h-[340px] dark:bg-[#122933]">
+              <SmartImage
+                src={featuredPost.coverImage}
+                alt={featuredPost.coverAlt || featuredPost.title}
+                width={1120}
+                height={630}
+                sizes="(max-width: 1024px) 100vw, 58vw"
+                priority
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </div>
+          )}
+          <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-5">
+            <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
+              <span className="font-bold uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF]">
+                Featured · {featuredPost.category}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{featuredPost.readTime}</span>
+            </div>
+            <h2 className="font-display mt-3 text-balance text-2xl font-bold leading-snug tracking-tight text-[#0B1F29] transition-colors group-hover:text-[#0F766E] sm:text-3xl dark:text-white dark:group-hover:text-[#2DD4BF]">
+              {featuredPost.title}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#426273] sm:text-[15px] dark:text-[#A5C1CE]">
+              {featuredPost.excerpt}
+            </p>
+            <div className="mt-6 flex items-center justify-between border-t border-[#DCE6EC] pt-4 text-xs dark:border-[#18353F]">
+              <div>
+                <p className="font-semibold text-[#0B1F29] dark:text-white">
+                  {featuredPost.authorName}
+                </p>
+                <time dateTime={featuredPost.publishedAt} className="text-[#5A7A8A] dark:text-[#84A5B4]">
+                  {formatShortDate(featuredPost.publishedAt)}
+                </time>
+              </div>
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                <span>Read full guide</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </div>
+          </div>
+        </a>
+      )}
+
       {/* Published Blog Posts Grid */}
       {filteredBlogs.length > 0 ? (
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredBlogs.map((post, idx) => (
-            <article
-              key={post.id}
-              onClick={() => setSelectedPostId(post.id)}
-              className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white transition-colors hover:border-[#8EA8B5] dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#2A6F72]"
-            >
-              {post.coverImage && (
-                <div className="aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
-                  <SmartImage
-                    src={post.coverImage}
-                    alt={post.coverAlt || post.title}
-                    width={800}
-                    height={500}
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    priority={idx < 3}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-              )}
-              <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
-                  <span>{post.category}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{post.readTime}</span>
-                  <span aria-hidden="true">·</span>
-                  <time dateTime={post.publishedAt}>{formatShortDate(post.publishedAt)}</time>
-                </div>
-
-                <h2 className="font-display mt-3 text-xl font-semibold leading-snug text-[#0B1F29] transition-colors group-hover:text-[#0F766E] dark:text-white dark:group-hover:text-[#2DD4BF]">
-                  {post.title}
-                </h2>
-
-                <p className="mt-2.5 line-clamp-3 flex-1 text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
-                  {post.excerpt}
-                </p>
-
-                <div className="mt-5 flex items-center justify-between border-t border-[#DCE6EC] pt-4 text-xs dark:border-[#18353F]">
-                  <div className="min-w-0 truncate pr-2 text-[#426273] dark:text-[#84A5B4]">
-                    <span>By {post.authorName}</span>
-                    {post.authorWebsite && (
-                      <span className="ml-1.5 text-[#0F766E] dark:text-[#2DD4BF]">
-                        · {getHostnameLabel(post.authorWebsite)}
-                      </span>
-                    )}
+          {gridPosts.map((post, idx) => {
+            const slug = post.slug || post.id;
+            return (
+              <a
+                key={post.id}
+                href={`/blog/${slug}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenPost(slug);
+                }}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-[#C8D6DE] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0F766E]/60 dark:border-[#18353F] dark:bg-[#0C1C23] dark:hover:border-[#2DD4BF]/50"
+              >
+                {post.coverImage && (
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-[#DCE7EC] dark:bg-[#122933]">
+                    <SmartImage
+                      src={post.coverImage}
+                      alt={post.coverAlt || post.title}
+                      width={800}
+                      height={500}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      priority={idx < 3}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
+                    />
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
-                    <span>Read</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
+                )}
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#5A7A8A] dark:text-[#84A5B4]">
+                    <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                      {post.category}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{post.readTime}</span>
+                    <span aria-hidden="true">·</span>
+                    <time dateTime={post.publishedAt}>{formatShortDate(post.publishedAt)}</time>
+                  </div>
+
+                  <h2 className="font-display mt-3 text-xl font-semibold leading-snug text-[#0B1F29] transition-colors group-hover:text-[#0F766E] dark:text-white dark:group-hover:text-[#2DD4BF]">
+                    {post.title}
+                  </h2>
+
+                  <p className="mt-2.5 line-clamp-3 flex-1 text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
+                    {post.excerpt}
+                  </p>
+
+                  <div className="mt-5 flex items-center justify-between border-t border-[#DCE6EC] pt-4 text-xs dark:border-[#18353F]">
+                    <div className="min-w-0 truncate pr-2 text-[#426273] dark:text-[#84A5B4]">
+                      <span>By {post.authorName}</span>
+                      {post.authorWebsite && (
+                        <span className="ml-1.5 text-[#0F766E] dark:text-[#2DD4BF]">
+                          · {getHostnameLabel(post.authorWebsite)}
+                        </span>
+                      )}
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
+                      <span>Read</span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </a>
+            );
+          })}
         </div>
       ) : (
         <div className="mt-10 rounded-2xl border border-[#C8D6DE] bg-white p-12 text-center dark:border-[#18353F] dark:bg-[#0C1C23]">
