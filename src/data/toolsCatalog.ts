@@ -50,13 +50,13 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
     shortDescription:
       'Fix dark, hazy, or soft photos with true pixel auto-levels, shadow lift, 5×5 local clarity, sharpening, and live Before/After split view.',
     longDescription:
-      'Kinoform AI Photo Enhancer applies multi-stage pixel processing directly in your browser: histogram auto-levels expansion, shadow recovery, wide-radius local clarity, fine-edge unsharp-mask sharpening, and optional Gemini Vision auto-retouch with SEO alt text.',
+      'Toolmira AI Photo Enhancer applies multi-stage pixel processing directly in your browser: histogram auto-levels expansion, shadow recovery, wide-radius local clarity, fine-edge unsharp-mask sharpening, and optional Gemini Vision auto-retouch with SEO alt text.',
     howToSteps: [
       'Upload any JPG, PNG, or WebP photograph (or pick a sample photo below).',
       'Click a one-tap enhancement preset like HDR Clarity Pro or Night Shadow Rescue, or drag the pixel sliders.',
       'Slide the Before / After divider across the image to verify crisp improvements, then download in WebP, JPG, or PNG.',
     ],
-    seoTitle: 'Free AI Photo Enhancer & HDR Clarity Online — Kinoform Tools',
+    seoTitle: 'Free AI Photo Enhancer & HDR Clarity Online — Toolmira',
     seoDescription:
       'Enhance blurry, flat, or dark photos with instant pixel clarity, shadow recovery, sharpening, and live Before/After comparison free online.',
     processingLabel: 'Pixel Engine + AI Vision',
@@ -86,7 +86,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Review the doubled output dimensions and adjust Clarity or Sharpness to taste.',
       'Compare original vs. 2× HD output with the split slider and download.',
     ],
-    seoTitle: 'Free 2x HD Image Upscaler Online — Kinoform Tools',
+    seoTitle: 'Free 2x HD Image Upscaler Online — Toolmira',
     seoDescription:
       'Upscale images 2x to high resolution with multi-pass sharpening and clarity boost directly in your browser without signup.',
     processingLabel: '2x Resampling Engine',
@@ -116,7 +116,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Select WebP (recommended for SEO speed) and adjust the Quality slider between 72% and 86%.',
       'Verify the live Size Change percentage and download your web-ready asset.',
     ],
-    seoTitle: 'Free WebP & JPEG Image Compressor for SEO Speed — Kinoform Tools',
+    seoTitle: 'Free WebP & JPEG Image Compressor for SEO Speed — Toolmira',
     seoDescription:
       'Compress PNG, JPG, and WebP photos locally in your browser to slash file size and pass Google Core Web Vitals LCP checks.',
     processingLabel: 'Local Compression Engine',
@@ -146,7 +146,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Choose a target preset such as OpenGraph 1200×630, YouTube 1280×720, or Instagram 1080×1080.',
       'Fine-tune lighting or sharpness if needed and export immediately.',
     ],
-    seoTitle: 'Free Social Media & OpenGraph 1200x630 Image Resizer — Kinoform Tools',
+    seoTitle: 'Free Social Media & OpenGraph 1200x630 Image Resizer — Toolmira',
     seoDescription:
       'Crop and resize photos to OpenGraph 1200x630, YouTube 1280x720, Instagram 1080x1080, and X Header dimensions instantly online.',
     processingLabel: 'Exact Pixel Presets',
@@ -175,7 +175,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Type your brand name, domain, or copyright text and pick Bottom-Right, Center, or Diagonal Tile.',
       'Adjust opacity and text scale, then download your protected image.',
     ],
-    seoTitle: 'Free Online Image Watermark Maker & Brand Stamp — Kinoform Tools',
+    seoTitle: 'Free Online Image Watermark Maker & Brand Stamp — Toolmira',
     seoDescription:
       'Add custom corner, centered, or diagonal tiled text watermarks to your photos online for free with full-resolution WebP/PNG/JPG download.',
     processingLabel: 'Canvas Watermark Studio',
@@ -205,7 +205,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Select your desired Output Format (WebP, JPEG, or PNG) and quality level.',
       'Click Download Output to save the clean, metadata-free converted file.',
     ],
-    seoTitle: 'Free PNG to WebP & JPG Online Image Converter — Kinoform Tools',
+    seoTitle: 'Free PNG to WebP & JPG Online Image Converter — Toolmira',
     seoDescription:
       'Convert PNG, JPG, and WebP images instantaneously in your browser with automatic EXIF metadata stripping and zero file uploads.',
     processingLabel: 'EXIF-Clean Converter',
@@ -235,7 +235,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Inspect the 6 automatically extracted dominant swatches below the preview.',
       'Click any swatch to copy its exact HEX code to your clipboard.',
     ],
-    seoTitle: 'Free Image Color Palette & HEX Code Extractor — Kinoform Tools',
+    seoTitle: 'Free Image Color Palette & HEX Code Extractor — Toolmira',
     seoDescription:
       'Extract dominant HEX and RGB color palettes from any uploaded photograph for web design, Tailwind themes, and branding.',
     processingLabel: 'Quantized Color Sampler',
@@ -264,7 +264,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Pick your output language (English, Urdu, Roman Urdu, etc.), tone, and depth.',
       'Click Generate Now, review the draft, copy or export .md, or publish it in our Community Blog.',
     ],
-    seoTitle: 'Free AI SEO Blog Post & FAQ Writer (English & Urdu) — Kinoform Tools',
+    seoTitle: 'Free AI SEO Blog Post & FAQ Writer (English & Urdu) — Toolmira',
     seoDescription:
       'Write search-structured SEO blog posts with H2/H3 headings, meta descriptions, and FAQ sections in English, Urdu, and more.',
     processingLabel: 'AI Editorial Engine',
@@ -298,7 +298,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Select your preferred tone and language.',
       'Generate and copy your ready-to-paste HTML metadata and Schema markup.',
     ],
-    seoTitle: 'AI Meta Tags, OpenGraph & Schema.org JSON-LD Generator — Kinoform Tools',
+    seoTitle: 'AI Meta Tags, OpenGraph & Schema.org JSON-LD Generator — Toolmira',
     seoDescription:
       'Generate Google-optimized title tags, meta descriptions, OpenGraph cards, and JSON-LD Schema markup tailored to your webpage.',
     processingLabel: 'Technical SEO AI',
@@ -333,7 +333,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Check the real-time Google Search snippet preview and length indicators.',
       'Click Copy Code to paste the complete HTML head tags into your site.',
     ],
-    seoTitle: 'Free Live Google SERP Preview & OpenGraph HTML Builder — Kinoform Tools',
+    seoTitle: 'Free Live Google SERP Preview & OpenGraph HTML Builder — Toolmira',
     seoDescription:
       'Preview Google search snippets in real time, verify title and description lengths, and export valid OpenGraph and JSON-LD HTML tags.',
     processingLabel: 'Instant HTML Generator',
@@ -363,7 +363,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'List your key URL paths (one per line) and any disallowed private directories.',
       'Copy or download both robots.txt and sitemap.xml for your site root.',
     ],
-    seoTitle: 'Free Robots.txt & XML Sitemap Generator for SEO — Kinoform Tools',
+    seoTitle: 'Free Robots.txt & XML Sitemap Generator for SEO — Toolmira',
     seoDescription:
       'Generate valid robots.txt and XML sitemap files instantly for Google Search Console indexing and better technical SEO crawlability.',
     processingLabel: 'Technical Crawl Utility',
@@ -392,7 +392,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Select Professional or Conversational tone and click Generate Now.',
       'Personalize the recipient details and send clean value-first outreach.',
     ],
-    seoTitle: 'White-Hat Backlink Outreach & PR Email Generator — Kinoform Tools',
+    seoTitle: 'White-Hat Backlink Outreach & PR Email Generator — Toolmira',
     seoDescription:
       'Write personalized white-hat backlink outreach emails, resource page pitches, and linkable content angles for higher domain authority.',
     processingLabel: 'Digital PR AI',
@@ -427,7 +427,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Preview the clean HTML and Markdown credit blocks.',
       'Copy and place the snippet on your resource or press page.',
     ],
-    seoTitle: 'Backlink Attribution & Embed Code Generator — Kinoform Tools',
+    seoTitle: 'Backlink Attribution & Embed Code Generator — Toolmira',
     seoDescription:
       'Generate clean semantic HTML and Markdown resource attribution snippets to grow natural editorial backlinks.',
     processingLabel: 'Instant Embed Builder',
@@ -456,7 +456,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Pick your language (English, Urdu, Roman Urdu, etc.) and tone.',
       'Copy your favorite title, hook, and SEO description into YouTube Studio.',
     ],
-    seoTitle: 'Free AI YouTube Title, Hook & SEO Description Generator — Kinoform Tools',
+    seoTitle: 'Free AI YouTube Title, Hook & SEO Description Generator — Toolmira',
     seoDescription:
       'Generate clickable YouTube titles, SEO video descriptions, chapter templates, tags, and opening retention hooks free online.',
     processingLabel: 'Creator Growth AI',
@@ -489,7 +489,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Choose language and voice tone.',
       'Copy the best caption variation and hashtag cluster directly into your post.',
     ],
-    seoTitle: 'Free AI Social Media Caption & Hashtag Generator — Kinoform Tools',
+    seoTitle: 'Free AI Social Media Caption & Hashtag Generator — Toolmira',
     seoDescription:
       'Create engaging captions and balanced hashtag groups for Instagram, TikTok, LinkedIn, and X in English, Urdu, and more.',
     processingLabel: 'Social Copy AI',
@@ -523,7 +523,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Review live word count, reading time, and sentence clarity metrics.',
       'Check the Top Semantic Keywords table to keep density balanced (1%–2.5%).',
     ],
-    seoTitle: 'Free SEO Readability & Keyword Density Checker — Kinoform Tools',
+    seoTitle: 'Free SEO Readability & Keyword Density Checker — Toolmira',
     seoDescription:
       'Analyze word count, reading time, sentence length, and top keyword density instantly to polish articles for Google Search.',
     processingLabel: 'Live Text Telemetry',
@@ -581,7 +581,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
       'Review your live 0–100 score across SEO, Speed & Weight, Security Headers, and Accessibility.',
       'Filter critical warnings, download the full report, or generate a step-by-step AI Fix Plan.',
     ],
-    seoTitle: 'Free Website SEO, Speed & Security Audit Tool — Kinoform Tools',
+    seoTitle: 'Free Website SEO, Speed & Security Audit Tool — Toolmira',
     seoDescription:
       'Run an instant website audit checking SEO meta tags, response speed, HTTPS security headers, H1 structure, image ALT tags, OpenGraph, and schema markup.',
     processingLabel: 'Live Site Scanner',
@@ -695,9 +695,9 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     caption: 'Studio softbox product shot ideal for micro-contrast sharpening and WebP compression.',
     description:
       'A commercial e-commerce reference frame designed to test fine metallic dial sharpness, matte leatherette shadow texture, and clean neutral-gray WebP compression ratios.',
-    seoTitle: 'Studio Headphones & Watch Product Photo — Kinoform Image Showcase',
+    seoTitle: 'Studio Headphones & Watch Product Photo — Toolmira Image Showcase',
     seoDescription:
-      'Inspect and enhance this commercial studio product photograph of matte wireless headphones and steel watch using Kinoform Tools.',
+      'Inspect and enhance this commercial studio product photograph of matte wireless headphones and steel watch using Toolmira.',
     recommendedToolSlug: 'ai-photo-enhancer',
     dimensionsLabel: '1200 × 900 px',
     aspectLabel: '4:3 Landscape',
@@ -714,9 +714,9 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     caption: 'True-to-life skin tones framed for balanced exposure, warmth, and 2x HD upscaling.',
     description:
       'An editorial window-lit portrait ideal for testing subtle skin-safe vibrance, shadow recovery, and crisp eye detail without harsh over-processing.',
-    seoTitle: 'Natural Window-Light Creator Portrait — Kinoform Image Showcase',
+    seoTitle: 'Natural Window-Light Creator Portrait — Toolmira Image Showcase',
     seoDescription:
-      'View full details, dominant color palette, and enhance this natural light creator portrait directly in Kinoform Tools.',
+      'View full details, dominant color palette, and enhance this natural light creator portrait directly in Toolmira.',
     recommendedToolSlug: 'image-upscaler-2x',
     dimensionsLabel: '1200 × 900 px',
     aspectLabel: '4:3 Portrait Studio',
@@ -733,9 +733,9 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     caption: 'Warm wood and glass textures built for color palette extraction and social cropping.',
     description:
       'An overhead creator lifestyle composition featuring warm oak grain, ceramic glaze, and optical glass—perfect for extracting earthy brand palettes or cropping to Instagram 1080×1080.',
-    seoTitle: 'Creator Cafe Flat-Lay & Camera Lens Photo — Kinoform Image Showcase',
+    seoTitle: 'Creator Cafe Flat-Lay & Camera Lens Photo — Toolmira Image Showcase',
     seoDescription:
-      'Explore color swatches, SEO alt text, and resize this overhead cafe camera flat-lay photo in Kinoform Tools.',
+      'Explore color swatches, SEO alt text, and resize this overhead cafe camera flat-lay photo in Toolmira.',
     recommendedToolSlug: 'social-image-resizer',
     dimensionsLabel: '1200 × 900 px',
     aspectLabel: '4:3 Overhead',
@@ -752,7 +752,7 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     caption: '16:9 widescreen studio scene suited for OpenGraph 1200×630 cards and blog headers.',
     description:
       'A bright north-facing studio desk layout showcasing color swatch decks, print proofs, and digital workflow tools—sized natively for widescreen hero banners and OpenGraph social cards.',
-    seoTitle: 'Minimalist Creator & Design Workstation — Kinoform Image Showcase',
+    seoTitle: 'Minimalist Creator & Design Workstation — Toolmira Image Showcase',
     seoDescription:
       'Inspect high-resolution details, copy SEO alt text, or resize this widescreen workstation photo for OpenGraph cards.',
     recommendedToolSlug: 'webp-image-compressor',
@@ -771,9 +771,9 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     caption: 'Architectural concrete geometry ideal for testing HDR clarity and shadow recovery.',
     description:
       'High-contrast architectural sunlight across raw board-formed concrete and stone paving—an ideal benchmark for evaluating shadow lift and crisp edge unsharp-mask clarity.',
-    seoTitle: 'Concrete Pavilion Architectural Photo — Kinoform Image Showcase',
+    seoTitle: 'Concrete Pavilion Architectural Photo — Toolmira Image Showcase',
     seoDescription:
-      'View full architectural plate, dominant stone HEX palette, and test HDR shadow recovery in Kinoform Tools.',
+      'View full architectural plate, dominant stone HEX palette, and test HDR shadow recovery in Toolmira.',
     recommendedToolSlug: 'ai-photo-enhancer',
     dimensionsLabel: '1200 × 900 px',
     aspectLabel: '4:3 Landscape',
@@ -790,7 +790,7 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     caption: 'Challenging low-light night frame tailored for Night Shadow Rescue and warmth tuning.',
     description:
       'Moody tungsten streetlamps against cool nocturnal fog and wet cobblestones—use this frame to see dramatic Before/After shadow rescue and highlight balance.',
-    seoTitle: 'Nocturnal Rain Tram Station Film Still — Kinoform Image Showcase',
+    seoTitle: 'Nocturnal Rain Tram Station Film Still — Toolmira Image Showcase',
     seoDescription:
       'Test Night Shadow Rescue and low-light photo enhancement on this atmospheric nocturnal tram station frame.',
     recommendedToolSlug: 'ai-photo-enhancer',
@@ -809,7 +809,7 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     caption: 'High-contrast silver-gelatin tonal study ideal for watermarking and format conversion.',
     description:
       'Dramatic shafts of morning light slicing across iron railway arches and silhouetted travelers, showcasing fine monochrome tonal gradients.',
-    seoTitle: 'Historic Railway Concourse Monochrome — Kinoform Image Showcase',
+    seoTitle: 'Historic Railway Concourse Monochrome — Toolmira Image Showcase',
     seoDescription:
       'Inspect tonal range, copy factual SEO alt text, or add a photographer watermark to this documentary monochrome photo.',
     recommendedToolSlug: 'image-watermark-studio',
@@ -828,7 +828,7 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     caption: 'Precision metallic textures demonstrating fine knurled detail sharpening.',
     description:
       'An industrial design monograph still life contrasting knurled anodized aluminum, matte black powder coat, and porous travertine stone.',
-    seoTitle: 'Anodized Aluminum Audio Dial & Lamp — Kinoform Image Showcase',
+    seoTitle: 'Anodized Aluminum Audio Dial & Lamp — Toolmira Image Showcase',
     seoDescription:
       'Examine fine knurled metallic detail, extract neutral studio colors, or convert this still life to lightweight WebP.',
     recommendedToolSlug: 'image-format-converter',
@@ -847,9 +847,9 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     caption: 'Subtle cool mineral palette built for color extraction and 2x print upscaling.',
     description:
       'Blue-hour coastal mist drifting across volcanic basalt columns, offering a refined cool slate and mineral palette for designers and fine-art prints.',
-    seoTitle: 'Misty Basalt Sea Cliffs Landscape — Kinoform Image Showcase',
+    seoTitle: 'Misty Basalt Sea Cliffs Landscape — Toolmira Image Showcase',
     seoDescription:
-      'Extract the blue-hour slate color palette or upscale this coastal basalt cliffs landscape photo 2x in Kinoform Tools.',
+      'Extract the blue-hour slate color palette or upscale this coastal basalt cliffs landscape photo 2x in Toolmira.',
     recommendedToolSlug: 'color-palette-extractor',
     dimensionsLabel: '1200 × 900 px',
     aspectLabel: '4:3 Landscape',
@@ -866,7 +866,7 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     caption: 'Crisp printed typography ideal for testing fine-edge unsharp-mask clarity.',
     description:
       'Open editorial book spreads displaying modular Swiss grid architecture and uncoated paper grain—an ideal sharpness stress test for printed text legibility.',
-    seoTitle: 'Swiss Typography Monographs Photo — Kinoform Image Showcase',
+    seoTitle: 'Swiss Typography Monographs Photo — Toolmira Image Showcase',
     seoDescription:
       'Inspect crisp printed grid details, test unsharp-mask text legibility, or compress this editorial photograph to WebP.',
     recommendedToolSlug: 'webp-image-compressor',
@@ -885,9 +885,9 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     caption: 'Royalty-free 16:9 corporate workspace shot ready for SaaS landing pages and blogs.',
     description:
       'A sunlit contemporary office environment with sleek laptops and collaborative meeting space—sized for hero banners, pitch decks, and business articles.',
-    seoTitle: 'Modern Startup Office Workspace Stock Photo — Kinoform Tools',
+    seoTitle: 'Modern Startup Office Workspace Stock Photo — Toolmira',
     seoDescription:
-      'Download free 16:9 modern tech startup office stock photography or open directly in Kinoform AI Photo Enhancer.',
+      'Download free 16:9 modern tech startup office stock photography or open directly in Toolmira AI Photo Enhancer.',
     recommendedToolSlug: 'ai-photo-enhancer',
     dimensionsLabel: '1344 × 768 px',
     aspectLabel: '16:9 Widescreen',
@@ -904,9 +904,9 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     caption: 'Crisp widescreen landscape ideal for travel blogs, YouTube backgrounds, and 2x prints.',
     description:
       'Golden-hour alpine peaks mirroring cleanly across a glassy glacial lake—ready for high-impact desktop wallpapers, travel articles, or animated stock loops.',
-    seoTitle: 'Sunrise Alpine Mountains & Glacial Lake Stock Photo — Kinoform Tools',
+    seoTitle: 'Sunrise Alpine Mountains & Glacial Lake Stock Photo — Toolmira',
     seoDescription:
-      'Download free HD sunrise alpine mountain landscape stock photo or enhance and upscale it online in Kinoform Tools.',
+      'Download free HD sunrise alpine mountain landscape stock photo or enhance and upscale it online in Toolmira.',
     recommendedToolSlug: 'image-upscaler-2x',
     dimensionsLabel: '1344 × 768 px',
     aspectLabel: '16:9 Landscape',
@@ -923,7 +923,7 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     caption: 'Sharp architectural skyline built for corporate headers, finance blogs, and motion pans.',
     description:
       'Warm office tower lights reflected across calm twilight harbor water—an authoritative widescreen backdrop for fintech, travel, and urban architecture features.',
-    seoTitle: 'City Skyline Blue Hour Twilight Stock Photo — Kinoform Tools',
+    seoTitle: 'City Skyline Blue Hour Twilight Stock Photo — Toolmira',
     seoDescription:
       'Download free 16:9 metropolitan city skyline stock photo at twilight or export it as a smooth WebM motion loop.',
     recommendedToolSlug: 'ai-photo-enhancer',
@@ -942,7 +942,7 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     caption: 'Bright lifestyle cafe scene perfect for hospitality websites, reels, and social posts.',
     description:
       'Soft morning light catching silky steamed milk poured into a speckled ceramic cup—tailored for cafe branding, food blogs, and social promo banners.',
-    seoTitle: 'Artisan Latte Pour Cafe Stock Photo — Kinoform Tools',
+    seoTitle: 'Artisan Latte Pour Cafe Stock Photo — Toolmira',
     seoDescription:
       'Download free HD artisan coffee latte pour stock photography or resize it for Instagram and YouTube thumbnails.',
     recommendedToolSlug: 'social-image-resizer',
@@ -1157,7 +1157,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'How does the Before / After photo enhancement engine work?',
     answer:
-      'Kinoform Tools runs true pixel-level histogram auto-levels, shadow recovery, 5×5 wide-radius local clarity, fine-edge unsharp-mask sharpening, and vibrance directly on HTML5 Canvas. Both Before and After layers render at matching pixel geometry so dragging the split slider shows unmistakable real-time improvements.',
+      'Toolmira runs true pixel-level histogram auto-levels, shadow recovery, 5×5 wide-radius local clarity, fine-edge unsharp-mask sharpening, and vibrance directly on HTML5 Canvas. Both Before and After layers render at matching pixel geometry so dragging the split slider shows unmistakable real-time improvements.',
   },
   {
     question: 'Does every tool and every showcase image have its own SEO page?',

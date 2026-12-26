@@ -10,7 +10,7 @@ export interface AppSettings {
   reduceAnimations: boolean;
 }
 
-export const APP_SETTINGS_STORAGE_KEY = 'kinoform_app_settings_v1';
+export const APP_SETTINGS_STORAGE_KEY = 'toolmira_app_settings_v1';
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   colorTheme: 'emerald',
@@ -61,7 +61,7 @@ export function loadAppSettings(): AppSettings {
         darkMode:
           typeof parsed.darkMode === 'boolean'
             ? parsed.darkMode
-            : window.localStorage.getItem('kinoform_theme') === 'dark',
+            : window.localStorage.getItem('toolmira_theme') === 'dark',
         defaultOutputFormat: validFormat,
         defaultImageQuality: quality,
         defaultLanguage:
@@ -76,7 +76,7 @@ export function loadAppSettings(): AppSettings {
   }
   let darkFallback = false;
   try {
-    const legacyTheme = window.localStorage.getItem('kinoform_theme');
+    const legacyTheme = window.localStorage.getItem('toolmira_theme');
     if (legacyTheme === 'dark') darkFallback = true;
     else if (legacyTheme === 'light') darkFallback = false;
     else darkFallback = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
@@ -101,7 +101,7 @@ export function applyAppSettings(settings: AppSettings): void {
   );
   try {
     window.localStorage.setItem(APP_SETTINGS_STORAGE_KEY, JSON.stringify(settings));
-    window.localStorage.setItem('kinoform_theme', settings.darkMode ? 'dark' : 'light');
+    window.localStorage.setItem('toolmira_theme', settings.darkMode ? 'dark' : 'light');
   } catch {
     // Ignore storage errors
   }
@@ -109,5 +109,5 @@ export function applyAppSettings(settings: AppSettings): void {
 
 export function dispatchSettingsChange(settings: AppSettings): void {
   if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent<AppSettings>('kinoform-settings-changed', { detail: settings }));
+  window.dispatchEvent(new CustomEvent<AppSettings>('toolmira-settings-changed', { detail: settings }));
 }

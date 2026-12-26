@@ -51,7 +51,7 @@ const DEFAULT_TASKS: BacklinkTask[] = [
   },
 ];
 
-const TRACKER_KEY = 'kinoform_offpage_tracker';
+const TRACKER_KEY = 'toolmira_offpage_tracker';
 
 export function OffPageSeoToolkit() {
   const [activeTab, setActiveTab] = useState<OffPageTab>('tracker');
@@ -75,9 +75,9 @@ export function OffPageSeoToolkit() {
   const [newNotes, setNewNotes] = useState('');
 
   // Anchor Text Ratio Calculator State
-  const [brandName, setBrandName] = useState('Kinoform');
+  const [brandName, setBrandName] = useState('Toolmira');
   const [anchorList, setAnchorList] = useState(
-    'Kinoform Tools\nhttps://kinoform.tools\nfree AI photo enhancer\nclick here\nKinoform\nvisit site\nimage compressor tool\nbest image enhancer'
+    'Toolmira\nhttps://toolmira.ai.studio\nfree AI photo enhancer\nclick here\nToolmira Tools\nvisit site\nimage compressor tool\nbest image enhancer'
   );
 
   // UTM Builder State

@@ -203,7 +203,7 @@ export function SiteHeader({
               <path d="M12 3v3.8M12 17.2V21M3 12h3.8M17.2 12H21" />
             </svg>
           </span>
-          <span>Kinoform</span>
+          <span>Toolmira</span>
         </a>
 
         {/* Zone 2: Clean, Spacious Primary Navigation (5 items max) */}

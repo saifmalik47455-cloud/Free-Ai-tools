@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { TOOLS_CATALOG } from '../data/toolsCatalog';
 import { countArticleWords } from '../data/editorialBlogArticles';
+import { buildCanonicalUrl } from '../lib/siteConfig';
 import type { CommunityBlogPost, StaticPageRoute } from '../types/tools';
 import { CommentSection } from './CommunityHub';
 import { SmartImage } from './SmartImage';
@@ -325,7 +326,7 @@ export function BlogArticleView({
   };
 
   const handleCopyShareUrl = async () => {
-    const shareUrl = `${window.location.origin}/blog/${postSlug}`;
+    const shareUrl = buildCanonicalUrl(`/blog/${postSlug}`);
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopiedUrl(true);
@@ -753,7 +754,7 @@ export function BlogArticleView({
                 className="mx-auto mt-10 max-w-[72ch] rounded-2xl border border-[#C8D6DE] bg-[#EAF0F3]/80 p-5 sm:p-6 dark:border-[#18353F] dark:bg-[#0F232C]/70"
               >
                 <h2 className="font-display text-base font-bold text-[#0B1F29] dark:text-white">
-                  Free Kinoform Tools Mentioned in This Article
+                  Free Toolmira Tools Mentioned in This Article
                 </h2>
                 <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {relatedTools.map((tool) => (
@@ -849,7 +850,7 @@ export function BlogArticleView({
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-[#426273] dark:text-[#A5C1CE]">
                     {post.authorBio ||
-                      'Contributing writer at Kinoform Tools sharing practical guides on image optimization, web performance, and search-friendly publishing.'}
+                      'Contributing writer at Toolmira sharing practical guides on image optimization, web performance, and search-friendly publishing.'}
                   </p>
                   {post.authorWebsite && (
                     <a

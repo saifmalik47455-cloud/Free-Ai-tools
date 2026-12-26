@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Code2, Copy, Download, FileCode, FileText, Globe, Link2 } from 'lucide-react';
+import { SITE_ORIGIN } from '../lib/siteConfig';
 import type { SeoUtilityMode } from '../types/tools';
 
 interface SeoUtilityToolsProps {
@@ -63,17 +64,15 @@ export function SeoUtilityTools({
     'Sharpen blurry photos, upscale 2x HD images, compress WebP assets for Core Web Vitals, and generate Google SEO metadata in seconds.'
   );
   const [pageUrl, setPageUrl] = useState('https://your-domain.com/tools/ai-photo-enhancer');
-  const [siteName, setSiteName] = useState('Kinoform Tools');
+  const [siteName, setSiteName] = useState('Toolmira');
   const [ogImageUrl, setOgImageUrl] = useState('https://your-domain.com/og-cover-1200x630.jpg');
   const [schemaType, setSchemaType] = useState<
     'WebApplication' | 'Article' | 'SoftwareApplication'
   >('WebApplication');
 
   // Backlink Attribution Builder State
-  const [targetBrand, setTargetBrand] = useState('Kinoform Tools');
-  const [targetUrl, setTargetUrl] = useState(() =>
-    typeof window !== 'undefined' ? window.location.origin : 'https://your-domain.com'
-  );
+  const [targetBrand, setTargetBrand] = useState('Toolmira');
+  const [targetUrl, setTargetUrl] = useState(SITE_ORIGIN);
   const [anchorText, setAnchorText] = useState('Free AI Image Enhancer & SEO Tools');
 
   // Readability & Keyword Analyzer State

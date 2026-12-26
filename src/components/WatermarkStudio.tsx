@@ -20,7 +20,7 @@ export function WatermarkStudio({
   const [sourceUrl, setSourceUrl] = useState(initialImageUrl || SAMPLE_PHOTOS[0].url);
   const [sourceName, setSourceName] = useState(initialImageName || 'product-photo.jpg');
   const [options, setOptions] = useState<WatermarkOptions>({
-    text: '© Kinoform Tools',
+    text: '© Toolmira',
     position: 'bottom-right',
     opacity: 72,
     fontSizePct: 4,

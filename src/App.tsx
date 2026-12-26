@@ -51,6 +51,14 @@ import {
   TOOL_CATEGORIES,
   TOOLS_CATALOG,
 } from './data/toolsCatalog';
+import {
+  buildCanonicalUrl,
+  DEFAULT_OG_IMAGE_URL,
+  SITE_ORIGIN,
+  STATIC_ROUTE_PATHS,
+  STATIC_ROUTE_SEO,
+  toAbsoluteSiteUrl,
+} from './lib/siteConfig';
 import { COLOR_THEMES, type ColorThemeId } from './lib/theme';
 import {
   applyAppSettings,
@@ -77,78 +85,6 @@ import type {
   ToolCategory,
   ToolDefinition,
 } from './types/tools';
-
-const STATIC_ROUTE_PATHS: Record<StaticPageRoute, string> = {
-  home: '/',
-  gallery: '/gallery',
-  stock: '/stock',
-  blog: '/blog',
-  maps: '/maps',
-  workspace: '/workspace',
-  about: '/about',
-  'privacy-policy': '/privacy-policy',
-  disclaimer: '/disclaimer',
-  'terms-and-conditions': '/terms-and-conditions',
-  contact: '/contact',
-};
-
-const STATIC_ROUTE_SEO: Record<StaticPageRoute, { title: string; description: string }> = {
-  home: {
-    title: 'Kinoform Tools — Free AI Image Enhancer, Translator, Site Audit & SEO Suite',
-    description:
-      'Enhance photo clarity, convert images to WebP web cards, translate 20+ languages including Urdu, audit any website URL, and manage off-page & technical SEO in 21 free browser tools.',
-  },
-  gallery: {
-    title: 'Image Showcase Gallery & Sample Photos — Kinoform Tools',
-    description:
-      'Explore high-resolution sample photos with dedicated single-image SEO pages, extracted color palettes, copyable alt tags, and one-click editing in Kinoform Tools.',
-  },
-  stock: {
-    title: 'Free HD Stock Photos & Motion Videos Library — Kinoform Tools',
-    description:
-      'Download high-resolution stock photos and smooth HD WebM motion video loops free in your browser, or turn your own photo into an animated clip.',
-  },
-  blog: {
-    title: 'Community Blog & Guest Article Publisher — Kinoform Tools',
-    description:
-      'Read creator tutorials on image speed and SEO, or write and publish your own community blog post with your website link.',
-  },
-  maps: {
-    title: 'Interactive Google Maps & Location Pins — Kinoform Tools',
-    description:
-      'Search real-world places with Google Maps Places autocomplete, inspect coordinates for local SEO and geotagging, and save personal map pins to your cloud account.',
-  },
-  workspace: {
-    title: 'Google Workspace Hub — Calendar, Forms, Chat & Notes — Kinoform Tools',
-    description:
-      'Connect your Google account to manage Calendar events, Google Forms and responses, Google Chat spaces, and synced private creator notes.',
-  },
-  about: {
-    title: 'About Us — Kinoform Tools',
-    description:
-      'Learn about Kinoform Tools, our pixel-level HTML5 Canvas photo enhancement engine, editorial standards, and creator mission.',
-  },
-  'privacy-policy': {
-    title: 'Privacy Policy — Kinoform Tools',
-    description:
-      'Transparent Privacy Policy detailing browser-local image processing, cookies, Google AdSense / ad network disclosures, and user data rights.',
-  },
-  disclaimer: {
-    title: 'Disclaimer — Kinoform Tools',
-    description:
-      'Editorial and tool disclaimer covering AI-assisted drafts, community UGC links, external websites, and advertising disclosures.',
-  },
-  'terms-and-conditions': {
-    title: 'Terms & Conditions — Kinoform Tools',
-    description:
-      'Terms & Conditions governing image tools, intellectual property ownership, community blog publishing, and comment guidelines.',
-  },
-  contact: {
-    title: 'Contact Us — Kinoform Tools',
-    description:
-      'Contact the Kinoform Tools editorial team for feature requests, guest blog partnerships, privacy inquiries, or support.',
-  },
-};
 
 function parseRouteFromLocation(tools: ToolDefinition[], images: GalleryImageItem[]): ActiveRoute {
   if (typeof window === 'undefined') return { kind: 'static', page: 'home' };
@@ -304,14 +240,14 @@ function SubmitCustomToolModal({
       workspace: category === 'Image Studio' ? 'image-studio' : 'ai-writer',
       imageMode: category === 'Image Studio' ? 'enhance' : undefined,
       shortDescription: description.trim(),
-      longDescription: `${description.trim()} Added as a custom creator workflow inside Kinoform Tools with full internal navigation across the suite.`,
+      longDescription: `${description.trim()} Added as a custom creator workflow inside Toolmira with full internal navigation across the suite.`,
       howToSteps: [
         'Enter your target topic, image, or source content in the interactive workspace.',
         'Adjust controls or tone settings to match your publishing channel.',
         'Copy, export, or jump directly to related tools linked below.',
       ],
       relatedSlugs: ['ai-photo-enhancer', 'seo-blog-writer', 'ai-meta-schema-generator', 'google-serp-preview'],
-      seoTitle: `${name.trim()} — Kinoform Tools`,
+      seoTitle: `${name.trim()} — Toolmira`,
       seoDescription: description.trim(),
       processingLabel: category === 'Image Studio' ? 'Browser Canvas' : 'Custom AI Tool',
       coverImage: coverPreview || undefined,
@@ -545,7 +481,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [savedToolIds, setSavedToolIds] = useState<string[]>(() => {
     try {
-      const stored = window.localStorage.getItem('kinoform_saved_tools');
+      const stored = window.localStorage.getItem('toolmira_saved_tools');
       return stored ? (JSON.parse(stored) as string[]) : [];
     } catch {
       return [];
@@ -678,7 +614,7 @@ export default function App() {
   // Persist bookmarked tools locally
   useEffect(() => {
     try {
-      window.localStorage.setItem('kinoform_saved_tools', JSON.stringify(savedToolIds));
+      window.localStorage.setItem('toolmira_saved_tools', JSON.stringify(savedToolIds));
     } catch {
       // Ignore storage errors
     }
@@ -721,11 +657,11 @@ export default function App() {
 
   // Dynamic SEO Title, Meta Description, OpenGraph, Twitter Card, Canonical & JSON-LD per route
   useEffect(() => {
-    const origin = window.location.origin;
-    const currentUrl = origin + window.location.pathname;
+    const origin = SITE_ORIGIN;
+    const currentUrl = buildCanonicalUrl(window.location.pathname);
     let metaTitle = STATIC_ROUTE_SEO.home.title;
     let metaDesc = STATIC_ROUTE_SEO.home.description;
-    let ogImage = `${origin}/src/assets/images/tool_seo_workspace_1798129506288.webp`;
+    let ogImage = DEFAULT_OG_IMAGE_URL;
     let ogType = 'website';
     let jsonLd: Record<string, unknown> | null = null;
 
@@ -733,9 +669,7 @@ export default function App() {
       metaTitle = activeToolPage.seoTitle;
       metaDesc = activeToolPage.seoDescription;
       if (activeToolPage.coverImage) {
-        ogImage = activeToolPage.coverImage.startsWith('http')
-          ? activeToolPage.coverImage
-          : `${origin}${activeToolPage.coverImage}`;
+        ogImage = toAbsoluteSiteUrl(activeToolPage.coverImage);
       }
       jsonLd = {
         '@context': 'https://schema.org',
@@ -765,14 +699,10 @@ export default function App() {
       };
     } else if (route.kind === 'blog-post' && activeBlogPost) {
       ogType = 'article';
-      metaTitle = activeBlogPost.seoTitle || `${activeBlogPost.title} | Kinoform Tools`;
+      metaTitle = activeBlogPost.seoTitle || `${activeBlogPost.title} | Toolmira`;
       metaDesc = (activeBlogPost.seoDescription || activeBlogPost.excerpt).slice(0, 160);
       if (activeBlogPost.coverImage) {
-        ogImage =
-          activeBlogPost.coverImage.startsWith('http') ||
-          activeBlogPost.coverImage.startsWith('data:')
-            ? activeBlogPost.coverImage
-            : `${origin}${activeBlogPost.coverImage}`;
+        ogImage = toAbsoluteSiteUrl(activeBlogPost.coverImage);
       }
       const graphNodes: Record<string, unknown>[] = [
         {
@@ -794,7 +724,7 @@ export default function App() {
           },
           publisher: {
             '@type': 'Organization',
-            name: 'Kinoform Tools',
+            name: 'Toolmira',
             url: `${origin}/`,
           },
           wordCount: activeBlogPost.wordCount || undefined,
@@ -829,9 +759,7 @@ export default function App() {
     } else if (route.kind === 'image' && activeImagePage) {
       metaTitle = activeImagePage.seoTitle;
       metaDesc = activeImagePage.seoDescription;
-      ogImage = activeImagePage.imageUrl.startsWith('http')
-        ? activeImagePage.imageUrl
-        : `${origin}${activeImagePage.imageUrl}`;
+      ogImage = toAbsoluteSiteUrl(activeImagePage.imageUrl);
       jsonLd = {
         '@context': 'https://schema.org',
         '@graph': [
@@ -1741,7 +1669,7 @@ export default function App() {
                 </h1>
                 <p className="mt-2 text-sm text-[#426273] dark:text-[#84A5B4]">
                   We couldn&apos;t find an article at this URL. Browse all published guides in the
-                  Kinoform Blog.
+                  Toolmira Blog.
                 </p>
                 <button
                   type="button"
@@ -1808,8 +1736,11 @@ export default function App() {
                 }}
                 className="font-display text-xl font-bold tracking-tight text-[#0B1F29] dark:text-white"
               >
-                Kinoform Tools
+                Toolmira
               </a>
+              <p className="mt-1.5 text-xs font-semibold tracking-wide text-[#0F766E] dark:text-[#2DD4BF]">
+                Free AI Tools for Images, SEO and Content
+              </p>
               <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#426273] dark:text-[#84A5B4]">
                 {tools.length} internally linked photo enhancement, WebP compression, Arabic/Urdu
                 translation, live site audit, and technical SEO tools—plus dedicated single-image
@@ -1901,7 +1832,7 @@ export default function App() {
               {newsletterSubscribed ? (
                 <div className="mt-4 flex items-center gap-2 rounded-lg border border-[#C8D6DE] bg-[#EAF0F3] px-3.5 py-2.5 text-sm font-medium text-[#193A4A] dark:border-[#18353F] dark:bg-[#122933] dark:text-[#D4E6EB]">
                   <Check className="h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
-                  <span>Subscribed to Kinoform Tools updates.</span>
+                  <span>Subscribed to Toolmira updates.</span>
                 </div>
               ) : (
                 <form onSubmit={handleNewsletterSubmit} noValidate className="mt-4">
@@ -1942,7 +1873,7 @@ export default function App() {
 
           <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#C8D6DE] pt-6 text-xs text-[#5A7A8A] sm:flex-row sm:items-center dark:border-[#18353F] dark:text-[#84A5B4]">
             <div className="flex flex-wrap items-center gap-4">
-              <p>© {new Date().getFullYear()} Kinoform Tools. All rights reserved.</p>
+              <p>© {new Date().getFullYear()} Toolmira. All rights reserved.</p>
               <div className="flex items-center gap-1.5" aria-label="Footer website color themes">
                 {COLOR_THEMES.map((theme) => (
                   <button

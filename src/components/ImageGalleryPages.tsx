@@ -16,6 +16,7 @@ import type {
   StaticPageRoute,
   ToolDefinition,
 } from '../types/tools';
+import { toAbsoluteSiteUrl } from '../lib/siteConfig';
 import { extractDominantPalette } from '../utils/imageProcessor';
 import { CommentSection } from './CommunityHub';
 import { SmartImage } from './SmartImage';
@@ -288,7 +289,7 @@ export function SingleImagePage({
     document.body.removeChild(a);
   };
 
-  const htmlEmbedTag = `<img src="${typeof window !== 'undefined' ? window.location.origin : ''}${image.imageUrl}" alt="${image.altText}" loading="lazy" />`;
+  const htmlEmbedTag = `<img src="${toAbsoluteSiteUrl(image.imageUrl)}" alt="${image.altText}" loading="lazy" />`;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">

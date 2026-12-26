@@ -4,7 +4,7 @@ import { Check, CheckCircle2, Code2, Copy, Download, Shield } from 'lucide-react
 type TechTab = 'schema' | 'hreflang' | 'redirects' | 'checklist';
 type SchemaKind = 'FAQPage' | 'Article' | 'LocalBusiness' | 'Product';
 
-const CHECKLIST_KEY = 'kinoform_tech_seo_checklist';
+const CHECKLIST_KEY = 'toolmira_tech_seo_checklist';
 
 const TECH_CHECKLIST = [
   { id: 'https', group: 'Security & Crawl', label: 'Force HTTPS everywhere with clean 301 redirect from HTTP' },
@@ -25,7 +25,7 @@ export function TechnicalSeoSuite() {
 
   // Schema Builder
   const [schemaKind, setSchemaKind] = useState<SchemaKind>('FAQPage');
-  const [name, setName] = useState('Kinoform Tools');
+  const [name, setName] = useState('Toolmira');
   const [url, setUrl] = useState('https://yourwebsite.com');
   const [description, setDescription] = useState(
     'Free browser-based photo enhancer, WebP converter, and full SEO audit toolkit.'

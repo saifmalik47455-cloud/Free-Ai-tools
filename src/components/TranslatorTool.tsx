@@ -78,7 +78,7 @@ const QUICK_SAMPLES = [
     label: 'EN → Urdu',
     source: 'English',
     target: 'Urdu',
-    text: 'Welcome to Kinoform Tools. Enhance your photos, optimize SEO, and audit any website in seconds.',
+    text: 'Welcome to Toolmira. Enhance your photos, optimize SEO, and audit any website in seconds.',
   },
   {
     label: 'Urdu → EN',
@@ -94,7 +94,7 @@ const QUICK_SAMPLES = [
   },
 ];
 
-const HISTORY_KEY = 'kinoform_translator_history';
+const HISTORY_KEY = 'toolmira_translator_history';
 
 export function TranslatorTool() {
   const [sourceLang, setSourceLang] = useState('English');
@@ -129,8 +129,8 @@ export function TranslatorTool() {
         setTargetLang(detail.defaultLanguage);
       }
     };
-    window.addEventListener('kinoform-settings-changed', handleSettingsChange);
-    return () => window.removeEventListener('kinoform-settings-changed', handleSettingsChange);
+    window.addEventListener('toolmira-settings-changed', handleSettingsChange);
+    return () => window.removeEventListener('toolmira-settings-changed', handleSettingsChange);
   }, []);
 
   useEffect(() => {

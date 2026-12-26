@@ -9,7 +9,7 @@ export interface ColorThemeOption {
   themeColor: string;
 }
 
-export const COLOR_THEME_STORAGE_KEY = 'kinoform_color_theme';
+export const COLOR_THEME_STORAGE_KEY = 'toolmira_color_theme';
 
 export const COLOR_THEMES: ColorThemeOption[] = [
   {

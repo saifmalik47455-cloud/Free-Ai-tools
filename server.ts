@@ -11,7 +11,20 @@ import {
   countArticleWords,
   EDITORIAL_BLOG_ARTICLES,
 } from './src/data/editorialBlogArticles.ts';
-import type { CommunityBlogPost as StoredBlogPost } from './src/types/tools.ts';
+import { GALLERY_IMAGES, TOOLS_CATALOG } from './src/data/toolsCatalog.ts';
+import {
+  buildCanonicalUrl,
+  DEFAULT_OG_IMAGE_URL,
+  normalizePathname,
+  SITE_ORIGIN,
+  STATIC_ROUTE_PATHS,
+  STATIC_ROUTE_SEO,
+  toAbsoluteSiteUrl,
+} from './src/lib/siteConfig.ts';
+import type {
+  CommunityBlogPost as StoredBlogPost,
+  StaticPageRoute,
+} from './src/types/tools.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,14 +49,302 @@ function getGeminiClient(): GoogleGenAI {
   });
 }
 
-function getBaseUrl(req: express.Request): string {
-  const configured = process.env.APP_URL?.trim();
-  if (configured && configured !== 'MY_APP_URL') {
-    return configured.replace(/\/+$/, '');
+function getBaseUrl(_req?: express.Request): string {
+  return SITE_ORIGIN;
+}
+
+function escapeHtmlAttr(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeXml(str: string): string {
+  return escapeHtmlAttr(str).replace(/'/g, '&apos;');
+}
+
+function replaceOrInsertMeta(
+  html: string,
+  pattern: RegExp,
+  replacement: string
+): string {
+  if (pattern.test(html)) {
+    return html.replace(pattern, replacement);
   }
-  const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-  const host = req.headers['x-forwarded-host'] || req.get('host') || `localhost:${PORT}`;
-  return `${protocol}://${host}`.replace(/\/+$/, '');
+  return html.replace('</head>', `    ${replacement}\n  </head>`);
+}
+
+function injectSeoIntoHtml(
+  rawHtml: string,
+  rawPathname: string,
+  blogs: StoredBlogPost[]
+): string {
+  const normalizedPath = normalizePathname(rawPathname);
+  const canonicalUrl = buildCanonicalUrl(normalizedPath);
+
+  let title = STATIC_ROUTE_SEO.home.title;
+  let description = STATIC_ROUTE_SEO.home.description;
+  let ogType = 'website';
+  let ogImage = DEFAULT_OG_IMAGE_URL;
+  let jsonLd: Record<string, unknown> | null = null;
+  let isHome = normalizedPath === '/';
+
+  if (!isHome) {
+    if (normalizedPath.startsWith('/tools/')) {
+      const slug = normalizedPath.slice('/tools/'.length).split('/')[0].toLowerCase();
+      const tool = TOOLS_CATALOG.find((t) => t.slug.toLowerCase() === slug);
+      if (tool) {
+        title = tool.seoTitle;
+        description = tool.seoDescription;
+        ogImage = toAbsoluteSiteUrl(tool.coverImage);
+        jsonLd = {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'SoftwareApplication',
+              name: tool.name,
+              applicationCategory: tool.category,
+              operatingSystem: 'All',
+              url: canonicalUrl,
+              description: tool.seoDescription,
+              offers: {
+                '@type': 'Offer',
+                price: '0',
+                priceCurrency: 'USD',
+              },
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+                { '@type': 'ListItem', position: 2, name: 'Tools', item: `${SITE_ORIGIN}/#tools` },
+                { '@type': 'ListItem', position: 3, name: tool.name, item: canonicalUrl },
+              ],
+            },
+          ],
+        };
+      }
+    } else if (normalizedPath.startsWith('/blog/')) {
+      const slug = normalizedPath.slice('/blog/'.length).split('/')[0].toLowerCase();
+      const post = blogs.find(
+        (b) => (b.slug || b.id).toLowerCase() === slug || b.id.toLowerCase() === slug
+      );
+      if (post) {
+        ogType = 'article';
+        title = post.seoTitle || `${post.title} | Toolmira`;
+        description = (post.seoDescription || post.excerpt).slice(0, 160);
+        ogImage = toAbsoluteSiteUrl(post.coverImage);
+        const graphNodes: Record<string, unknown>[] = [
+          {
+            '@type': 'Article',
+            headline: post.title,
+            description,
+            image: [ogImage],
+            datePublished: post.publishedAt,
+            dateModified: post.updatedAt || post.publishedAt,
+            mainEntityOfPage: {
+              '@type': 'WebPage',
+              '@id': canonicalUrl,
+            },
+            author: {
+              '@type': 'Person',
+              name: post.authorName,
+              ...(post.authorRole ? { jobTitle: post.authorRole } : {}),
+              ...(post.authorWebsite ? { url: post.authorWebsite } : {}),
+            },
+            publisher: {
+              '@type': 'Organization',
+              name: 'Toolmira',
+              url: `${SITE_ORIGIN}/`,
+            },
+            ...(post.wordCount ? { wordCount: post.wordCount } : {}),
+            articleSection: post.category,
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+              { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_ORIGIN}/blog` },
+              { '@type': 'ListItem', position: 3, name: post.title, item: canonicalUrl },
+            ],
+          },
+        ];
+        if (post.faqs && post.faqs.length > 0) {
+          graphNodes.push({
+            '@type': 'FAQPage',
+            mainEntity: post.faqs.map((faq) => ({
+              '@type': 'Question',
+              name: faq.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: faq.answer,
+              },
+            })),
+          });
+        }
+        jsonLd = {
+          '@context': 'https://schema.org',
+          '@graph': graphNodes,
+        };
+      }
+    } else if (normalizedPath.startsWith('/image/')) {
+      const slug = normalizedPath.slice('/image/'.length).split('/')[0].toLowerCase();
+      const image = GALLERY_IMAGES.find((img) => img.slug.toLowerCase() === slug);
+      if (image) {
+        title = image.seoTitle;
+        description = image.seoDescription;
+        ogImage = toAbsoluteSiteUrl(image.imageUrl);
+        jsonLd = {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'ImageObject',
+              name: image.title,
+              description: image.seoDescription,
+              contentUrl: ogImage,
+              caption: image.caption,
+              alternateName: image.altText,
+              representativeOfPage: true,
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+                { '@type': 'ListItem', position: 2, name: 'Gallery', item: `${SITE_ORIGIN}/gallery` },
+                { '@type': 'ListItem', position: 3, name: image.title, item: canonicalUrl },
+              ],
+            },
+          ],
+        };
+      }
+    } else {
+      const staticEntry = (Object.entries(STATIC_ROUTE_PATHS) as [StaticPageRoute, string][]).find(
+        ([, routePath]) => routePath === normalizedPath
+      );
+      if (staticEntry) {
+        const [pageKey] = staticEntry;
+        title = STATIC_ROUTE_SEO[pageKey].title;
+        description = STATIC_ROUTE_SEO[pageKey].description;
+        if (pageKey === 'gallery' || pageKey === 'blog') {
+          jsonLd = {
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'CollectionPage',
+                name: title,
+                description,
+                url: canonicalUrl,
+              },
+              {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                  { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+                  {
+                    '@type': 'ListItem',
+                    position: 2,
+                    name: pageKey === 'gallery' ? 'Image Gallery' : 'Community Blog',
+                    item: canonicalUrl,
+                  },
+                ],
+              },
+            ],
+          };
+        } else {
+          jsonLd = {
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'WebPage',
+                name: title,
+                description,
+                url: canonicalUrl,
+                isPartOf: {
+                  '@id': `${SITE_ORIGIN}/#website`,
+                },
+              },
+              {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                  { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+                  { '@type': 'ListItem', position: 2, name: title.replace(/\s+—\s+Toolmira$/, ''), item: canonicalUrl },
+                ],
+              },
+            ],
+          };
+        }
+      }
+    }
+  }
+
+  const safeTitle = escapeHtmlAttr(title);
+  const safeDesc = escapeHtmlAttr(description);
+  const safeCanonical = escapeHtmlAttr(canonicalUrl);
+  const safeOgImage = escapeHtmlAttr(ogImage);
+
+  let html = rawHtml;
+  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`);
+  html = replaceOrInsertMeta(
+    html,
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/s,
+    `<meta name="description" content="${safeDesc}" />`
+  );
+  html = replaceOrInsertMeta(
+    html,
+    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/s,
+    `<link rel="canonical" href="${safeCanonical}" />`
+  );
+  html = replaceOrInsertMeta(
+    html,
+    /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/s,
+    `<meta property="og:type" content="${ogType}" />`
+  );
+  html = replaceOrInsertMeta(
+    html,
+    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/s,
+    `<meta property="og:url" content="${safeCanonical}" />`
+  );
+  html = replaceOrInsertMeta(
+    html,
+    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/s,
+    `<meta property="og:title" content="${safeTitle}" />`
+  );
+  html = replaceOrInsertMeta(
+    html,
+    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/s,
+    `<meta property="og:description" content="${safeDesc}" />`
+  );
+  html = replaceOrInsertMeta(
+    html,
+    /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/s,
+    `<meta property="og:image" content="${safeOgImage}" />`
+  );
+  html = replaceOrInsertMeta(
+    html,
+    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/s,
+    `<meta name="twitter:title" content="${safeTitle}" />`
+  );
+  html = replaceOrInsertMeta(
+    html,
+    /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/s,
+    `<meta name="twitter:description" content="${safeDesc}" />`
+  );
+  html = replaceOrInsertMeta(
+    html,
+    /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/s,
+    `<meta name="twitter:image" content="${safeOgImage}" />`
+  );
+
+  if (!isHome && jsonLd) {
+    const serialized = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+    html = html.replace(
+      /<script id="site-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>/,
+      `<script id="dynamic-route-jsonld" type="application/ld+json">${serialized}</script>`
+    );
+  }
+
+  return html;
 }
 
 function sanitizeHttpUrl(rawUrl: unknown): string {
@@ -198,8 +499,8 @@ async function createServer() {
   });
 
   // Dynamic robots.txt for search engine crawlers
-  app.get('/robots.txt', (req, res) => {
-    const baseUrl = getBaseUrl(req);
+  app.get('/robots.txt', (_req, res) => {
+    const baseUrl = getBaseUrl();
     res.type('text/plain').send(
       [
         'User-agent: *',
@@ -211,76 +512,51 @@ async function createServer() {
     );
   });
 
-  // Dynamic XML Sitemap listing all core pages, 21 dedicated tool pages, and 14 single-image pages
-  app.get('/sitemap.xml', (req, res) => {
-    const baseUrl = getBaseUrl(req);
+  // Dynamic XML Sitemap listing homepage, all 21 tool pages, blog index, all blog articles, gallery/image pages, and policy pages
+  app.get('/sitemap.xml', (_req, res) => {
+    const baseUrl = getBaseUrl();
     const today = new Date().toISOString().split('T')[0];
-    const toolSlugs = [
-      'ai-photo-enhancer',
-      'image-upscaler-2x',
-      'webp-image-compressor',
-      'social-image-resizer',
-      'image-watermark-studio',
-      'image-format-converter',
-      'color-palette-extractor',
-      'seo-blog-writer',
-      'ai-meta-schema-generator',
-      'google-serp-preview',
-      'robots-sitemap-generator',
-      'backlink-outreach-writer',
-      'backlink-embed-generator',
-      'youtube-seo-optimizer',
-      'social-caption-generator',
-      'keyword-density-analyzer',
-      'ai-language-translator',
-      'website-seo-audit',
-      'webpage-image-converter',
-      'off-page-seo-toolkit',
-      'technical-seo-suite',
-    ];
-    const imageSlugs = [
-      'studio-headphones-watch-product',
-      'creator-natural-window-portrait',
-      'creator-cafe-flatlay-lens',
-      'minimalist-creator-seo-workstation',
-      'concrete-pavilion-geometric-shadows',
-      'nocturnal-rain-tram-station',
-      'historic-railway-concourse-monochrome',
-      'anodized-audio-dial-desk-lamp',
-      'nordic-basalt-sea-cliffs-twilight',
-      'swiss-typographic-monograph-spreads',
-      'modern-startup-office-workspace',
-      'sunrise-alpine-mountain-lake-reflection',
-      'twilight-metropolitan-city-skyline-harbor',
-      'artisan-latte-pour-cafe-counter',
-    ];
+
+    const seenBlogSlugs = new Set<string>();
+    const blogEntries = communityStore.blogs
+      .map((post) => {
+        const slug = (post.slug || post.id).trim();
+        if (!slug || seenBlogSlugs.has(slug.toLowerCase())) return null;
+        seenBlogSlugs.add(slug.toLowerCase());
+        return {
+          loc: `${baseUrl}/blog/${slug}`,
+          lastmod: post.updatedAt || post.publishedAt || today,
+          priority: '0.85',
+          changefreq: 'weekly',
+        };
+      })
+      .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
     const routes = [
-      { loc: `${baseUrl}/`, priority: '1.0', changefreq: 'daily' },
-      { loc: `${baseUrl}/gallery`, priority: '0.9', changefreq: 'weekly' },
-      { loc: `${baseUrl}/stock`, priority: '0.9', changefreq: 'weekly' },
-      { loc: `${baseUrl}/blog`, priority: '0.9', changefreq: 'daily' },
-      { loc: `${baseUrl}/maps`, priority: '0.85', changefreq: 'weekly' },
-      { loc: `${baseUrl}/workspace`, priority: '0.8', changefreq: 'weekly' },
-      ...toolSlugs.map((slug) => ({
-        loc: `${baseUrl}/tools/${slug}`,
+      { loc: `${baseUrl}/`, lastmod: today, priority: '1.0', changefreq: 'daily' },
+      { loc: `${baseUrl}/gallery`, lastmod: today, priority: '0.9', changefreq: 'weekly' },
+      { loc: `${baseUrl}/stock`, lastmod: today, priority: '0.9', changefreq: 'weekly' },
+      { loc: `${baseUrl}/blog`, lastmod: today, priority: '0.9', changefreq: 'daily' },
+      { loc: `${baseUrl}/maps`, lastmod: today, priority: '0.85', changefreq: 'weekly' },
+      { loc: `${baseUrl}/workspace`, lastmod: today, priority: '0.8', changefreq: 'weekly' },
+      ...TOOLS_CATALOG.map((tool) => ({
+        loc: `${baseUrl}/tools/${tool.slug}`,
+        lastmod: today,
         priority: '0.9',
         changefreq: 'weekly',
       })),
-      ...imageSlugs.map((slug) => ({
-        loc: `${baseUrl}/image/${slug}`,
+      ...GALLERY_IMAGES.map((image) => ({
+        loc: `${baseUrl}/image/${image.slug}`,
+        lastmod: today,
         priority: '0.8',
         changefreq: 'monthly',
       })),
-      ...communityStore.blogs.map((post) => ({
-        loc: `${baseUrl}/blog/${post.slug || post.id}`,
-        priority: '0.85',
-        changefreq: 'weekly',
-      })),
-      { loc: `${baseUrl}/about`, priority: '0.7', changefreq: 'monthly' },
-      { loc: `${baseUrl}/privacy-policy`, priority: '0.6', changefreq: 'monthly' },
-      { loc: `${baseUrl}/disclaimer`, priority: '0.6', changefreq: 'monthly' },
-      { loc: `${baseUrl}/terms-and-conditions`, priority: '0.6', changefreq: 'monthly' },
-      { loc: `${baseUrl}/contact`, priority: '0.7', changefreq: 'monthly' },
+      ...blogEntries,
+      { loc: `${baseUrl}/about`, lastmod: today, priority: '0.7', changefreq: 'monthly' },
+      { loc: `${baseUrl}/contact`, lastmod: today, priority: '0.7', changefreq: 'monthly' },
+      { loc: `${baseUrl}/privacy-policy`, lastmod: today, priority: '0.6', changefreq: 'monthly' },
+      { loc: `${baseUrl}/disclaimer`, lastmod: today, priority: '0.6', changefreq: 'monthly' },
+      { loc: `${baseUrl}/terms-and-conditions`, lastmod: today, priority: '0.6', changefreq: 'monthly' },
     ];
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -288,8 +564,8 @@ async function createServer() {
 ${routes
   .map(
     (route) => `  <url>
-    <loc>${route.loc}</loc>
-    <lastmod>${today}</lastmod>
+    <loc>${escapeXml(route.loc)}</loc>
+    <lastmod>${escapeXml(route.lastmod)}</lastmod>
     <changefreq>${route.changefreq}</changefreq>
     <priority>${route.priority}</priority>
   </url>`
@@ -386,7 +662,7 @@ ${routes
       authorName: authorName.trim().slice(0, 60),
       authorRole: 'Community Contributor',
       authorInitials: initials,
-      authorBio: `${authorName.trim().slice(0, 60)} contributes practical tutorials and workflows to the Kinoform Tools editorial blog.`,
+      authorBio: `${authorName.trim().slice(0, 60)} contributes practical tutorials and workflows to the Toolmira editorial blog.`,
       authorWebsite: safeWebsite,
       excerpt: cleanExcerpt,
       content: cleanContent,
@@ -398,7 +674,7 @@ ${routes
       publishedAt: today,
       updatedAt: today,
       readTime: `${Math.max(1, Math.ceil(words / 200))} min read`,
-      seoTitle: `${cleanTitle.slice(0, 56)} | Kinoform`,
+      seoTitle: `${cleanTitle.slice(0, 56)} | Toolmira`,
       seoDescription: cleanExcerpt.slice(0, 158),
       wordCount: words,
     };
@@ -773,7 +1049,7 @@ ${routes
               signal: controller.signal,
               headers: {
                 'User-Agent':
-                  'Mozilla/5.0 (compatible; KinoformSiteAudit/2.0; +https://developers.google.com/search)',
+                  'Mozilla/5.0 (compatible; ToolmiraSiteAudit/2.0; +https://developers.google.com/search)',
                 Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
                 'Accept-Language': 'en-US,en;q=0.9',
               },
@@ -1389,13 +1665,35 @@ ${routes
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: 'spa',
+      appType: 'custom',
     });
     app.use(vite.middlewares);
+    app.get('*', async (req, res, next) => {
+      if (
+        req.path.startsWith('/api/') ||
+        req.path.startsWith('/@') ||
+        req.path.startsWith('/src/') ||
+        req.path.startsWith('/node_modules/') ||
+        /\.[a-zA-Z0-9]+$/.test(req.path)
+      ) {
+        next();
+        return;
+      }
+      try {
+        const template = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf-8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, template);
+        const injected = injectSeoIntoHtml(transformed, req.path, communityStore.blogs);
+        res.status(200).setHeader('Cache-Control', 'no-cache').type('html').send(injected);
+      } catch (err) {
+        vite.ssrFixStacktrace(err as Error);
+        next(err);
+      }
+    });
   } else {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(
       express.static(distDir, {
+        index: false,
         maxAge: '365d',
         immutable: true,
         setHeaders: (res, filePath) => {
@@ -1411,75 +1709,15 @@ ${routes
         res.status(404).send('Build output not found. Run npm run build first.');
         return;
       }
-      if (req.path.startsWith('/blog/')) {
-        const slug = req.path.slice('/blog/'.length).split('/')[0].toLowerCase();
-        const post = communityStore.blogs.find(
-          (b) => (b.slug || b.id).toLowerCase() === slug || b.id.toLowerCase() === slug
-        );
-        if (post) {
-          const baseUrl = getBaseUrl(req);
-          const escapeHtml = (str: string) =>
-            str
-              .replace(/&/g, '&amp;')
-              .replace(/"/g, '&quot;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;');
-          const title = escapeHtml(post.seoTitle || `${post.title} | Kinoform Tools`);
-          const desc = escapeHtml((post.seoDescription || post.excerpt).slice(0, 160));
-          const canonicalUrl = `${baseUrl}/blog/${post.slug || post.id}`;
-          const imgUrl =
-            post.coverImage && post.coverImage.startsWith('http')
-              ? post.coverImage
-              : `${baseUrl}${post.coverImage || '/src/assets/images/tool_seo_workspace_1798129506288.webp'}`;
-          let html = fs.readFileSync(indexFile, 'utf-8');
-          html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
-          html = html.replace(
-            /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
-            `<meta name="description" content="${desc}" />`
-          );
-          html = html.replace(
-            /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/,
-            `<meta property="og:type" content="article" />`
-          );
-          html = html.replace(
-            /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/,
-            `<meta property="og:title" content="${title}" />`
-          );
-          html = html.replace(
-            /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/,
-            `<meta property="og:description" content="${desc}" />`
-          );
-          html = html.replace(
-            /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/,
-            `<meta property="og:image" content="${escapeHtml(imgUrl)}" />`
-          );
-          html = html.replace(
-            /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/,
-            `<meta name="twitter:title" content="${title}" />`
-          );
-          html = html.replace(
-            /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/,
-            `<meta name="twitter:description" content="${desc}" />`
-          );
-          html = html.replace(
-            /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/,
-            `<meta name="twitter:image" content="${escapeHtml(imgUrl)}" />`
-          );
-          html = html.replace(
-            '</head>',
-            `  <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />\n  </head>`
-          );
-          res.setHeader('Cache-Control', 'no-cache');
-          res.type('html').send(html);
-          return;
-        }
-      }
-      res.sendFile(indexFile);
+      const rawHtml = fs.readFileSync(indexFile, 'utf-8');
+      const injected = injectSeoIntoHtml(rawHtml, req.path, communityStore.blogs);
+      res.setHeader('Cache-Control', 'no-cache');
+      res.type('html').send(injected);
     });
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Kinoform Tools server running on http://0.0.0.0:${PORT}`);
+    console.log(`Toolmira server running on http://0.0.0.0:${PORT}`);
   });
 }
 

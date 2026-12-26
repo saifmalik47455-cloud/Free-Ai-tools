@@ -273,7 +273,7 @@ export function ToolDetailPage({
         {/* Full Cross-Link Directory Across All Tools */}
         <div className="mt-10 rounded-2xl border border-[#C8D6DE] bg-white p-5 sm:p-6 dark:border-[#18353F] dark:bg-[#0C1C23]">
           <h3 className="font-display text-sm font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
-            All Kinoform Tools (Direct Links)
+            All Toolmira Tools (Direct Links)
           </h3>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2.5 text-xs">
             {allTools.map((item) => (

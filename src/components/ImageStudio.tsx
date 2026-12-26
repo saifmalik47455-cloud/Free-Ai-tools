@@ -245,8 +245,8 @@ export function ImageStudio({
         setQuality(next.defaultImageQuality);
       }
     };
-    window.addEventListener('kinoform-settings-changed', onSettings);
-    return () => window.removeEventListener('kinoform-settings-changed', onSettings);
+    window.addEventListener('toolmira-settings-changed', onSettings);
+    return () => window.removeEventListener('toolmira-settings-changed', onSettings);
   }, [activeMode]);
 
   const runProcessing = useCallback(
@@ -501,7 +501,7 @@ export function ImageStudio({
 
     const anchor = document.createElement('a');
     anchor.href = afterUrl;
-    anchor.download = `${baseName || 'kinoform-image'}-${suffix}.${ext}`;
+    anchor.download = `${baseName || 'toolmira-image'}-${suffix}.${ext}`;
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);

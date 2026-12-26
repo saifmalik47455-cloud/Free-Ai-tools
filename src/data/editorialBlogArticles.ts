@@ -35,7 +35,7 @@ export const EDITORIAL_BLOG_ARTICLES: CommunityBlogPost[] = [
     authorBio:
       'Hamza audits media-heavy storefronts and independent content sites across the Middle East and South Asia, turning bloated image folders into pages that load comfortably under two seconds on mid-range Android phones.',
     authorWebsite: 'https://web.dev/articles/vitals',
-    seoTitle: 'Convert Product Photos to WebP: Cut Load Time 68% | Kinoform',
+    seoTitle: 'Convert Product Photos to WebP: Cut Load Time 68% | Toolmira',
     seoDescription:
       'Learn how resizing hero images, gentle post-resize sharpening, and WebP compression slashed mobile LCP from 4.2s to 1.4s with real benchmark tables.',
     excerpt:
@@ -176,7 +176,7 @@ Before shipping a new product page or blog post, give every image a ten-second c
       'Amina helps independent web utilities, niche magazines, and bilingual publishers clean up their site architecture, trust pages, and editorial depth ahead of AdSense and direct sponsor reviews.',
     authorWebsite:
       'https://developers.google.com/search/docs/fundamentals/creating-helpful-content',
-    seoTitle: 'AdSense Approval Checklist for Tool Websites | Kinoform',
+    seoTitle: 'AdSense Approval Checklist for Tool Websites | Toolmira',
     seoDescription:
       'Avoid the "Low Value Content" rejection. A practical publisher checklist covering trust pages, original tutorials, technical SEO, and clean ad readiness.',
     excerpt:
@@ -298,7 +298,7 @@ First, resist hitting "Re-apply" the next morning without changing anything. Rep
     authorBio:
       'Daniela photographs founders, authors, and small-business teams using mostly daylight and minimal gear. She focuses on quick, believable edits that still look like the real person sitting across the table.',
     authorWebsite: 'https://schema.org/WebApplication',
-    seoTitle: 'Natural Portrait Retouching for Window Light | Kinoform',
+    seoTitle: 'Natural Portrait Retouching for Window Light | Toolmira',
     seoDescription:
       'Fix flat window-lit headshots using subtle exposure, shadow lift, local clarity, and warmth settings that preserve genuine skin texture and eye detail.',
     excerpt:
@@ -417,7 +417,7 @@ Once cropped, run the finished file through the exact speed routine described in
     authorBio:
       'Tariq leads organic growth campaigns for SaaS tools, regional publishers, and B2B agencies across the Gulf and Europe. He specializes in digital PR, helpful linkable tools, and human outreach that editors actually reply to.',
     authorWebsite: 'https://developers.google.com/search/docs/essentials/spam-policies',
-    seoTitle: 'White-Hat Backlink Outreach Guide for Small Sites | Kinoform',
+    seoTitle: 'White-Hat Backlink Outreach Guide for Small Sites | Toolmira',
     seoDescription:
       'Practical link-building strategies that earn genuine editorial links without paid schemes or mass spam — with real comparison tables and pitch tips.',
     excerpt:
@@ -479,7 +479,7 @@ Need crisp starting templates tailored to resource pages or broken-link swaps? D
 
 If every single external link pointing to your homepage repeats the exact same commercial keyword phrase, search engines read that pattern as artificial manipulation. Real link profiles look messy and natural:
 
-- **Brand and URL anchors** (for example, *Kinoform Tools* or *kinoform.app*) normally make up the largest share.
+- **Brand and URL anchors** (for example, *Toolmira* or *toolmira.ai.studio*) normally make up the largest share.
 - **Descriptive partial anchors** (*this WebP guide*, *free image compressor*) blend naturally into sentences.
 - **Exact-match money keywords** should remain a small minority.
 

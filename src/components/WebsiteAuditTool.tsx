@@ -73,8 +73,8 @@ interface WebsiteAuditReport {
   auditedAt: string;
 }
 
-const LAST_REPORT_KEY = 'kinoform_last_audit_report';
-const HISTORY_KEY = 'kinoform_audit_history';
+const LAST_REPORT_KEY = 'toolmira_last_audit_report';
+const HISTORY_KEY = 'toolmira_audit_history';
 
 function getScoreTone(score: number): { ring: string; text: string; bg: string; label: string } {
   if (score >= 85) {

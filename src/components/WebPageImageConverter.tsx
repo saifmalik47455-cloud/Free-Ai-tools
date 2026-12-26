@@ -95,8 +95,8 @@ export function WebPageImageConverter() {
       setFormat(next.defaultOutputFormat);
       setQuality(next.defaultImageQuality);
     };
-    window.addEventListener('kinoform-settings-changed', onSettings);
-    return () => window.removeEventListener('kinoform-settings-changed', onSettings);
+    window.addEventListener('toolmira-settings-changed', onSettings);
+    return () => window.removeEventListener('toolmira-settings-changed', onSettings);
   }, []);
 
   const basePreset = WEB_PRESETS.find((p) => p.id === presetId) || WEB_PRESETS[1];

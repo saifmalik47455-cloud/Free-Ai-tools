@@ -108,14 +108,14 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
                 Publisher Profile
               </p>
               <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-[#0B1F29] sm:text-4xl dark:text-white">
-                About Kinoform Tools
+                About Toolmira
               </h1>
             </div>
 
             <div className="aspect-[21/9] w-full overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#DCE7EC] dark:border-[#18353F] dark:bg-[#122933]">
               <SmartImage
                 src="/src/assets/images/tools_computer_workspace_1798129338100.webp"
-                alt="Minimalist computer editing studio where Kinoform Tools utilities are designed"
+                alt="Minimalist computer editing studio where Toolmira utilities are designed"
                 width={1120}
                 height={480}
                 sizes="(max-width: 1024px) 100vw, 896px"
@@ -125,7 +125,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
             </div>
 
             <p>
-              Kinoform Tools is an independent web utility and editorial publishing platform built
+              Toolmira is an independent web utility and editorial publishing platform built
               for photographers, bloggers, marketers, e-commerce sellers, and small web teams. Our
               mission is to provide fast, dependable photo enhancement, WebP compression, technical
               SEO metadata builders, single-image showcase pages, and creative workspace tools
@@ -133,7 +133,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
             </p>
 
             <h2 className="font-display text-xl font-semibold text-[#0B1F29] dark:text-[#ECFDF5]">
-              What You Can Use on Kinoform Tools
+              What You Can Use on Toolmira
             </h2>
             <p>
               Our platform brings together 21 dedicated tool pages across Image Studio (AI Photo
@@ -221,7 +221,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
             </div>
 
             <p>
-              Kinoform Tools respects your privacy and keeps data collection minimal, transparent,
+              Toolmira respects your privacy and keeps data collection minimal, transparent,
               and strictly tied to features you choose to use. This original Privacy Policy explains
               how information is handled across our browser image studio, AI tools, image gallery,
               Google Sign-In / Workspace integrations, Google Maps explorer, community features, and
@@ -245,8 +245,8 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
               2. Browser Local Storage (Preferences &amp; Bookmarks)
             </h2>
             <p>
-              We store your Light/Dark mode theme preference (<code>kinoform_theme</code>) and
-              bookmarked tool shortcuts (<code>kinoform_saved_tools</code>) locally in your
+              We store your Light/Dark mode theme preference (<code>toolmira_theme</code>) and
+              bookmarked tool shortcuts (<code>toolmira_saved_tools</code>) locally in your
               browser&apos;s <code>localStorage</code> so the site remembers your display choices
               between visits. You may clear this data anytime through your browser settings.
             </p>
@@ -308,7 +308,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
               6. Cookies, Google AdSense &amp; Third-Party Advertising Partners
             </h2>
             <p>
-              To help keep all browser tools free, Kinoform Tools may display advertisements served
+              To help keep all browser tools free, Toolmira may display advertisements served
               by Google AdSense or similar third-party ad networks. Third-party vendors, including
               Google, may use cookies (such as the DoubleClick cookie) to serve ads based on your
               prior visits to this website or other websites. You can manage or opt out of
@@ -355,7 +355,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
               >
                 Contact Us
               </button>{' '}
-              page). Kinoform Tools does not knowingly collect personal information from children
+              page). Toolmira does not knowingly collect personal information from children
               under age 13; if you believe a minor has posted personal data, contact us for prompt
               removal.
             </p>
@@ -374,8 +374,8 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
             </div>
 
             <p>
-              All tools, tutorials, SEO benchmarks, and community blog posts published on Kinoform
-              Tools are provided in good faith for general informational, educational, and creative
+              All tools, tutorials, SEO benchmarks, and community blog posts published on Toolmira
+              are provided in good faith for general informational, educational, and creative
               productivity purposes. While we strive for accuracy and high technical quality, we
               make no guarantees regarding completeness, search engine ranking outcomes, or ad
               network approval decisions.
@@ -397,7 +397,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
             <p>
               Articles and comments contributed by community members reflect the views of their
               respective authors. External website links shared by commenters or guest authors are
-              marked with <code>rel=&quot;ugc noopener noreferrer&quot;</code>. Kinoform Tools does
+              marked with <code>rel=&quot;ugc noopener noreferrer&quot;</code>. Toolmira does
               not control and cannot guarantee the ongoing content, availability, or privacy
               practices of external third-party websites.
             </p>
@@ -425,7 +425,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
             </div>
 
             <p>
-              By accessing or using Kinoform Tools, you agree to be bound by these Terms &amp;
+              By accessing or using Toolmira, you agree to be bound by these Terms &amp;
               Conditions and our Privacy Policy. If you do not agree with any part of these terms,
               please discontinue use of the website.
             </p>
@@ -435,7 +435,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
             </h2>
             <p>
               You retain 100% ownership of the photographs you enhance and the drafts you export
-              using Kinoform Tools. You agree not to upload unlawful, infringing, harmful, or
+              using Toolmira. You agree not to upload unlawful, infringing, harmful, or
               explicit material, and not to disrupt our servers through automated scraping or
               denial-of-service behavior.
             </p>
@@ -454,9 +454,9 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
               3. Limitation of Liability
             </h2>
             <p>
-              Kinoform Tools is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo;
+              Toolmira is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo;
               basis without warranties of any kind. To the fullest extent permitted by law,
-              Kinoform Tools shall not be liable for any indirect, incidental, or consequential
+              Toolmira shall not be liable for any indirect, incidental, or consequential
               damages resulting from the use or inability to use our tools or content.
             </p>
 
@@ -490,7 +490,7 @@ export function PublisherPageView({ route, onNavigate }: PublisherPageViewProps)
             <div className="aspect-[21/8] w-full overflow-hidden rounded-2xl border border-[#C8D6DE] bg-[#DCE7EC] dark:border-[#18353F] dark:bg-[#122933]">
               <SmartImage
                 src="/src/assets/images/tools_seo_publishing_1798129337843.webp"
-                alt="Desktop studio setup representing Kinoform editorial support and partnerships"
+                alt="Desktop studio setup representing Toolmira editorial support and partnerships"
                 width={1120}
                 height={426}
                 sizes="(max-width: 1024px) 100vw, 896px"
